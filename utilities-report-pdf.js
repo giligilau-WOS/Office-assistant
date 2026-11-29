@@ -17,6 +17,24 @@
   const YEAR_COLORS = ['#94A3B8', '#64748B', '#0284C7', '#0D9488', '#D97706', '#7C4A21'];
   const METER_COLORS = ['#7C4A21', '#0D9488', '#0284C7', '#D97706', '#7C3AED', '#DC2626', '#059669'];
 
+  // ⚠️ appData / opsUtilYear / appConfig 在 index.html、ops-module.js 以頂層 `let` 宣告，
+  // 不會掛在 window 上；必須以「裸名稱」讀取全域詞法環境，否則報表會全部空白。
+  function getAppData() {
+    try { if (typeof appData !== 'undefined' && appData) return appData; } catch (e) { /* noop */ }
+    return window.appData || { tables: {} };
+  }
+  function getTables() { return getAppData().tables || {}; }
+  function getCurRocYear() {
+    try { if (typeof opsUtilYear !== 'undefined' && opsUtilYear) return Number(opsUtilYear); } catch (e) { /* noop */ }
+    return new Date().getFullYear() - 1911;
+  }
+  function getSchoolName() {
+    const d = getAppData();
+    let cfgName = '';
+    try { if (typeof appConfig !== 'undefined' && appConfig) cfgName = appConfig.schoolName || ''; } catch (e) { /* noop */ }
+    return d.schoolName || cfgName || '學校總務處';
+  }
+
   function escHtml(s) {
     return String(s == null ? '' : s)
       .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
@@ -64,11 +82,11 @@
   // 1. 歷年數據聚合引擎（預設自 2022 / 民國 111 年起）
   // --------------------------------------------------------------------------
   function buildUtilitiesReportData(opts = {}) {
-    const allMeters = ((window.appData && window.appData.tables && window.appData.tables.Utilities_Meters) || [])
+    const allMeters = (getTables().Utilities_Meters || [])
       .filter(m => m.is_active !== false);
-    const allBillsRaw = (window.appData && window.appData.tables && window.appData.tables.Utilities_Bills) || [];
+    const allBillsRaw = getTables().Utilities_Bills || [];
 
-    const curRocYear = Number(opts.rocYear) || (typeof window.opsUtilYear !== 'undefined' ? Number(window.opsUtilYear) : (new Date().getFullYear() - 1911));
+    const curRocYear = Number(opts.rocYear) || getCurRocYear();
     const targetAdYear = curRocYear + 1911;
     const scope = opts.scope || 'ALL'; // 'ALL' | 'ELEC' | 'WATER' | meter_id
 
@@ -281,7 +299,11 @@
         else if (vsHistUnitPct < -5) driverTxt = '度數低於 111 年起歷年同期平均，節能成效良好。';
         else driverTxt = '度數與金額皆落在歷年同期合理區間。';
       }
-      gradeSummary = `${curRocYear}/${String(latestMonth).padStart(2, '0')} 實支 ${fmtMoneyNtd(latestCell.amount)}（${fmtInt(latestCell.units)} 度）${vsHistAmtPct !== null ? `，較 111 年起同期均線 ${vsHistAmtPct > 0 ? '+' : ''}${vsHistAmtPct}%` : ''}。${driverTxt} ${topMeterTxt}`;
+      const sgn = v => (v > 0 ? '+' : '') + v + '%';
+      const cmpTxt = (vsHistUnitPct !== null || vsHistAmtPct !== null)
+        ? `，較 ${years[0] - 1911} 年起歷年同月均線：度數 ${vsHistUnitPct !== null ? sgn(vsHistUnitPct) : '—'}、金額 ${vsHistAmtPct !== null ? sgn(vsHistAmtPct) : '—'}（評價以度數為準，排除電價調整影響）`
+        : '';
+      gradeSummary = `${curRocYear}/${String(latestMonth).padStart(2, '0')} 實支 ${fmtMoneyNtd(latestCell.amount)}（${fmtInt(latestCell.units)} 度）${cmpTxt}。${driverTxt} ${topMeterTxt}`;
     }
 
     // ------------------------------------------------------------------------
@@ -358,7 +380,7 @@
     }
 
     return {
-      schoolName: (window.appData && window.appData.schoolName) || '學校總務處',
+      schoolName: getSchoolName(),
       curRocYear, targetAdYear, startAdYear, startRocYear: startAdYear - 1911,
       scope, scopeLabel: scope === 'ALL' ? '全校水電合併' : scope === 'ELEC' ? '全校電費' : scope === 'WATER' ? '全校水費' : (meterMap[scope]?.meter_label || scope),
       years, byYM, yearRows, curYearRow, prevYearRow,
@@ -980,10 +1002,10 @@
   // 4. 輸出設定彈窗（綁定至 printUtilitiesPDF）
   // --------------------------------------------------------------------------
   function openUtilitiesReportModal() {
-    const curRoc = typeof window.opsUtilYear !== 'undefined' ? Number(window.opsUtilYear) : (new Date().getFullYear() - 1911);
-    const meters = ((window.appData && window.appData.tables && window.appData.tables.Utilities_Meters) || [])
+    const curRoc = getCurRocYear();
+    const meters = (getTables().Utilities_Meters || [])
       .filter(m => m.is_active !== false);
-    const bills = (window.appData && window.appData.tables && window.appData.tables.Utilities_Bills) || [];
+    const bills = getTables().Utilities_Bills || [];
     const rocYears = [...new Set([
       curRoc,
       ...bills.map(b => parseInt(String(b.billing_ym || '').slice(0, 4), 10) - 1911).filter(y => y >= 105 && y <= 130)
