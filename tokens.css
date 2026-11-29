@@ -1,0 +1,153 @@
+/**
+ * ============================================================================
+ * 總務行政戰情助理 — 統一設計系統 Design Tokens & 無障礙基底層
+ * File: tokens.css (UI_DESIGN_RULES.md §0.4 / §2.1 + ui-ux-pro-max P1–P6)
+ *
+ * 雙軌主題統一：
+ *  1. 預設（主戰情室）：07 暖沙雙層黃金艙 × 05 特大高清晰字級（WCAG AA/AAA）
+ *  2. [data-theme="campus-3d"]（3D 校舍數位雙生）：深藍玻璃態專業工程儀表
+ * ============================================================================
+ */
+
+@layer tokens, base, layout, components, modules, themes;
+
+@layer tokens {
+  :root {
+    /* ── 07 暖沙雙層黃金艙：背景與表面階層 ── */
+    --bg-canvas: #FBF8F3;
+    --bg-topbar: #F5EFE6;
+    --bg-surface: #FFFFFF;
+    --bg-subtle: #FAF6F0;
+    --border-subtle: #E7DFD3;
+    --border-strong: #D6CBB9;
+
+    /* ── 文字對比階層（WCAG AAA/AA 高對比） ── */
+    --text-primary: #1C1917;    /* 16.5:1 */
+    --text-secondary: #44403C;  /*  9.6:1 */
+    --text-muted: #57534E;      /*  6.8:1 */
+
+    /* ── 語意色彩系統（暖棕主色 × 青綠輔色 × 紅橘綠燈號） ── */
+    --brand-primary: #7C4A21;
+    --brand-primary-hover: #633918;
+    --brand-accent: #0D9488;
+    --brand-soft: #F5EDE3;
+
+    --status-danger: #DC2626;
+    --status-danger-bg: #FEF2F2;
+    --status-warn: #B45309;
+    --status-warn-bg: #FFFBEB;
+    --status-ok: #047857;
+    --status-ok-bg: #ECFDF5;
+    --status-info: #0369A1;
+    --status-info-bg: #F0F9FF;
+
+    /* ── 字級階梯（全站絕對下限 12px） ── */
+    --fs-min: 12px;
+    --fs-xs: 12.5px;
+    --fs-sm: 13.5px;
+    --fs-base: 14.5px;
+    --fs-md: 16px;
+    --fs-lg: 18px;
+    --fs-kpi: 26px;
+
+    /* ── 間距、圓角、陰影與焦點環 ── */
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-pill: 9999px;
+    --shadow-card: 0 1px 3px rgba(28, 25, 23, 0.06), 0 1px 2px rgba(28, 25, 23, 0.04);
+    --shadow-float: 0 10px 28px rgba(28, 25, 23, 0.14);
+    --focus-ring: #0D9488;
+    --header-height: 52px;
+    --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  /* ── 3D 校舍數位雙生深色玻璃態主題變數 ── */
+  [data-theme="campus-3d"] {
+    --bg-canvas: #0B1220;
+    --bg-surface: rgba(15, 23, 42, 0.86);
+    --bg-subtle: rgba(15, 23, 42, 0.58);
+    --border-subtle: rgba(148, 163, 184, 0.24);
+    --border-strong: rgba(148, 163, 184, 0.42);
+    --text-primary: #F8FAFC;
+    --text-secondary: #E2E8F0;
+    --text-muted: #94A3B8;
+    --brand-primary: #0EA5E9;
+    --brand-accent: #14B8A6;
+    --focus-ring: #38BDF8;
+  }
+}
+
+@layer base {
+  html {
+    scroll-padding-top: var(--header-height);
+  }
+
+  /* ── WCAG 2.2 AA 鍵盤焦點環（僅鍵盤導覽顯示，不干擾滑鼠點擊） ── */
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+
+  /* ── 統一等寬數字對齊（金額、日期、角度、座標） ── */
+  .ga-tabular,
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum";
+  }
+
+  /* ── 統一 SVG 介面圖示基底（取代雜亂系統 Emoji） ── */
+  .ga-svg-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    vertical-align: middle;
+    line-height: 1;
+  }
+  .ga-svg-icon svg {
+    width: 1em;
+    height: 1em;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    display: block;
+  }
+
+  /* ── 戰情 KPI 統一圖示徽章 ── */
+  .ga-kpi-icon-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    flex-shrink: 0;
+    font-size: 16px;
+  }
+
+  /* ── 徽章／膠囊防換行擠壓保護（ui-ux-pro-max html-tailwind） ── */
+  .ga-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+    font-size: var(--fs-min);
+    line-height: 1.25;
+  }
+
+  /* ── 無障礙：尊重使用者系統「減少動態效果」偏好 ── */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}

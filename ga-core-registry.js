@@ -787,6 +787,15 @@
     }
   }
 
+  const beforeRenderHooks = [];
+  const afterRenderHooks = [];
+  function onBeforeRender(fn) { if (typeof fn === 'function') beforeRenderHooks.push(fn); }
+  function onAfterRender(fn) { if (typeof fn === 'function') afterRenderHooks.push(fn); }
+  function runRenderHooks(phase, tab) {
+    const list = phase === 'before' ? beforeRenderHooks : afterRenderHooks;
+    list.forEach(fn => { try { fn(tab); } catch {} });
+  }
+
   window.GA_CORE = {
     __initialized: true,
     extStore,
@@ -808,6 +817,9 @@
     openCommandPalette,
     renderCommandResults,
     registerModule,
+    onBeforeRender,
+    onAfterRender,
+    runRenderHooks,
     getModule: id => modulesMap.get(id),
     getModules: () => [...modulesMap.values()]
   };

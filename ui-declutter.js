@@ -1248,29 +1248,31 @@
     if (!nav) return;
 
     const specs = [
-      { group: '📊 戰情與排程', items: [
-        { tab: 'dashboard', label: '📊 戰情總覽' },
-        { tab: 'annual-gantt', label: '📅 全校甘特圖' }
+      { group: '戰情與排程', items: [
+        { tab: 'dashboard', icon: 'dashboard', label: '戰情總覽' },
+        { tab: 'annual-gantt', icon: 'calendar', label: '全校甘特圖' }
       ]},
-      { group: '🏛️ 採購與工程', items: [
-        { tab: 'projects', label: '🏛️ 招標採購履約' },
-        { tab: 'statutory-proc', label: '🧾 小額與綠優採' },
-        { tab: 'templates', label: '🗂️ 標案模板' }
+      { group: '採購與工程', items: [
+        { tab: 'projects', icon: 'building', label: '招標採購履約' },
+        { tab: 'statutory-proc', icon: 'receipt', label: '小額與綠優採' },
+        { tab: 'templates', icon: 'clipboard', label: '標案模板' }
       ]},
-      { group: '⚡ 設施與安檢', items: [
-        { tab: 'routines', label: '🔁 例行與續約' },
-        { tab: 'solar', label: '☀️ 太陽能租賃' },
-        { tab: 'utilities', label: '⚡ 水電費監控' },
-        { tab: 'safety-wall', label: '🛡️ 法定安檢牆' }
+      { group: '設施與安檢', items: [
+        { tab: 'routines', icon: 'repeat', label: '例行與續約' },
+        { tab: 'solar', icon: 'sun', label: '太陽能租賃' },
+        { tab: 'utilities', icon: 'zap', label: '水電費監控' },
+        { tab: 'safety-wall', icon: 'shield', label: '法定安檢牆' }
       ]},
-      { group: '🧰 校產與空間', items: [
-        { tab: 'venue-board', label: '🏟️ 場地與教室' },
-        { tab: 'asset-inv', label: '📦 設備與耗材' }
+      { group: '校產與空間', items: [
+        { tab: 'venue-board', icon: 'map', label: '場地與教室' },
+        { tab: 'asset-inv', icon: 'wrench', label: '設備與耗材' }
       ]}
     ];
 
     if (!nav.dataset.gaGrouped) {
       nav.innerHTML = '';
+      nav.setAttribute('aria-label', '總務主功能選單');
+      const renderIcon = (name) => (window.GA_ICONS ? window.GA_ICONS.svg(name, 16) : '');
       specs.forEach((sec, gIdx) => {
         const gEl = document.createElement('div');
         gEl.className = 'ga-nav-group-lbl';
@@ -1284,7 +1286,8 @@
           b.className = 'nav-tab';
           b.dataset.tab = it.tab;
           b.dataset.groupIdx = String(gIdx);
-          b.textContent = it.label;
+          b.setAttribute('aria-label', it.label);
+          b.innerHTML = `${renderIcon(it.icon)}<span>${h(it.label)}</span>`;
           b.onclick = () => switchTab(it.tab);
           nav.appendChild(b);
         });
@@ -1295,7 +1298,8 @@
       link3d.dataset.extKey = 'campus-3d';
       link3d.href = './campus-3d.html';
       link3d.title = '開啟 3D 校舍數位雙生模型';
-      link3d.innerHTML = '🏫 3D 校舍雙生 ↗';
+      link3d.setAttribute('aria-label', '開啟 3D 校舍數位雙生模型');
+      link3d.innerHTML = `${renderIcon('box3d')}<span>3D 校舍雙生 ↗</span>`;
       nav.appendChild(link3d);
       nav.dataset.gaGrouped = '1';
     }
@@ -1626,18 +1630,23 @@
         <!-- 上層 Zone Top：可自訂／隱藏之業務黃金健康卡 -->
         ${visibleTiles.length ? `
           <section class="ga-top-tiles" aria-label="業務黃金指標" style="grid-template-columns: repeat(${visibleTiles.length}, minmax(0, 1fr))">
-            ${visibleTiles.map(t => `
-              <div class="ga-tile tone-${h(t.tone)}" role="button" tabindex="0"
-                   onclick="switchTab('${h(t.tab)}')" onkeydown="if(event.key==='Enter')switchTab('${h(t.tab)}')">
-                <button type="button" class="ga-card-dismiss" title="隱藏此卡片（可隨時復原）" onclick="gaHideTopTile('${h(t.key)}','${h(t.title)}',event)">✕</button>
+            ${visibleTiles.map(t => {
+              const tileSvgMap = { projects: 'building', 'statutory-proc': 'receipt', routines: 'repeat', solar: 'sun', 'safety-wall': 'shield', 'venue-board': 'map' };
+              const svgIcon = window.GA_ICONS && tileSvgMap[t.key]
+                ? window.GA_ICONS.svg(tileSvgMap[t.key], 15)
+                : t.icon;
+              return `
+              <div class="ga-tile tone-${h(t.tone)}" role="button" tabindex="0" aria-label="${h(t.title)} ${h(t.kpi)}${h(t.unit)}，點擊進入"
+                   onclick="switchTab('${h(t.tab)}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();switchTab('${h(t.tab)}');}">
+                <button type="button" class="ga-card-dismiss" title="隱藏此卡片（可隨時復原）" aria-label="隱藏${h(t.title)}卡片" onclick="gaHideTopTile('${h(t.key)}','${h(t.title)}',event)">✕</button>
                 <div class="ga-tile-hd">
-                  <span>${t.icon} ${h(t.title)}</span>
+                  <span style="display:inline-flex;align-items:center;gap:5px;min-width:0">${svgIcon}<span>${h(t.title)}</span></span>
                   <span class="tag ${t.badgeCls}">${h(t.badge)}</span>
                 </div>
                 <div class="ga-tile-kpi num-mono">${h(t.kpi)}<small>${h(t.unit)}</small></div>
                 <div class="ga-tile-sub" title="${h(t.sub)}">${h(t.sub)}</div>
               </div>
-            `).join('')}
+            `; }).join('')}
           </section>
         ` : `
           <div style="display:flex;justify-content:space-between;align-items:center;padding:6px 12px;border-radius:10px;background:var(--bg-subtle);border:1px dashed var(--border-strong);flex:0 0 auto">

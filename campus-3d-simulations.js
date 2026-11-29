@@ -1730,8 +1730,8 @@ export function initCampusSimulations(ctx) {
 
     card.innerHTML = `
       <div class="flex items-center justify-between ${legendCollapsed ? '' : 'border-b border-slate-700/80 pb-1.5 mb-2'}">
-        <span class="font-bold text-slate-100 text-[11.5px]">🎨 圖例（${keys.length}）</span>
-        <button id="btn-legend-collapse" type="button" class="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-sky-200 border border-slate-600/60 transition">${legendCollapsed ? '▾ 展開' : '▴ 收合'}</button>
+        <span class="font-bold text-slate-100 text-xs">🎨 圖例（${keys.length}）</span>
+        <button id="btn-legend-collapse" type="button" class="text-xs px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-sky-200 border border-slate-600/60 transition">${legendCollapsed ? '▾ 展開' : '▴ 收合'}</button>
       </div>
       ${legendCollapsed ? '' : `
       <div class="space-y-2.5">
@@ -1739,7 +1739,7 @@ export function initCampusSimulations(ctx) {
           const lg = COLOR_LEGENDS[k];
           return `
             <div>
-              <div class="font-semibold text-sky-200 text-[11px] mb-1">${lg.title}</div>
+              <div class="font-semibold text-sky-200 text-xs mb-1">${lg.title}</div>
               <div class="space-y-1">
                 ${lg.items.map(([hex, txt]) => `
                   <div class="flex items-center gap-1.5 leading-snug">
@@ -1794,7 +1794,18 @@ export function initCampusSimulations(ctx) {
 
     const activeExtra = simState.evac || simState.construction || simState.night || simState.wind || simState.rain || simState.terrainRelief || simState.wraOverlayCount > 0 || simState.nlscLayer !== 'NONE' || !!simState.playMode;
     hud.classList.toggle('hidden', !activeExtra);
-    hud.innerHTML = tags.map(t => `<span class="px-2 py-0.5 rounded-full bg-slate-800/90 border border-slate-600/70 text-[11px] font-semibold text-slate-100 whitespace-nowrap">${t}</span>`).join('');
+    hud.innerHTML = tags.map(t => `<span class="px-2 py-0.5 rounded-full bg-slate-800/90 border border-slate-600/70 text-xs font-semibold text-slate-100 whitespace-nowrap">${t}</span>`).join('');
+
+    // 同步快速情境膠囊高亮狀態
+    const pillStateMap = { sun: !simState.night, wind: simState.wind, rain: simState.rain, evac: simState.evac, construction: simState.construction, night: simState.night };
+    document.querySelectorAll('.sim-quick-pill').forEach((btn) => {
+      const key = btn.dataset.simPill;
+      const on = !!pillStateMap[key];
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      btn.classList.toggle('ring-2', on);
+      btn.classList.toggle('ring-sky-400', on);
+      btn.classList.toggle('bg-slate-700', on);
+    });
   }
 
   const WIND_MODE_DESCS = {
@@ -2222,6 +2233,33 @@ export function initCampusSimulations(ctx) {
       if (wraStatus) wraStatus.textContent = '已清除水利署套繪圖層。';
     });
 
+    // 快速情境切換膠囊（一鍵展開日照或開關 5 大情境模擬）
+    const quickToggleMap = { wind: 'toggle-sim-wind', rain: 'toggle-sim-rain', evac: 'toggle-sim-evac', construction: 'toggle-sim-construction', night: 'toggle-sim-night' };
+    document.querySelectorAll('.sim-quick-pill').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.dataset.simPill;
+        if (key === 'sun') {
+          const sunSlider = document.getElementById('sun-month-slider');
+          const sunSec = sunSlider && sunSlider.closest('details.panel-sec');
+          if (sunSec) {
+            sunSec.open = true;
+            sunSec.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' });
+          }
+          if (simState.night) {
+            const nChk = document.getElementById('toggle-sim-night');
+            if (nChk) { nChk.checked = false; nChk.dispatchEvent(new Event('change')); }
+          }
+          return;
+        }
+        const chkId = quickToggleMap[key];
+        const chk = chkId && document.getElementById(chkId);
+        if (chk) {
+          chk.checked = !chk.checked;
+          chk.dispatchEvent(new Event('change'));
+        }
+      });
+    });
+
     // 左側控制面板：一鍵全部展開 / 全部收合
     const toggleAllBtn = document.getElementById('btn-panel-toggle-all');
     if (toggleAllBtn) {
@@ -2241,6 +2279,10 @@ export function initCampusSimulations(ctx) {
         d.addEventListener('toggle', syncToggleAllLabel);
       });
       syncToggleAllLabel();
+    }
+
+    if (window.GA_ICONS && typeof window.GA_ICONS.enhanceA11y === 'function') {
+      window.GA_ICONS.enhanceA11y(document);
     }
 
     // 一鍵重置全部模擬
