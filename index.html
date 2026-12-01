@@ -2126,8 +2126,12 @@ async function deleteTemplate(tplId) {
 async function markRoutineDone(routineId, cycle) {
   const r = (appData.tables.Annual_Routines || []).find(x => x.routine_id === routineId);
   if (!r) return;
-  r.last_done_cycle = cycle;
-  r.last_done_date = todayStr();
+  // 補打較早期別時不倒退「上次完成」（否則較新的期別會再次跳出）
+  const keepNewer = typeof isCycleDone === 'function' && r.last_done_cycle && isCycleDone(cycle, r.last_done_cycle) && cycle !== r.last_done_cycle;
+  if (!keepNewer) {
+    r.last_done_cycle = cycle;
+    r.last_done_date = todayStr();
+  }
   renderCurrentView();
   await pushToCloud({ action: 'upsert', table: 'Annual_Routines', record: r });
   toast(`✅ 已完成「${r.title}」（期別 ${cycle}），下期將自動提醒`);
@@ -2415,7 +2419,7 @@ syncFromCloud(false);
 <script src="./eng-module.js?v=3"></script>
 <script src="./ops-module.js?v=4"></script>
 <script src="./utilities-report-pdf.js?v=1"></script>
-<script src="./ux-upgrade.js?v=4"></script>
+<script src="./ux-upgrade.js?v=5"></script>
 <script src="./solar-v2.js?v=6"></script>
 <script src="./solar-rent-terms.js?v=9"></script>
 <script src="./reliability-ux.js?v=2"></script>
