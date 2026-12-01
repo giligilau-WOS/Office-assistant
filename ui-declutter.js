@@ -141,11 +141,93 @@
       border-right: 1px solid var(--border-strong) !important;
       width: 224px !important;
     }
-    body.nordic-sidebar-collapsed #nordic-sidebar {
-      width: 0 !important;
-      min-width: 0 !important;
-      border-right: none !important;
-      overflow: hidden !important;
+    @media (min-width: 1024px) {
+      body.nordic-sidebar-collapsed #app-shell {
+        grid-template-columns: 60px minmax(0, 1fr) !important;
+      }
+      body.nordic-sidebar-collapsed #nordic-sidebar {
+        width: 60px !important;
+        min-width: 60px !important;
+        padding: 10px 6px !important;
+        opacity: 1 !important;
+        pointer-events: auto !important;
+        overflow: visible !important;
+      }
+      body.nordic-sidebar-collapsed #nordic-sidebar .ns-brand-text,
+      body.nordic-sidebar-collapsed #nordic-sidebar .ns-collapse-btn,
+      body.nordic-sidebar-collapsed #nordic-sidebar #nordic-side-calendar,
+      body.nordic-sidebar-collapsed #nordic-sidebar #portal-bar,
+      body.nordic-sidebar-collapsed #nordic-sidebar .ns-footer {
+        display: none !important;
+      }
+      body.nordic-sidebar-collapsed #nordic-sidebar .ns-brand {
+        justify-content: center !important;
+        padding: 4px 0 !important;
+      }
+      body.nordic-sidebar-collapsed #nordic-sidebar .ga-nav-group-btn,
+      body.nordic-sidebar-collapsed #nordic-sidebar .ga-nav-group-items,
+      body.nordic-sidebar-collapsed #nordic-sidebar .nav-tab-ext {
+        display: none !important;
+      }
+      body.nordic-sidebar-collapsed #nordic-sidebar .ga-rail-wrap {
+        display: flex !important;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        margin-top: 6px;
+      }
+    }
+    .ga-rail-wrap { display: none; }
+    .ga-rail-group {
+      position: relative;
+      width: 44px;
+      display: flex;
+      justify-content: center;
+    }
+    .ga-rail-btn {
+      width: 42px;
+      height: 40px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary, #44403C);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .ga-rail-btn:hover,
+    .ga-rail-group.is-active .ga-rail-btn {
+      background: var(--brand-soft, #F5EDE3);
+      color: var(--brand-primary, #7C4A21);
+      border-color: var(--border-strong, #D6CBB9);
+    }
+    .ga-rail-flyout {
+      display: none;
+      position: absolute;
+      left: 48px;
+      top: 0;
+      min-width: 184px;
+      background: var(--bg-surface, #FFFFFF);
+      border: 1px solid var(--border-strong, #D6CBB9);
+      border-radius: 12px;
+      box-shadow: var(--shadow-float, 0 10px 28px rgba(28,25,23,0.14));
+      padding: 8px;
+      z-index: 9500;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .ga-rail-group:hover .ga-rail-flyout,
+    .ga-rail-group:focus-within .ga-rail-flyout {
+      display: flex;
+    }
+    .ga-rail-flyout-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-muted, #57534E);
+      padding: 4px 8px 6px;
+      border-bottom: 1px solid var(--border-subtle, #E7DFD3);
+      margin-bottom: 2px;
     }
     body:not([data-nordic-theme="obsidian"]) #nordic-main-col > .topbar {
       background: var(--bg-topbar) !important;
@@ -168,21 +250,32 @@
       color: #FFFFFF !important;
     }
 
-    /* 側邊欄四分組標題與矮視窗保護 */
-    .ga-nav-group-lbl {
+    /* 側邊欄四分組標題（可點擊展開／收合）與矮視窗保護 */
+    .ga-nav-group-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: transparent;
+      border: none;
       font-size: 12px !important;
       font-weight: 800;
-      color: #78716C;
-      padding: 6px 10px 2px;
+      color: var(--text-muted, #78716C);
+      padding: 7px 10px 3px;
       letter-spacing: 0.03em;
+      cursor: pointer;
+      text-align: left;
     }
+    .ga-nav-group-btn:hover { color: var(--brand-primary, #7C4A21); }
+    .ga-nav-group-items { display: flex; flex-direction: column; gap: 2px; }
+    .ga-nav-group-items.is-collapsed { display: none !important; }
     #nordic-sidebar .nav-tab {
       font-size: 14px !important;
       padding: 6px 10px !important;
       min-height: 34px !important;
     }
     @media (max-height: 820px) {
-      .ga-nav-group-lbl { padding: 3px 10px 1px; }
+      .ga-nav-group-btn { padding: 4px 10px 2px; }
       #nordic-sidebar .nav-tab { padding: 4px 10px !important; min-height: 30px !important; font-size: 13.5px !important; }
       html body #nordic-sidebar #portal-bar, html body #portal-bar { display: none !important; }
     }
@@ -1241,56 +1334,85 @@
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
 
   // --------------------------------------------------------------------------
-  // 3. 側欄 4 大領域分組導覽組裝（保留 #nav-tabs [data-tab="projects"] 等驗收節點）
+  // 3. 側欄 4 大領域可收合分組導覽組裝（收合時縮成 60px 圖示軌＋滑過彈出下拉）
   // --------------------------------------------------------------------------
+  const NAV_GROUP_PREF_KEY = 'ga_nav_groups_v1';
+  function getNavGroupState() {
+    try { return JSON.parse(localStorage.getItem(NAV_GROUP_PREF_KEY)) || {}; } catch { return {}; }
+  }
+  function saveNavGroupState(st) {
+    try { localStorage.setItem(NAV_GROUP_PREF_KEY, JSON.stringify(st)); } catch {}
+  }
+
   function syncSidebarNavGroups() {
     const nav = document.getElementById('nav-tabs');
     if (!nav) return;
 
     const specs = [
-      { group: '戰情與排程', items: [
-        { tab: 'dashboard', icon: 'dashboard', label: '戰情總覽' },
-        { tab: 'annual-gantt', icon: 'calendar', label: '全校甘特圖' }
+      { id: 'overview', group: '戰情總覽', icon: 'dashboard', collapsible: false, items: [
+        { tab: 'dashboard', icon: 'dashboard', label: '戰情總覽' }
       ]},
-      { group: '採購與工程', items: [
+      { id: 'procurement', group: '採購', icon: 'building', collapsible: true, items: [
         { tab: 'projects', icon: 'building', label: '招標採購履約' },
         { tab: 'statutory-proc', icon: 'receipt', label: '小額與綠優採' },
-        { tab: 'templates', icon: 'clipboard', label: '標案模板' }
+        { tab: 'templates', icon: 'clipboard', label: '標案模板' },
+        { tab: 'annual-gantt', icon: 'calendar', label: '全校甘特圖' }
       ]},
-      { group: '設施與安檢', items: [
+      { id: 'ops', group: '校務營運', icon: 'repeat', collapsible: true, items: [
         { tab: 'routines', icon: 'repeat', label: '例行與續約' },
-        { tab: 'solar', icon: 'sun', label: '太陽能租賃' },
-        { tab: 'utilities', icon: 'zap', label: '水電費監控' },
+        { tab: 'venue-board', icon: 'map', label: '場地與教室' },
+        { tab: 'asset-inv', icon: 'wrench', label: '設備與耗材' },
         { tab: 'safety-wall', icon: 'shield', label: '法定安檢牆' }
       ]},
-      { group: '校產與空間', items: [
-        { tab: 'venue-board', icon: 'map', label: '場地與教室' },
-        { tab: 'asset-inv', icon: 'wrench', label: '設備與耗材' }
+      { id: 'energy', group: '能源', icon: 'zap', collapsible: true, items: [
+        { tab: 'utilities', icon: 'zap', label: '水電費監控' },
+        { tab: 'solar', icon: 'sun', label: '太陽能租賃' }
       ]}
     ];
+
+    const renderIcon = (name, size = 16) => (window.GA_ICONS ? window.GA_ICONS.svg(name, size) : '');
 
     if (!nav.dataset.gaGrouped) {
       nav.innerHTML = '';
       nav.setAttribute('aria-label', '總務主功能選單');
-      const renderIcon = (name) => (window.GA_ICONS ? window.GA_ICONS.svg(name, 16) : '');
-      specs.forEach((sec, gIdx) => {
-        const gEl = document.createElement('div');
-        gEl.className = 'ga-nav-group-lbl';
-        gEl.dataset.groupIdx = String(gIdx);
-        gEl.textContent = sec.group;
-        nav.appendChild(gEl);
 
+      // 展開狀態的 4 組選單
+      specs.forEach((sec) => {
+        if (sec.collapsible) {
+          const gBtn = document.createElement('button');
+          gBtn.type = 'button';
+          gBtn.className = 'ga-nav-group-btn';
+          gBtn.dataset.groupId = sec.id;
+          gBtn.innerHTML = `<span>${h(sec.group)}</span><span class="ga-nav-chevron" aria-hidden="true">▾</span>`;
+          gBtn.onclick = () => {
+            const st = getNavGroupState();
+            const itemsEl = nav.querySelector(`.ga-nav-group-items[data-group-id="${sec.id}"]`);
+            const nextCollapsed = !(itemsEl && itemsEl.classList.contains('is-collapsed'));
+            st[sec.id] = nextCollapsed ? 'collapsed' : 'open';
+            saveNavGroupState(st);
+            if (itemsEl) itemsEl.classList.toggle('is-collapsed', nextCollapsed);
+            gBtn.setAttribute('aria-expanded', String(!nextCollapsed));
+            const chev = gBtn.querySelector('.ga-nav-chevron');
+            if (chev) chev.textContent = nextCollapsed ? '▸' : '▾';
+          };
+          nav.appendChild(gBtn);
+        }
+
+        const listEl = document.createElement('div');
+        listEl.className = 'ga-nav-group-items';
+        listEl.dataset.groupId = sec.id;
         sec.items.forEach(it => {
           const b = document.createElement('button');
           b.type = 'button';
           b.className = 'nav-tab';
           b.dataset.tab = it.tab;
-          b.dataset.groupIdx = String(gIdx);
+          b.dataset.groupId = sec.id;
           b.setAttribute('aria-label', it.label);
           b.innerHTML = `${renderIcon(it.icon)}<span>${h(it.label)}</span>`;
           b.onclick = () => switchTab(it.tab);
-          nav.appendChild(b);
+          listEl.appendChild(b);
         });
+        nav.appendChild(listEl);
       });
 
       const link3d = document.createElement('a');
@@ -1301,11 +1423,45 @@
       link3d.setAttribute('aria-label', '開啟 3D 校舍數位雙生模型');
       link3d.innerHTML = `${renderIcon('box3d')}<span>3D 校舍雙生 ↗</span>`;
       nav.appendChild(link3d);
+
+      // 收合狀態的 60px 圖示軌（滑過圖示彈出該組下拉選單）
+      const rail = document.createElement('div');
+      rail.className = 'ga-rail-wrap';
+      specs.forEach(sec => {
+        const grp = document.createElement('div');
+        grp.className = 'ga-rail-group';
+        grp.dataset.groupId = sec.id;
+        const rBtn = document.createElement('button');
+        rBtn.type = 'button';
+        rBtn.className = 'ga-rail-btn';
+        rBtn.title = sec.group;
+        rBtn.setAttribute('aria-label', sec.group);
+        rBtn.innerHTML = renderIcon(sec.icon, 18);
+        rBtn.onclick = () => { if (sec.items[0]) switchTab(sec.items[0].tab); };
+        grp.appendChild(rBtn);
+
+        const fly = document.createElement('div');
+        fly.className = 'ga-rail-flyout';
+        fly.innerHTML = `<div class="ga-rail-flyout-title">${h(sec.group)}</div>`;
+        sec.items.forEach(it => {
+          const fb = document.createElement('button');
+          fb.type = 'button';
+          fb.className = 'nav-tab';
+          fb.dataset.tab = it.tab;
+          fb.innerHTML = `${renderIcon(it.icon)}<span>${h(it.label)}</span>`;
+          fb.onclick = () => switchTab(it.tab);
+          fly.appendChild(fb);
+        });
+        grp.appendChild(fly);
+        rail.appendChild(grp);
+      });
+      nav.appendChild(rail);
       nav.dataset.gaGrouped = '1';
     }
 
     const cur = (typeof currentTab !== 'undefined' && currentTab) || 'dashboard';
     const hiddenTabs = new Set((window.GA_CORE.getUiPrefs().hiddenTabs) || []);
+    const groupState = getNavGroupState();
 
     nav.querySelectorAll('.nav-tab[data-tab]').forEach(btn => {
       const t = btn.dataset.tab;
@@ -1317,10 +1473,25 @@
     const ext3d = nav.querySelector('[data-ext-key="campus-3d"]');
     if (ext3d) ext3d.classList.toggle('ud-hide', hiddenTabs.has('campus-3d'));
 
-    nav.querySelectorAll('.ga-nav-group-lbl').forEach(gEl => {
-      const gIdx = gEl.dataset.groupIdx;
-      const visibleInGroup = [...nav.querySelectorAll(`.nav-tab[data-group-idx="${gIdx}"]`)].some(b => !b.classList.contains('ud-hide'));
-      gEl.classList.toggle('ud-hide', !visibleInGroup);
+    // 目前所在分頁所屬的組別自動展開，其餘依記憶狀態
+    specs.forEach(sec => {
+      const hasActive = sec.items.some(it => it.tab === cur);
+      const itemsEl = nav.querySelector(`.ga-nav-group-items[data-group-id="${sec.id}"]`);
+      const gBtn = nav.querySelector(`.ga-nav-group-btn[data-group-id="${sec.id}"]`);
+      const railGrp = nav.querySelector(`.ga-rail-group[data-group-id="${sec.id}"]`);
+      if (railGrp) railGrp.classList.toggle('is-active', hasActive);
+
+      const visibleInGroup = itemsEl ? [...itemsEl.querySelectorAll('.nav-tab[data-tab]')].some(b => !b.classList.contains('ud-hide')) : true;
+      if (gBtn) gBtn.classList.toggle('ud-hide', !visibleInGroup);
+      if (itemsEl) {
+        const collapsed = sec.collapsible && !hasActive && groupState[sec.id] === 'collapsed';
+        itemsEl.classList.toggle('is-collapsed', collapsed);
+        if (gBtn) {
+          gBtn.setAttribute('aria-expanded', String(!collapsed));
+          const chev = gBtn.querySelector('.ga-nav-chevron');
+          if (chev) chev.textContent = collapsed ? '▸' : '▾';
+        }
+      }
     });
 
     // 同步修正側邊欄「招標採購履約」數字徽章，僅計算上網招標案（不混入小額契約）
