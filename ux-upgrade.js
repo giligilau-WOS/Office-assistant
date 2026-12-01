@@ -287,6 +287,15 @@ function describeDueRuleHuman(recType, rawRule) {
   return String(rawRule || '-');
 }
 
+// 期別比較：同格式（115、115-12、115-Q4、115-S1）依字串順序即為時間順序；格式不同（週期類型改過）時只比對是否同一期
+function isCycleDone(cycle, lastDone) {
+  if (!lastDone) return false;
+  const a = String(cycle), b = String(lastDone);
+  if (a === b) return true;
+  const shape = s => s.replace(/\d/g, '9');
+  return shape(a) === shape(b) && a < b;
+}
+
 const _legacyComputeRoutineSchedule = computeRoutineSchedule;
 computeRoutineSchedule = function(r, refTodayStr) {
   const today = refTodayStr || todayStr();
@@ -349,7 +358,8 @@ computeRoutineSchedule = function(r, refTodayStr) {
   candidates.sort((a, b) => a.date.localeCompare(b.date));
   const lead = Number(r.lead_days) || 14;
   for (const c of candidates) {
-    if (c.cycle === r.last_done_cycle) continue;
+    // 上次完成的期別（含）以前一律視為已辦結；只跳過「同一期」會讓較早期別在打卡後又跳回來（11 月↔12 月循環）
+    if (isCycleDone(c.cycle, r.last_done_cycle)) continue;
     const diff = diffDays(today, c.date);
     if (diff >= -45) return { cycle: c.cycle, dueDate: c.date, diffDays: diff, isVisible: diff <= lead };
   }
