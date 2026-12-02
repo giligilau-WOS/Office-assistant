@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="./tokens.css?v=2">
 <link rel="stylesheet" href="./src/styles/master-detail.css?v=2">
 <link rel="stylesheet" href="./src/styles/immersive-art.css?v=2">
+<link rel="stylesheet" href="./src/styles/mobile.css?v=1">
 <script>
   /* 零閃爍啟動保護（Zero-FOUC）：首幀前即套用目標主題，遮蔽舊版骨架直到主視圖組裝完成 */
   (function () {
@@ -21,8 +22,10 @@
   })();
 </script>
 <style>
-  html:not([data-ga-ready="1"]) #app-shell { opacity: 0 !important; pointer-events: none; }
-  html[data-ga-ready="1"] #app-shell { opacity: 1; transition: opacity 0.12s ease; }
+  html:not([data-ga-ready="1"]) #app-shell,
+  html:not([data-ga-ready="1"]) #ga-mobile-shell { opacity: 0 !important; pointer-events: none; }
+  html[data-ga-ready="1"] #app-shell,
+  html[data-ga-ready="1"] #ga-mobile-shell { opacity: 1; transition: opacity 0.12s ease; }
   :root {
     --bg: #FBF8F3;
     --surface: #ffffff;
@@ -2459,6 +2462,7 @@ syncFromCloud(false);
 <script src="./src/modules/assets-v2.js?v=1"></script>
 <script src="./ui-icons.js?v=1"></script>
 <script src="./src/shell/immersive-fx.js?v=2"></script>
+<script src="./src/shell/mobile-shell.js?v=1"></script>
 <script src="./ui-declutter.js?v=14"></script>
 <script>
 (function(){
@@ -2475,6 +2479,7 @@ syncFromCloud(false);
     ['src/modules/venues-v2.js', typeof window.checkVenueTimeConflict === 'function'],
     ['src/modules/assets-v2.js', typeof window.openDocCopilotModal === 'function'],
     ['src/shell/immersive-fx.js', !!(window.GA_V2 && window.GA_V2.fx)],
+    ['src/shell/mobile-shell.js', !!(window.GA_V2 && window.GA_V2.mobile)],
     ['split-pane-views.js', typeof window.openBatchRenewalModal === 'function']
   ].filter(x => !x[1]).map(x => x[0]);
   if (miss.length && !document.getElementById('sys-banners-host')) {

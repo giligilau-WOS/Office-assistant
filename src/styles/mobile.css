@@ -1,0 +1,490 @@
+/**
+ * ============================================================================
+ * 總務行政戰情助理 — 手機巡檢模式專屬樣式 (< 768px)
+ * File: src/styles/mobile.css
+ * 遵循：UI_DESIGN_RULES.md §0, §1.1, §2.1（手機巡檢模式：單欄卡片流＋底部固定 4 鈕列）
+ *
+ * 嚴格隔離保證：
+ * - 桌機與平板 (>= 768px)：#ga-mobile-shell 強制 display: none，桌機 100% 零干擾
+ * - 手機 (< 768px)：啟用 #ga-mobile-shell 自然垂直捲動、零水平溢出、觸控區 >= 44px、字級 >= 12.5px
+ * ============================================================================
+ */
+
+@layer layout {
+  #ga-mobile-shell {
+    display: none;
+  }
+
+  @media (max-width: 767px) {
+    html,
+    body,
+    html.nordic-one-screen,
+    body.nordic-one-screen {
+      height: auto !important;
+      max-height: none !important;
+      overflow-x: hidden !important;
+      overflow-y: auto !important;
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+    }
+
+    /* 隱藏複雜桌機雙欄外殼（保留 body 層級之 #modal-backdrop / #toast / 復原列） */
+    #app-shell,
+    #nordic-drawer-backdrop {
+      display: none !important;
+    }
+
+    #ga-mobile-shell {
+      display: flex !important;
+      flex-direction: column;
+      min-height: 100dvh;
+      width: 100%;
+      max-width: 100vw;
+      overflow-x: hidden;
+      padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+      box-sizing: border-box;
+    }
+  }
+}
+
+/* 桌機與平板 (>= 768px) 雙重硬性保護：不受任何無分層樣式干擾 */
+@media (min-width: 768px) {
+  #ga-mobile-shell {
+    display: none !important;
+  }
+}
+
+/* 手機巡檢元件樣式（嚴格限定於 < 768px 且 #ga-mobile-shell 命名空間內，以覆蓋 index.html 基礎無分層 button/input 樣式） */
+@media (max-width: 767px) {
+  /* 8 秒復原列與提示吐司上移至底部 4 鈕導覽列上方，避免互相遮擋（提高特異度以覆蓋 reliability-ux 動態注入之 #toast） */
+  body #toast {
+    bottom: calc(70px + env(safe-area-inset-bottom, 0px)) !important;
+    z-index: 320 !important;
+  }
+
+  /* ── 頂部精簡狀態列 ── */
+  #ga-mobile-shell .gam-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 180;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 12px;
+    background: var(--bg-topbar);
+    border-bottom: 1px solid var(--border-strong);
+    box-shadow: var(--shadow-card);
+  }
+
+  #ga-mobile-shell .gam-brand {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  #ga-mobile-shell .gam-school {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--text-primary);
+    line-height: 1.25;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  #ga-mobile-shell .gam-sub {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+    margin-top: 2px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  #ga-mobile-shell .gam-term-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 1px 7px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    background: var(--brand-soft);
+    color: var(--brand-primary);
+    border: 1px solid var(--border-strong);
+  }
+
+  #ga-mobile-shell .gam-top-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  #ga-mobile-shell .gam-icon-btn {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 10px;
+    border-radius: 10px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    font-size: 14px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+  }
+
+  /* ── 主內容區 ── */
+  #ga-mobile-shell .gam-main {
+    flex: 1 1 auto;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  #ga-mobile-shell .gam-sec-hd {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  #ga-mobile-shell .gam-sec-title {
+    font-size: 18px;
+    font-weight: 800;
+    color: var(--text-primary);
+    margin: 0;
+  }
+
+  /* ── 篩選膠囊列（觸控高度 >= 44px） ── */
+  #ga-mobile-shell .gam-pills {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  #ga-mobile-shell .gam-pill {
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-surface);
+    color: var(--text-secondary);
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+
+  #ga-mobile-shell .gam-pill.is-active {
+    background: var(--brand-primary);
+    border-color: var(--brand-primary);
+    color: var(--bg-surface);
+  }
+
+  html:not([data-theme="dark"]) #ga-mobile-shell .gam-pill.is-active {
+    color: #FFFFFF;
+  }
+
+  /* ── 單欄卡片共用基底 ── */
+  #ga-mobile-shell .gam-card {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-left: 4px solid var(--brand-accent);
+    border-radius: 12px;
+    padding: 12px 14px;
+    box-shadow: var(--shadow-card);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  #ga-mobile-shell .gam-card.lv-red {
+    border-left-color: var(--status-danger);
+  }
+
+  #ga-mobile-shell .gam-card.lv-amber {
+    border-left-color: var(--status-warn);
+  }
+
+  #ga-mobile-shell .gam-card.lv-walnut {
+    border-left-color: var(--brand-primary);
+  }
+
+  #ga-mobile-shell .gam-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  #ga-mobile-shell .gam-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    font-weight: 700;
+    background: var(--bg-subtle);
+    color: var(--text-secondary);
+    border: 1px solid var(--border-subtle);
+    font-variant-numeric: tabular-nums;
+  }
+
+  #ga-mobile-shell .gam-badge.red {
+    background: var(--status-danger-bg);
+    color: var(--status-danger);
+    border-color: color-mix(in srgb, var(--status-danger) 30%, transparent);
+  }
+
+  #ga-mobile-shell .gam-badge.amber {
+    background: var(--status-warn-bg);
+    color: var(--status-warn);
+    border-color: color-mix(in srgb, var(--status-warn) 32%, transparent);
+  }
+
+  #ga-mobile-shell .gam-badge.green {
+    background: var(--status-ok-bg);
+    color: var(--status-ok);
+    border-color: color-mix(in srgb, var(--status-ok) 30%, transparent);
+  }
+
+  html[data-theme="dark"] #ga-mobile-shell .gam-badge.red {
+    background: rgba(248, 113, 113, 0.16);
+    color: #FCA5A5;
+    border-color: rgba(248, 113, 113, 0.36);
+  }
+
+  html[data-theme="dark"] #ga-mobile-shell .gam-badge.amber {
+    background: rgba(251, 191, 36, 0.16);
+    color: #FCD34D;
+    border-color: rgba(251, 191, 36, 0.36);
+  }
+
+  html[data-theme="dark"] #ga-mobile-shell .gam-badge.green {
+    background: rgba(52, 211, 153, 0.16);
+    color: #6EE7B7;
+    border-color: rgba(52, 211, 153, 0.36);
+  }
+
+  /* 標題完整顯示，絕不單行截斷關鍵字 */
+  #ga-mobile-shell .gam-card-title {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--text-primary);
+    line-height: 1.38;
+    word-break: break-word;
+  }
+
+  #ga-mobile-shell .gam-card-meta {
+    font-size: 13.5px;
+    color: var(--text-secondary);
+    line-height: 1.45;
+    font-variant-numeric: tabular-nums;
+    word-break: break-word;
+  }
+
+  #ga-mobile-shell .gam-card-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 2px;
+  }
+
+  #ga-mobile-shell .gam-btn {
+    min-height: 44px;
+    padding: 0 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg-subtle);
+    color: var(--text-primary);
+    font-size: 14px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  #ga-mobile-shell .gam-btn-primary {
+    background: var(--brand-primary);
+    border-color: var(--brand-primary);
+    color: #FFFFFF;
+  }
+
+  html[data-theme="dark"] #ga-mobile-shell .gam-btn-primary {
+    color: var(--bg-canvas);
+  }
+
+  #ga-mobile-shell .gam-btn-ok {
+    background: #047857;
+    border-color: #047857;
+    color: #FFFFFF;
+  }
+
+  /* ── 搜尋與輸入框（16px 防止 iOS 自動放大視窗） ── */
+  #ga-mobile-shell .gam-input,
+  #ga-mobile-shell .gam-select,
+  #ga-mobile-shell .gam-textarea {
+    width: 100%;
+    min-height: 44px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    border: 1.5px solid var(--border-strong);
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    font-size: 16px;
+    font-family: inherit;
+    box-sizing: border-box;
+  }
+
+  #ga-mobile-shell .gam-textarea {
+    min-height: 84px;
+    line-height: 1.48;
+    resize: vertical;
+  }
+
+  /* ── 標案唯讀經費 2x2 網格 ── */
+  #ga-mobile-shell .gam-fund-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  #ga-mobile-shell .gam-fund-box {
+    padding: 10px;
+    border-radius: 10px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-subtle);
+    min-width: 0;
+  }
+
+  #ga-mobile-shell .gam-fund-lbl {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: var(--text-muted);
+  }
+
+  #ga-mobile-shell .gam-fund-val {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--text-primary);
+    font-variant-numeric: tabular-nums;
+    margin-top: 2px;
+    word-break: break-word;
+  }
+
+  /* ── 更多模組入口網格 ── */
+  #ga-mobile-shell .gam-more-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  #ga-mobile-shell .gam-more-tile {
+    min-height: 82px;
+    padding: 12px;
+    border-radius: 12px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-surface);
+    color: var(--text-primary);
+    box-shadow: var(--shadow-card);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 6px;
+    text-align: left;
+  }
+
+  #ga-mobile-shell .gam-readonly-banner {
+    padding: 8px 12px;
+    border-radius: 10px;
+    background: var(--brand-soft);
+    border: 1px solid var(--border-strong);
+    color: var(--text-secondary);
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  /* ── 底部固定 4 鈕導覽列（Bottom Action Bar） ── */
+  #ga-mobile-shell .gam-bottom-bar {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 250;
+    height: calc(62px + env(safe-area-inset-bottom, 0px));
+    padding: 4px 8px calc(4px + env(safe-area-inset-bottom, 0px));
+    background: var(--bg-surface);
+    border-top: 1px solid var(--border-strong);
+    box-shadow: var(--shadow-pop);
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+    box-sizing: border-box;
+  }
+
+  #ga-mobile-shell .gam-nav-btn {
+    position: relative;
+    min-height: 48px !important;
+    padding: 4px 2px;
+    border-radius: 10px;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    font-size: 13px;
+    font-weight: 700;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+  }
+
+  #ga-mobile-shell .gam-nav-btn.is-active {
+    background: var(--brand-soft);
+    color: var(--brand-primary);
+    font-weight: 800;
+  }
+
+  #ga-mobile-shell .gam-nav-ico {
+    font-size: 18px;
+    line-height: 1.1;
+  }
+
+  #ga-mobile-shell .gam-nav-cnt {
+    position: absolute;
+    top: 3px;
+    right: calc(50% - 26px);
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: var(--status-danger);
+    color: #FFFFFF;
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 18px;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+}
