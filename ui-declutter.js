@@ -36,7 +36,7 @@
     document.head.appendChild(styleEl);
   }
   styleEl.textContent = `
-    :root {
+    :root:not([data-theme="dark"]):not([data-theme="civic"]):not([data-theme="campus-3d"]) {
       --bg-canvas: #FBF8F3;
       --bg-topbar: #F5EFE6;
       --bg-surface: #FFFFFF;
@@ -52,20 +52,39 @@
       --status-danger: #DC2626;
       --status-warn: #B45309;
       --status-ok: #047857;
+    }
+
+    :root {
       --fs-xs: 12.5px;
       --fs-sm: 14px;
       --fs-base: 16px;
       --fs-lg: 18px;
       --fs-kpi: 27px;
 
-      /* 相容舊元件變數映射 */
-      --bg: #FBF8F3;
-      --surface: #FFFFFF;
-      --surface-alt: #FAF6F0;
-      --border: #E7DFD3;
-      --text: #1C1917;
-      --muted: #57534E;
-      --primary: #7C4A21;
+      /* 相容舊元件變數動態映射至當前主題 */
+      --bg: var(--bg-canvas);
+      --surface: var(--bg-surface);
+      --surface-alt: var(--bg-subtle);
+      --border: var(--border-subtle);
+      --text: var(--text-primary);
+      --muted: var(--text-muted);
+      --primary: var(--brand-primary);
+    }
+
+    @media (min-width: 1280px) {
+      #nordic-main-col > .topbar {
+        flex-wrap: nowrap !important;
+        gap: 8px !important;
+      }
+      #nordic-main-col > .topbar .top-actions {
+        flex-wrap: nowrap !important;
+        gap: 6px !important;
+        min-width: 0;
+      }
+      #nordic-main-col > .topbar #global-search {
+        width: clamp(120px, 12.5vw, 188px) !important;
+        min-width: 112px !important;
+      }
     }
 
     @media (max-width: 1460px), (max-height: 760px) {
@@ -554,7 +573,7 @@
       border: 1px solid var(--border-subtle);
       border-left: 4px solid var(--brand-accent);
       border-radius: 10px;
-      background: #FFFFFF;
+      background: var(--bg-surface);
       cursor: pointer;
       min-width: 0;
       flex-shrink: 0;
@@ -562,8 +581,8 @@
       transition: background 0.12s ease, border-color 0.12s ease;
     }
     @media (max-height: 700px) { .ga-alert-card { padding: 5px 9px; } }
-    .ga-alert-card:hover { background: #FAF6F0; border-color: var(--border-strong); }
-    .ga-alert-card.lv-red { border-left-color: var(--status-danger); background: #FFFDFD; }
+    .ga-alert-card:hover { background: var(--bg-subtle); border-color: var(--border-strong); }
+    .ga-alert-card.lv-red { border-left-color: var(--status-danger); background: color-mix(in srgb, var(--status-danger) 5%, var(--bg-surface)); }
     .ga-alert-card.lv-amber { border-left-color: #D97706; }
 
     .ga-alert-title {
@@ -611,7 +630,7 @@
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      background: #FFFFFF;
+      background: var(--bg-surface);
       border: 1px solid var(--border-subtle) !important;
       border-radius: 12px !important;
     }
@@ -638,7 +657,7 @@
       flex: 0 0 auto;
     }
     .sp-gauge-card {
-      background: #FFFFFF;
+      background: var(--bg-surface);
       border: 1px solid var(--border-subtle);
       border-top: 4px solid var(--brand-accent);
       border-radius: 12px;
@@ -1953,7 +1972,7 @@
               </div>
             </div>
 
-            <div style="padding:8px 10px;border-bottom:1px dashed var(--border-subtle);background:#FFFDF9;flex:0 0 auto">
+            <div style="padding:8px 10px;border-bottom:1px dashed var(--border-subtle);background:var(--bg-subtle);flex:0 0 auto">
               <div style="display:flex;gap:5px;min-width:0">
                 <input id="memo-input" type="text" placeholder="記一筆交辦按 Enter..."
                        style="flex:1;min-width:0;padding:6px 8px;border:1px solid var(--border-strong);border-radius:8px;font-size:14px"
@@ -1980,7 +1999,7 @@
 
             <div class="ga-col-bd">
               ${shownMemos.length ? shownMemos.map(m => `
-                <div style="padding:8px 10px;border:1px solid var(--border-subtle);border-left:4px solid ${m.priority === '緊急' ? '#DC2626' : m.priority === '重要' ? '#D97706' : '#7C4A21'};border-radius:9px;background:#FFF;flex-shrink:0;overflow:clip">
+                <div style="padding:8px 10px;border:1px solid var(--border-subtle);border-left:4px solid ${m.priority === '緊急' ? '#DC2626' : m.priority === '重要' ? '#D97706' : 'var(--brand-primary)'};border-radius:9px;background:var(--bg-surface);flex-shrink:0;overflow:clip">
                   <div style="display:flex;gap:7px;align-items:flex-start">
                     <input type="checkbox" ${m.is_done ? 'checked' : ''} style="width:16px;height:16px;margin-top:3px;flex-shrink:0;cursor:pointer"
                            onchange="toggleMemoDone('${h(m.memo_id)}', this.checked)">
@@ -2030,6 +2049,9 @@
 
     document.body.dataset.udTab = tab;
     document.getElementById('ud-legacy-dash')?.remove();
+    if (window.GA_CORE && typeof window.GA_CORE.runRenderHooks === 'function') {
+      window.GA_CORE.runRenderHooks('before', tab);
+    }
 
     const regMod = window.GA_CORE.getModule(tab);
     if (regMod && typeof regMod.renderView === 'function') {
@@ -2042,7 +2064,7 @@
     }
 
     if (savedScrolls && main) {
-      const nextScrollables = [...main.querySelectorAll('.ga-pane-scroll, .ga-col-bd, .vb-card-grid, .saf-card-grid')];
+      const nextScrollables = [...main.querySelectorAll('.ga-pane-scroll, .ga-col-bd, .vb-card-grid, .saf-card-grid, .ga-md-scroll')];
       savedScrolls.forEach((top, idx) => {
         if (top > 0 && nextScrollables[idx]) nextScrollables[idx].scrollTop = top;
       });
@@ -2050,6 +2072,9 @@
 
     syncSidebarNavGroups();
     enhanceTopbar();
+    if (window.GA_CORE && typeof window.GA_CORE.runRenderHooks === 'function') {
+      window.GA_CORE.runRenderHooks('after', tab);
+    }
   };
 
   window.addEventListener('resize', () => {

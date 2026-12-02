@@ -4,7 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>總務行政戰情助理</title>
-<link rel="stylesheet" href="./tokens.css?v=1">
+<link rel="stylesheet" href="./tokens.css?v=2">
+<link rel="stylesheet" href="./src/styles/master-detail.css?v=1">
+<link rel="stylesheet" href="./src/styles/immersive-art.css?v=1">
 <style>
   :root {
     --bg: #f1f5f9;
@@ -2416,6 +2418,9 @@ renderCurrentView();
 syncFromCloud(false);
 </script>
 <script src="./ga-core-registry.js?v=4"></script>
+<script src="./src/core/store.js?v=1"></script>
+<script src="./src/core/domain-kit.js?v=1"></script>
+<script src="./src/core/registry.js?v=1"></script>
 <script src="./eng-module.js?v=3"></script>
 <script src="./ops-module.js?v=4"></script>
 <script src="./utilities-report-pdf.js?v=1"></script>
@@ -2431,24 +2436,29 @@ syncFromCloud(false);
 <script src="./project-case-number.js?v=1"></script>
 <script src="./gantt-timeline.js?v=2"></script>
 <script src="./data-dedupe.js?v=1"></script>
-<script src="./statutory-procurement.js?v=3"></script>
-<script src="./venue-classroom-board.js?v=3"></script>
-<script src="./doc-safety-assets.js?v=4"></script>
 <script src="./split-pane-views.js?v=4"></script>
+<script src="./src/modules/projects-v2.js?v=1"></script>
+<script src="./src/modules/statutory-v2.js?v=1"></script>
+<script src="./src/modules/venues-v2.js?v=1"></script>
+<script src="./src/modules/assets-v2.js?v=1"></script>
 <script src="./ui-icons.js?v=1"></script>
-<script src="./ui-declutter.js?v=12"></script>
+<script src="./src/shell/immersive-fx.js?v=1"></script>
+<script src="./ui-declutter.js?v=13"></script>
 <script>
 (function(){
   const miss = [
     ['ga-core-registry.js', !!window.GA_CORE],
+    ['src/core/store.js', !!(window.GA_V2 && window.GA_V2.store)],
     ['eng-module.js', typeof calcEngineeringSummary === 'function'],
     ['ops-module.js', typeof renderUtilitiesViewHTML === 'function'],
     ['ux-upgrade.js', typeof describeDueRuleHuman === 'function'],
     ['solar-v2.js', typeof calcSolarBillV2 === 'function'],
     ['reliability-ux.js', typeof retrySyncQueue === 'function'],
-    ['statutory-procurement.js', typeof window.calcStatutoryProcurementStats === 'function'],
-    ['venue-classroom-board.js', typeof window.checkVenueTimeConflict === 'function'],
-    ['doc-safety-assets.js', typeof window.openDocCopilotModal === 'function'],
+    ['src/modules/projects-v2.js', !!window.GA_CORE?.getModule('projects')],
+    ['src/modules/statutory-v2.js', typeof window.calcStatutoryProcurementStats === 'function'],
+    ['src/modules/venues-v2.js', typeof window.checkVenueTimeConflict === 'function'],
+    ['src/modules/assets-v2.js', typeof window.openDocCopilotModal === 'function'],
+    ['src/shell/immersive-fx.js', !!(window.GA_V2 && window.GA_V2.fx)],
     ['split-pane-views.js', typeof window.openBatchRenewalModal === 'function']
   ].filter(x => !x[1]).map(x => x[0]);
   if (miss.length && !document.getElementById('sys-banners-host')) {

@@ -1,0 +1,750 @@
+/**
+ * ============================================================================
+ * 總務行政戰情助理 — 主視覺美術與沉浸式體驗樣式層 (Immersive Art Direction)
+ * File: src/styles/immersive-art.css
+ * Author: @visual-art-director (Phase 1 — Worker V)
+ * 遵循規範：UI_DESIGN_RULES.md §0–§7（零外層捲動、WCAG AA >= 4.5:1、字級 >= 12px、無跨檔 !important）
+ *
+ * 四大視覺職責：
+ *  1. 紙感肌理與三主題光影景深（07 暖沙和紙肌理 / 09 政務高對比銳利雙線 / 深色星霧琥珀金）
+ *  2. 時序（早／午／暮／夜）× 24 節氣頂欄環境光暈（Ambient Header Aura）與原創向量徽章
+ *  3. 微互動回饋（打卡松石／琥珀漣漪、雙欄與頁籤 180ms 絲滑過場、原創空狀態插畫）
+ *  4. 2D 戰情室 ↔ 3D 校舍雙生「空間座標展開」沉浸式過場簾幕（Portal Continuity）
+ * ============================================================================
+ */
+
+@layer tokens, base, layout, components, modules, themes;
+
+@layer components {
+  :root {
+    /* 極輕量內嵌 SVG feTurbulence 和紙／棉紙微肌理（零外部圖片請求） */
+    --ga-washi-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0.15'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23w)'/%3E%3C/svg%3E");
+
+    /* 預設晨間柔和環境光暈（由 immersive-fx.js 依時序與節氣動態切換 data-ga-daypart） */
+    --ga-ambient-aura: linear-gradient(
+      96deg,
+      rgba(245, 158, 11, 0.085) 0%,
+      rgba(13, 148, 136, 0.045) 46%,
+      rgba(255, 255, 255, 0) 86%
+    );
+
+    --ga-emblem-bg: rgba(255, 255, 255, 0.72);
+    --ga-emblem-border: rgba(124, 74, 33, 0.22);
+    --ga-emblem-text: #5C3718;
+    --ga-emblem-dot: #0D9488;
+  }
+
+  /* ── 1. 畫布與側欄微紙感肌理層（固定定位 + pointer-events: none，零捲軸影響） ── */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 40;
+    background-image: var(--ga-washi-grain);
+    background-repeat: repeat;
+    background-size: 160px 160px;
+    opacity: 0.025;
+    mix-blend-mode: multiply;
+  }
+
+  #nordic-sidebar {
+    position: relative;
+  }
+
+  #nordic-sidebar::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background-image: var(--ga-washi-grain);
+    background-repeat: repeat;
+    background-size: 150px 150px;
+    opacity: 0.025;
+    mix-blend-mode: multiply;
+  }
+
+  /* ── 2. 卡片內高光（1px inner highlight）與多層自然景深 ── */
+  .ga-tile,
+  .ga-col-panel,
+  .ga-md-pane {
+    position: relative;
+  }
+
+  .ga-tile {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.78),
+      0 1px 2px rgba(28, 25, 23, 0.045),
+      0 6px 16px -6px rgba(124, 74, 33, 0.085);
+    transition:
+      transform 0.18s var(--ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1)),
+      box-shadow 0.2s var(--ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1)),
+      border-color 0.18s var(--ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1));
+  }
+
+  /* 滑過黃金指標卡時的克制微浮起暖白光澤過渡（inset: 0 絕不超出邊界） */
+  .ga-tile::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+    background: linear-gradient(
+      128deg,
+      rgba(255, 255, 255, 0.42) 0%,
+      rgba(245, 237, 227, 0.14) 45%,
+      rgba(255, 255, 255, 0) 78%
+    );
+    opacity: 0;
+    transition: opacity 0.2s var(--ease-standard, cubic-bezier(0.2, 0.8, 0.2, 1));
+  }
+
+  .ga-tile:hover::after,
+  .ga-tile:focus-visible::after {
+    opacity: 1;
+  }
+
+  /* 確保 .ga-col-panel 與 .ga-md-pane 穩定呈現 1px 頂緣內高光與柔和雙層景深 */
+  .ga-col-panel::after,
+  .ga-md-pane::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.78),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.28);
+  }
+
+  .ga-md-pane {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.78),
+      0 1px 3px rgba(28, 25, 23, 0.05),
+      0 8px 22px -8px rgba(124, 74, 33, 0.08);
+  }
+
+  /* KPI 數值強制等寬防抖動 */
+  .ga-tile-kpi,
+  [data-kpi-val] {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum";
+  }
+
+  /* ── 3. Topbar 時序環境光暈（isolation + z-index:-1 疊於底色上、文字下，零高度變化） ── */
+  .topbar {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .topbar::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: -1;
+    background: var(--ga-ambient-aura);
+    transition: opacity 0.35s var(--ease-standard, ease);
+  }
+
+  /* ── 4. 原創向量 SVG 節氣×時序情境徽章（#ga-ambient-emblem） ── */
+  .ga-ambient-emblem {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 30px;
+    padding: 2px 10px 2px 5px;
+    margin-left: 4px;
+    border-radius: 999px;
+    background: var(--ga-emblem-bg);
+    border: 1px solid var(--ga-emblem-border);
+    color: var(--ga-emblem-text);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 1px 2px rgba(28, 25, 23, 0.05);
+    cursor: default;
+    flex-shrink: 0;
+    user-select: none;
+    vertical-align: middle;
+    transition:
+      border-color 0.18s ease,
+      background-color 0.18s ease,
+      transform 0.18s ease;
+  }
+
+  .ga-ambient-emblem:hover,
+  .ga-ambient-emblem:focus-visible {
+    border-color: var(--brand-primary, #7C4A21);
+    background: var(--bg-surface, #FFFFFF);
+  }
+
+  .ga-emblem-art {
+    width: 22px;
+    height: 22px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: rgba(245, 237, 227, 0.72);
+    flex-shrink: 0;
+  }
+
+  .ga-emblem-art svg {
+    width: 20px;
+    height: 20px;
+    display: block;
+  }
+
+  .ga-emblem-tag {
+    font-size: 12.5px;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    line-height: 1;
+    white-space: nowrap;
+    color: inherit;
+  }
+
+  .ga-emblem-sep {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--ga-emblem-dot);
+    opacity: 0.75;
+    flex-shrink: 0;
+  }
+
+  /* 滑過／鍵盤聚焦時浮現之台灣校園總務時令叮嚀卡（不佔版面空間） */
+  .ga-emblem-tooltip {
+    display: none;
+    position: absolute;
+    top: calc(100% + 7px);
+    left: 0;
+    width: 288px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: var(--bg-surface, #FFFFFF);
+    border: 1px solid var(--border-strong, #D6CBB9);
+    box-shadow: 0 12px 28px rgba(28, 25, 23, 0.15);
+    color: var(--text-primary, #1C1917);
+    z-index: 9650;
+    pointer-events: none;
+    white-space: normal;
+    text-align: left;
+  }
+
+  .ga-ambient-emblem:hover .ga-emblem-tooltip,
+  .ga-ambient-emblem:focus-visible .ga-emblem-tooltip {
+    display: block;
+  }
+
+  .ga-emblem-tt-hd {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--brand-primary, #7C4A21);
+    padding-bottom: 5px;
+    margin-bottom: 5px;
+    border-bottom: 1px dashed var(--border-subtle, #E7DFD3);
+  }
+
+  .ga-emblem-tt-phase {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--brand-accent, #0D9488);
+    white-space: nowrap;
+  }
+
+  .ga-emblem-tt-body {
+    font-size: 12.5px;
+    font-weight: 500;
+    line-height: 1.48;
+    color: var(--text-secondary, #44403C);
+  }
+
+  /* 窄螢幕自動精簡徽章文字，確保 Topbar 永遠單行零折行、零撐高 */
+  @media (max-width: 1400px) {
+    .ga-ambient-emblem {
+      padding: 2px 4px;
+      gap: 0;
+    }
+    .ga-emblem-tag,
+    .ga-emblem-sep {
+      display: none;
+    }
+  }
+
+  /* ── 5. 原創雙色調向量空狀態插畫（.ga-empty-v2） ── */
+  .ga-empty-v2 {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 16px 12px;
+    gap: 4px;
+  }
+
+  .ga-empty-illust {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 4px;
+    flex-shrink: 0;
+  }
+
+  .ga-empty-illust svg {
+    width: 72px;
+    height: 56px;
+    display: block;
+  }
+
+  @media (max-height: 700px) {
+    .ga-empty-v2 {
+      padding: 10px 8px;
+      gap: 2px;
+    }
+    .ga-empty-illust svg {
+      width: 60px;
+      height: 46px;
+    }
+  }
+
+  .ga-empty-title {
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--text-primary, #1C1917);
+    line-height: 1.35;
+  }
+
+  .ga-empty-sub {
+    font-size: 13px;
+    color: var(--text-muted, #57534E);
+    line-height: 1.42;
+    max-width: 340px;
+  }
+
+  .ga-empty-act {
+    margin-top: 6px;
+  }
+
+  /* ── 6. 打卡完成微慶祝漣漪（450ms 松石綠×琥珀金，fixed 零佈局干擾） ── */
+  .ga-fx-burst {
+    position: fixed;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+    z-index: 9990;
+    overflow: visible;
+  }
+
+  .ga-fx-burst-svg {
+    position: absolute;
+    left: -28px;
+    top: -28px;
+    width: 56px;
+    height: 56px;
+    overflow: visible;
+    display: block;
+  }
+
+  .ga-fx-ring-outer {
+    transform-origin: 28px 28px;
+    animation: gaFxRingExpand 450ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  .ga-fx-ring-inner {
+    transform-origin: 28px 28px;
+    animation: gaFxAmberPulse 430ms cubic-bezier(0.2, 0.9, 0.3, 1) forwards;
+  }
+
+  .ga-fx-check-mark {
+    stroke-dasharray: 20;
+    stroke-dashoffset: 20;
+    animation: gaFxCheckStroke 360ms cubic-bezier(0.2, 0.85, 0.25, 1) 40ms forwards;
+  }
+
+  @keyframes gaFxRingExpand {
+    0% {
+      transform: scale(0.28);
+      opacity: 0.92;
+    }
+    70% {
+      opacity: 0.48;
+    }
+    100% {
+      transform: scale(1.38);
+      opacity: 0;
+    }
+  }
+
+  @keyframes gaFxAmberPulse {
+    0% {
+      transform: scale(0.2);
+      opacity: 0.85;
+    }
+    100% {
+      transform: scale(1.12);
+      opacity: 0;
+    }
+  }
+
+  @keyframes gaFxCheckStroke {
+    0% {
+      stroke-dashoffset: 20;
+      opacity: 0.95;
+    }
+    72% {
+      stroke-dashoffset: 0;
+      opacity: 0.95;
+    }
+    100% {
+      stroke-dashoffset: 0;
+      opacity: 0;
+    }
+  }
+
+  /* ── 7. 雙欄（Master-Detail）與頁籤 180ms 絲滑進入過場（零外層捲軸） ── */
+  @keyframes gaSoftPaneEnter {
+    from {
+      opacity: 0.01;
+      transform: translateY(3px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  #main-view > .ga-fx-view-enter,
+  .ga-md-pane.ga-fx-pane-enter {
+    animation: gaSoftPaneEnter 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  /* ── 8. 2D 戰情室 ↔ 3D 校舍雙生入口橋接與沉浸過場簾幕（Portal Continuity） ── */
+  [data-ext-key="campus-3d"],
+  a[href*="campus-3d.html"].vb-3d-link {
+    transition:
+      color 0.16s ease,
+      background-color 0.16s ease,
+      border-color 0.16s ease,
+      box-shadow 0.18s ease;
+  }
+
+  #nordic-sidebar [data-ext-key="campus-3d"]:hover {
+    box-shadow: inset 0 0 0 1px rgba(14, 165, 233, 0.35);
+  }
+
+  .ga-portal-curtain {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 10050;
+    pointer-events: none;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 14px;
+    background:
+      radial-gradient(circle at 50% 44%, rgba(14, 165, 233, 0.18), rgba(11, 18, 32, 0.96) 66%),
+      linear-gradient(180deg, #09101D 0%, #0D182B 100%);
+    color: #F8FAFC;
+    opacity: 0;
+    transition: opacity 150ms ease;
+  }
+
+  /* 深藍工程透視網格背景 */
+  .ga-portal-curtain::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image:
+      linear-gradient(rgba(56, 189, 248, 0.09) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(56, 189, 248, 0.09) 1px, transparent 1px);
+    background-size: 36px 36px;
+    mask-image: radial-gradient(ellipse 68% 62% at 50% 48%, #000 30%, transparent 95%);
+    -webkit-mask-image: radial-gradient(ellipse 68% 62% at 50% 48%, #000 30%, transparent 95%);
+  }
+
+  .ga-portal-curtain.is-open {
+    display: flex;
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .ga-portal-curtain.is-closing {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .ga-portal-stage {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    padding: 20px 28px;
+    border-radius: 16px;
+    border: 1px solid rgba(56, 189, 248, 0.32);
+    background: rgba(15, 23, 42, 0.78);
+    box-shadow:
+      inset 0 1px 0 rgba(186, 230, 253, 0.24),
+      0 20px 48px rgba(2, 6, 23, 0.65);
+    transform: scale(0.95);
+    animation: gaPortalStageUnfold 320ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  @keyframes gaPortalStageUnfold {
+    0% {
+      opacity: 0;
+      transform: scale(0.92) translateY(6px);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+  }
+
+  .ga-portal-wireframe {
+    width: 156px;
+    height: 112px;
+    display: block;
+  }
+
+  .ga-portal-wire-draw {
+    stroke-dasharray: 240;
+    stroke-dashoffset: 240;
+    animation: gaPortalWireDraw 310ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+
+  @keyframes gaPortalWireDraw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  .ga-portal-title {
+    font-size: 16px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: #F8FAFC;
+  }
+
+  .ga-portal-coords {
+    font-size: 12.5px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: #38BDF8;
+    font-variant-numeric: tabular-nums;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgba(14, 165, 233, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+  }
+}
+
+@layer themes {
+  /* ==========================================================================
+   * 主題與時序環境光暈（07 暖沙 / 09 政務高對比 / 深色模式）
+   * ========================================================================== */
+
+  /* ── 時序光暈：預設暖沙（sand）四時段 ── */
+  html[data-ga-daypart="morning"] {
+    --ga-ambient-aura: linear-gradient(
+      96deg,
+      rgba(245, 158, 11, 0.095) 0%,
+      rgba(13, 148, 136, 0.05) 45%,
+      rgba(255, 255, 255, 0) 84%
+    );
+    --ga-emblem-dot: #D97706;
+  }
+
+  html[data-ga-daypart="noon"] {
+    --ga-ambient-aura: linear-gradient(
+      96deg,
+      rgba(13, 148, 136, 0.08) 0%,
+      rgba(217, 119, 6, 0.055) 48%,
+      rgba(255, 255, 255, 0) 85%
+    );
+    --ga-emblem-dot: #0D9488;
+  }
+
+  html[data-ga-daypart="dusk"] {
+    --ga-ambient-aura: linear-gradient(
+      96deg,
+      rgba(234, 88, 12, 0.09) 0%,
+      rgba(180, 83, 9, 0.055) 46%,
+      rgba(255, 255, 255, 0) 85%
+    );
+    --ga-emblem-dot: #EA580C;
+  }
+
+  html[data-ga-daypart="night"] {
+    --ga-ambient-aura: linear-gradient(
+      96deg,
+      rgba(30, 64, 175, 0.065) 0%,
+      rgba(180, 83, 9, 0.06) 46%,
+      rgba(255, 255, 255, 0) 85%
+    );
+    --ga-emblem-dot: #7C4A21;
+  }
+
+  /* ── 09 政務高對比（civic）：關閉紙張肌理，改採銳利雙線邊框與政務藍頂緣色帶 ── */
+  html[data-theme="civic"] {
+    --ga-ambient-aura: linear-gradient(
+      90deg,
+      rgba(15, 76, 129, 0.06) 0%,
+      rgba(15, 118, 110, 0.03) 45%,
+      rgba(255, 255, 255, 0) 82%
+    );
+    --ga-emblem-bg: #FFFFFF;
+    --ga-emblem-border: #94A3B8;
+    --ga-emblem-text: #0F172A;
+    --ga-emblem-dot: #0F4C81;
+  }
+
+  html[data-theme="civic"] body::before,
+  html[data-theme="civic"] #nordic-sidebar::before {
+    display: none;
+    background-image: none;
+    opacity: 0;
+  }
+
+  html[data-theme="civic"] .ga-tile,
+  html[data-theme="civic"] .ga-md-pane {
+    box-shadow:
+      inset 0 0 0 1px rgba(15, 76, 129, 0.14),
+      0 1px 2px rgba(15, 23, 42, 0.08);
+  }
+
+  html[data-theme="civic"] .ga-tile::after {
+    background: none;
+    box-shadow: inset 0 0 0 1px rgba(15, 76, 129, 0.24);
+  }
+
+  /* 銳利雙線內框 + 政務藍高清晰頂緣色帶 */
+  html[data-theme="civic"] .ga-col-panel::after,
+  html[data-theme="civic"] .ga-md-pane::after {
+    box-shadow:
+      inset 0 2px 0 #0F4C81,
+      inset 0 0 0 1px rgba(15, 76, 129, 0.18);
+  }
+
+  html[data-theme="civic"] .ga-emblem-art {
+    background: #E0F2FE;
+  }
+
+  /* ── 深色模式（dark）：深炭黑曜微星霧光暈 + 卡片頂緣琥珀金細微反光 ── */
+  html[data-theme="dark"] {
+    --ga-ambient-aura: linear-gradient(
+      96deg,
+      rgba(229, 169, 60, 0.11) 0%,
+      rgba(52, 211, 153, 0.055) 48%,
+      rgba(17, 19, 24, 0) 86%
+    );
+    --ga-emblem-bg: rgba(29, 33, 42, 0.92);
+    --ga-emblem-border: rgba(229, 169, 60, 0.34);
+    --ga-emblem-text: #F3F4F6;
+    --ga-emblem-dot: #E5A93C;
+  }
+
+  html[data-theme="dark"] body::before {
+    background-image:
+      radial-gradient(ellipse 62% 44% at 16% 6%, rgba(229, 169, 60, 0.08), transparent 70%),
+      radial-gradient(ellipse 52% 40% at 86% 10%, rgba(52, 211, 153, 0.055), transparent 72%);
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+    mix-blend-mode: screen;
+    opacity: 1;
+  }
+
+  html[data-theme="dark"] #nordic-sidebar::before {
+    background-image: linear-gradient(
+      180deg,
+      rgba(229, 169, 60, 0.05) 0%,
+      rgba(24, 27, 34, 0) 42%
+    );
+    background-size: 100% 100%;
+    mix-blend-mode: normal;
+    opacity: 1;
+  }
+
+  html[data-theme="dark"] .ga-tile,
+  html[data-theme="dark"] .ga-md-pane {
+    background: var(--bg-surface, #1D212A);
+    border-color: var(--border-subtle, #2E3442);
+    box-shadow:
+      inset 0 1px 0 rgba(229, 169, 60, 0.22),
+      0 2px 6px rgba(0, 0, 0, 0.36),
+      0 12px 26px -8px rgba(0, 0, 0, 0.48);
+  }
+
+  html[data-theme="dark"] .ga-tile::after {
+    box-shadow: inset 0 1px 0 rgba(229, 169, 60, 0.36);
+    background: linear-gradient(
+      128deg,
+      rgba(229, 169, 60, 0.12) 0%,
+      rgba(52, 211, 153, 0.04) 48%,
+      rgba(29, 33, 42, 0) 80%
+    );
+  }
+
+  html[data-theme="dark"] .ga-col-panel {
+    background: var(--bg-surface, #1D212A);
+    border-color: var(--border-subtle, #2E3442);
+  }
+
+  html[data-theme="dark"] .ga-col-panel::after,
+  html[data-theme="dark"] .ga-md-pane::after {
+    box-shadow:
+      inset 0 1px 0 rgba(229, 169, 60, 0.22),
+      inset 0 0 0 1px rgba(255, 255, 255, 0.03);
+  }
+
+  html[data-theme="dark"] .ga-emblem-art {
+    background: rgba(229, 169, 60, 0.14);
+  }
+
+  html[data-theme="dark"] .ga-emblem-tooltip {
+    background: #1D212A;
+    border-color: #3E4658;
+    box-shadow: 0 14px 32px rgba(0, 0, 0, 0.58);
+  }
+
+  html[data-theme="dark"] .ga-emblem-tt-hd {
+    color: #E5A93C;
+    border-bottom-color: #2E3442;
+  }
+
+  html[data-theme="dark"] .ga-emblem-tt-phase {
+    color: #34D399;
+  }
+
+  /* ── 強制無障礙減少動態支援（prefers-reduced-motion: reduce） ── */
+  @media (prefers-reduced-motion: reduce) {
+    .ga-tile,
+    .ga-tile::after,
+    .topbar::before,
+    .ga-ambient-emblem,
+    .ga-portal-curtain {
+      transition: none;
+    }
+
+    #main-view > .ga-fx-view-enter,
+    .ga-md-pane.ga-fx-pane-enter,
+    .ga-fx-ring-outer,
+    .ga-fx-ring-inner,
+    .ga-fx-check-mark,
+    .ga-portal-stage,
+    .ga-portal-wire-draw {
+      animation: none;
+      transform: none;
+      opacity: 1;
+      stroke-dashoffset: 0;
+    }
+  }
+}

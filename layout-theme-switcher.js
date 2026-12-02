@@ -116,6 +116,22 @@
           color: #111318 !important;
           font-weight: 800 !important;
         }
+        html[data-theme="dark"] .ns-school-name,
+        html[data-theme="dark"] .nt-greet-title {
+          color: #F8FAFC !important;
+        }
+        html[data-theme="dark"] .ns-sub,
+        html[data-theme="dark"] .nt-greet-sub {
+          color: #9CA3AF !important;
+        }
+        html[data-theme="dark"] #nordic-side-calendar {
+          background: #1D212A !important;
+          border-color: #2E3442 !important;
+          color: #E5E7EB !important;
+        }
+        html[data-theme="dark"] #nordic-side-calendar * {
+          color: inherit;
+        }
         html[data-theme="dark"] input,
         html[data-theme="dark"] select,
         html[data-theme="dark"] textarea {

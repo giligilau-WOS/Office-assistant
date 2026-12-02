@@ -18,23 +18,27 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Check syntax of all JS modules (catches truncated files)
+      - name: Check syntax of all root and src JS modules (catches truncated files)
         run: |
-          for f in *.js; do
+          shopt -s nullglob globstar
+          files=( *.js src/**/*.js )
+          for f in "${files[@]}"; do
             echo "Checking $f ..."
             node --check "$f"
           done
 
-      - name: Verify all script references in index.html exist
+      - name: Verify all local script and stylesheet references in index.html exist
         run: |
           node -e '
             const fs = require("fs");
             const html = fs.readFileSync("index.html", "utf8");
-            const refs = [...html.matchAll(/<script\s+src="\.\/([^"?]+)/g)].map(m => m[1]);
-            const missing = refs.filter(f => !fs.existsSync(f));
+            const scriptRefs = [...html.matchAll(/<script\s+[^>]*src="\.\/([^"?#]+)/g)].map(m => m[1]);
+            const cssRefs = [...html.matchAll(/<link\s+[^>]*href="\.\/([^"?#]+)/g)].map(m => m[1]);
+            const allRefs = [...scriptRefs, ...cssRefs];
+            const missing = allRefs.filter(f => !fs.existsSync(f));
             if (missing.length) {
-              console.error("Missing referenced JS files:", missing);
+              console.error("Missing referenced local assets in index.html:", missing);
               process.exit(1);
             }
-            console.log("All script references verified:", refs.join(", "));
+            console.log("All local references verified:", allRefs.join(", "));
           '
