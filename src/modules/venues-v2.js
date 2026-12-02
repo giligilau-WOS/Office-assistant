@@ -466,6 +466,10 @@
   .vb2-grid-row.is-today-row {
     background: var(--brand-soft, #F5EDE3);
   }
+  .vb2-grid-row.is-selected {
+    background: color-mix(in srgb, var(--brand-accent, #0D9488) 7%, var(--bg-surface, #FFFFFF));
+    box-shadow: inset 3px 0 0 var(--brand-accent, #0D9488);
+  }
 
   .vb2-th {
     padding: 5px 2px;
@@ -2106,7 +2110,7 @@
                 <div class="vb2-grid-body" role="rowgroup">
                   ${state.viewMode === 'DAILY_ALL' ? (
                     visibleSpaces.length ? visibleSpaces.map(sp => `
-                      <div class="vb2-grid-row" role="row">
+                      <div class="vb2-grid-row ${sp.id === state.formSpaceId ? 'is-selected' : ''}" role="row">
                         <div class="vb2-row-lead" role="rowheader">
                           <div class="vb2-space-name" title="點擊切換「${h(sp.name)}」單場地週檢視"
                                onclick="vb2SetViewMode('WEEKLY_SINGLE','${h(sp.id)}')">${h(sp.name)}</div>

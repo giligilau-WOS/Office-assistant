@@ -161,6 +161,9 @@
       width: 224px !important;
     }
     @media (min-width: 1024px) {
+      #nordic-sidebar {
+        z-index: 260 !important;
+      }
       body.nordic-sidebar-collapsed #app-shell {
         grid-template-columns: 60px minmax(0, 1fr) !important;
       }
@@ -170,6 +173,11 @@
         padding: 10px 6px !important;
         opacity: 1 !important;
         pointer-events: auto !important;
+        overflow: visible !important;
+      }
+      body.nordic-sidebar-collapsed #nordic-sidebar #nordic-side-top,
+      body.nordic-sidebar-collapsed #nordic-sidebar .nav-tabs-wrap,
+      body.nordic-sidebar-collapsed #nordic-sidebar .nav-tabs {
         overflow: visible !important;
       }
       body.nordic-sidebar-collapsed #nordic-sidebar .ns-brand-text,
@@ -247,6 +255,11 @@
       padding: 4px 8px 6px;
       border-bottom: 1px solid var(--border-subtle, #E7DFD3);
       margin-bottom: 2px;
+    }
+    #nordic-main-col > .topbar {
+      position: relative !important;
+      z-index: 200 !important;
+      overflow: visible !important;
     }
     body:not([data-nordic-theme="obsidian"]) #nordic-main-col > .topbar {
       background: var(--bg-topbar) !important;
@@ -1973,26 +1986,29 @@
             </div>
 
             <div style="padding:8px 10px;border-bottom:1px dashed var(--border-subtle);background:var(--bg-subtle);flex:0 0 auto">
-              <div style="display:flex;gap:5px;min-width:0">
-                <input id="memo-input" type="text" placeholder="記一筆交辦按 Enter..."
-                       style="flex:1;min-width:0;padding:6px 8px;border:1px solid var(--border-strong);border-radius:8px;font-size:14px"
-                       onkeydown="if(event.key==='Enter') quickAddMemo()">
-                <button type="button" class="btn-xs btn-primary" style="flex-shrink:0" onclick="quickAddMemo()">＋記</button>
-              </div>
-              <div style="display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1.08fr);gap:4px;margin-top:5px;min-width:0;align-items:center">
-                <select id="memo-tag" aria-label="交辦來源" style="min-width:0;width:100%;padding:3px 4px;border:1px solid var(--border-subtle);border-radius:6px;font-size:12px">
+              <textarea id="memo-input" rows="3"
+                        placeholder="輸入交辦內容（Enter 儲存・Shift+Enter 換行）..."
+                        aria-label="輸入交辦事項內容"
+                        style="display:block;width:100%;min-height:64px;max-height:136px;padding:7px 10px;border:1.5px solid var(--border-strong);border-radius:9px;font-size:14.5px;line-height:1.45;font-family:inherit;resize:vertical;box-sizing:border-box;background:var(--bg-surface);color:var(--text-primary)"
+                        oninput="this.style.height='auto';this.style.height=Math.min(136,Math.max(64,this.scrollHeight))+'px'"
+                        onkeydown="if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing&&event.keyCode!==229){event.preventDefault();quickAddMemo();}"></textarea>
+              <div style="display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,0.9fr);gap:5px;margin-top:6px;min-width:0">
+                <select id="memo-tag" aria-label="交辦來源" style="min-width:0;width:100%;padding:4px 6px;border:1px solid var(--border-subtle);border-radius:6px;font-size:12.5px">
                   <option value="校長交辦">校長交辦</option>
                   <option value="處室需求">處室需求</option>
                   <option value="廠商追蹤">廠商追蹤</option>
                   <option value="現場會勘">現場會勘</option>
                   <option value="自訂備忘">自訂備忘</option>
                 </select>
-                <select id="memo-prio" aria-label="優先級" style="padding:3px 4px;border:1px solid var(--border-subtle);border-radius:6px;font-size:12px">
-                  <option value="一般">一般</option>
-                  <option value="重要">重要</option>
-                  <option value="緊急">🔴緊急</option>
+                <select id="memo-prio" aria-label="優先級" style="min-width:0;width:100%;padding:4px 6px;border:1px solid var(--border-subtle);border-radius:6px;font-size:12.5px">
+                  <option value="一般">一般優先</option>
+                  <option value="重要">🟠 重要</option>
+                  <option value="緊急">🔴 緊急</option>
                 </select>
-                <input id="memo-due" type="date" aria-label="交辦期限" title="選填完成期限" style="min-width:0;width:100%;padding:2px 4px;border:1px solid var(--border-subtle);border-radius:6px;font-size:12px;box-sizing:border-box">
+              </div>
+              <div style="display:flex;gap:5px;margin-top:5px;align-items:center;min-width:0">
+                <input id="memo-due" type="date" aria-label="交辦期限" title="選填完成期限" style="flex:1;min-width:0;padding:4px 6px;border:1px solid var(--border-subtle);border-radius:6px;font-size:12.5px;box-sizing:border-box">
+                <button type="button" class="btn-xs btn-primary" style="flex-shrink:0;padding:5px 12px;font-size:13px" onclick="quickAddMemo()">＋ 記交辦</button>
                 <input id="memo-remind" type="date" class="ud-hide">
               </div>
             </div>
@@ -2004,7 +2020,7 @@
                     <input type="checkbox" ${m.is_done ? 'checked' : ''} style="width:16px;height:16px;margin-top:3px;flex-shrink:0;cursor:pointer"
                            onchange="toggleMemoDone('${h(m.memo_id)}', this.checked)">
                     <div style="flex:1;min-width:0">
-                      <div style="font-size:15px;font-weight:700;color:${m.is_done ? 'var(--text-muted)' : 'var(--text-primary)'};${m.is_done ? 'text-decoration:line-through;' : ''}line-height:1.35">${h(m.content)}</div>
+                      <div style="font-size:15px;font-weight:700;color:${m.is_done ? 'var(--text-muted)' : 'var(--text-primary)'};${m.is_done ? 'text-decoration:line-through;' : ''}line-height:1.4;white-space:pre-wrap;word-break:break-word">${h(m.content)}</div>
                       <div class="item-meta num-mono" style="display:flex;justify-content:space-between;align-items:center;gap:4px;margin-top:4px;flex-wrap:wrap">
                         <span>${h(m.source_tag || '備忘')}${m.due_date ? `・${roc(m.due_date, { noYear: true })}` : ''}</span>
                         <span style="display:inline-flex;align-items:center;gap:3px;flex-shrink:0">
@@ -2017,7 +2033,7 @@
                 </div>
               `).join('') : `
                 <div class="empty-state" style="margin:auto 0;padding:16px 8px">
-                  ${dashState.showDoneMemos ? '尚無已完成之交辦紀錄。' : '✓ 目前沒有未完成交辦事項。<br>上方輸入框按 Enter 即可隨手記！'}
+                  ${dashState.showDoneMemos ? '尚無已完成之交辦紀錄。' : '✓ 目前沒有未完成交辦事項。<br>上方多行輸入框按 Enter 即可隨手記！'}
                 </div>
               `}
             </div>
@@ -2031,21 +2047,54 @@
   renderDashboardHTML = renderWarRoomDashboardHTML;
 
   // --------------------------------------------------------------------------
-  // 5. 路由整合：支援 GA_CORE 註冊之新模組分頁渲染與內部捲軸位置保留
+  // 5. 路由整合：全站雙欄左欄捲動保留 ＋ 選中卡片自動捲動對齊（零左右落差）
   // --------------------------------------------------------------------------
-  let _lastViewKey = '';
+  const SCROLL_PANE_SEL = '.ga-pane-scroll, .ga-col-bd, .vb-card-grid, .saf-card-grid, .ga-md-scroll, .vb2-grid-scroll, .sp2-ledger-list, .ast-master-list';
+
+  function ensureActiveMasterItemVisible(rootEl) {
+    if (!rootEl) return;
+    const masterLists = rootEl.querySelectorAll('#pv2-left-list, .sp2-ledger-list, .ast-master-list, .saf-card-grid, .vb2-grid-scroll, .ga-pane-scroll, .ga-md-scroll');
+    masterLists.forEach(box => {
+      if (box.id === 'pv2-right-scroll' || box.clientHeight <= 0) return;
+      const sel = box.querySelector('.is-selected');
+      if (!sel || sel.offsetHeight <= 0) return;
+      let relTop = 0;
+      let cur = sel;
+      while (cur && cur !== box) {
+        relTop += cur.offsetTop || 0;
+        cur = cur.offsetParent;
+      }
+      if (cur !== box) {
+        relTop = sel.offsetTop - box.offsetTop;
+      }
+      const relBottom = relTop + sel.offsetHeight;
+      const pad = 20;
+      if (relTop < box.scrollTop + pad) {
+        box.scrollTop = Math.max(0, relTop - pad);
+      } else if (relBottom > box.scrollTop + box.clientHeight - pad) {
+        box.scrollTop = relBottom - box.clientHeight + pad;
+      }
+    });
+  }
+
+  let _lastTabKey = '';
+  let _lastItemKey = '';
   const _prevRenderCurrentView = renderCurrentView;
   renderCurrentView = function() {
     const tab = (typeof currentTab !== 'undefined' && currentTab) || 'dashboard';
     const projKey = (typeof selectedProjectId !== 'undefined' && selectedProjectId) ? selectedProjectId : '';
-    const curViewKey = `${tab}:${projKey}`;
+    const sameTab = (tab === _lastTabKey);
+    const sameItem = sameTab && (projKey === _lastProjKeyOrEmpty(projKey));
     const main = document.getElementById('main-view');
 
-    // 同視圖重繪（如勾選檢核項、切換篩選）時保留左右面板捲動位置，杜絕跳回頂端
-    const savedScrolls = (main && curViewKey === _lastViewKey)
-      ? [...main.querySelectorAll('.ga-pane-scroll, .ga-col-bd, .vb-card-grid, .saf-card-grid')].map(el => el.scrollTop)
+    function _lastProjKeyOrEmpty() { return _lastItemKey; }
+
+    // 同分頁切換左欄項目時，仍保留左欄捲動位置（idx === 0），不再因切換項目把左欄彈回頂端！
+    const savedScrolls = (main && sameTab)
+      ? [...main.querySelectorAll(SCROLL_PANE_SEL)].map(el => el.scrollTop)
       : null;
-    _lastViewKey = curViewKey;
+    _lastTabKey = tab;
+    _lastItemKey = projKey;
 
     document.body.dataset.udTab = tab;
     document.getElementById('ud-legacy-dash')?.remove();
@@ -2064,17 +2113,21 @@
     }
 
     if (savedScrolls && main) {
-      const nextScrollables = [...main.querySelectorAll('.ga-pane-scroll, .ga-col-bd, .vb-card-grid, .saf-card-grid, .ga-md-scroll')];
+      const nextScrollables = [...main.querySelectorAll(SCROLL_PANE_SEL)];
       savedScrolls.forEach((top, idx) => {
-        if (top > 0 && nextScrollables[idx]) nextScrollables[idx].scrollTop = top;
+        if (top > 0 && nextScrollables[idx] && (idx === 0 || sameItem || tab === 'dashboard')) {
+          nextScrollables[idx].scrollTop = top;
+        }
       });
     }
 
     syncSidebarNavGroups();
     enhanceTopbar();
+    if (main) ensureActiveMasterItemVisible(main);
     if (window.GA_CORE && typeof window.GA_CORE.runRenderHooks === 'function') {
       window.GA_CORE.runRenderHooks('after', tab);
     }
+    document.documentElement.dataset.gaReady = '1';
   };
 
   window.addEventListener('resize', () => {

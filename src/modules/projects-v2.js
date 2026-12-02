@@ -2795,6 +2795,29 @@
     return cur;
   }
 
+  function syncLeftSelectedCardScroll(container) {
+    if (!container) return;
+    const listBox = container.querySelector('#pv2-left-list');
+    const selCard = listBox ? listBox.querySelector('.pv2-proj-card.is-selected') : null;
+    if (!listBox || !selCard || listBox.clientHeight <= 0) return;
+    let relTop = 0;
+    let cur = selCard;
+    while (cur && cur !== listBox) {
+      relTop += cur.offsetTop || 0;
+      cur = cur.offsetParent;
+    }
+    if (cur !== listBox) {
+      relTop = selCard.offsetTop - listBox.offsetTop;
+    }
+    const relBottom = relTop + selCard.offsetHeight;
+    const pad = 20;
+    if (relTop < listBox.scrollTop + pad) {
+      listBox.scrollTop = Math.max(0, relTop - pad);
+    } else if (relBottom > listBox.scrollTop + listBox.clientHeight - pad) {
+      listBox.scrollTop = relBottom - listBox.clientHeight + pad;
+    }
+  }
+
   function refreshResultsKeepingSearchInput(container) {
     if (!container) return;
     const dataBundle = getFilteredAndSortedProjects();
@@ -2809,12 +2832,20 @@
     if (listBox) listBox.innerHTML = renderLeftListCardsHTML(dataBundle.filtered, curEntry ? curEntry.p.project_id : '');
     if (ftCount) ftCount.textContent = `顯示 ${dataBundle.filtered.length} 案 ／ 全校共 ${dataBundle.allCount} 案`;
     if (rightPane) rightPane.innerHTML = renderRightPaneHTML(curEntry, dataBundle.enrichedAll.map(x => x.p));
+    syncLeftSelectedCardScroll(container, false);
   }
 
   function renderView(container) {
     if (!container) return;
     ensureStyles();
     pv2State.lastContainer = container;
+
+    // 重繪前保留左欄捲動位置（以及同標案時的右欄捲動位置），杜絕點擊左欄卡片後跳回第一筆
+    const prevLeftEl = container.querySelector('#pv2-left-list');
+    const prevRightEl = container.querySelector('#pv2-right-scroll');
+    const prevLeftTop = prevLeftEl ? prevLeftEl.scrollTop : null;
+    const prevRightTop = prevRightEl ? prevRightEl.scrollTop : null;
+    const prevRenderedProjId = pv2State._lastRenderedProjId || '';
 
     // 先同步外部（如戰情首頁 openProjectDetail(id)）指定之標案 ID
     const preBundle = getFilteredAndSortedProjects();
@@ -2823,6 +2854,7 @@
     const bundle = getFilteredAndSortedProjects();
     const curEntry = resolveActiveEntry(bundle.enrichedAll, bundle.filtered);
     const activeId = curEntry ? curEntry.p.project_id : '';
+    pv2State._lastRenderedProjId = activeId;
 
     container.innerHTML = `
       <div class="ga-md-shell pv2-shell" id="pv2-workbench-root">
@@ -2940,6 +2972,17 @@
     `;
 
     bindContainerEvents(container);
+
+    // 還原左欄捲動位置（若同標案內操作亦還原右欄捲動），並確保目前選中標案卡片自動對齊顯示於左欄可視區內
+    const nextLeftEl = container.querySelector('#pv2-left-list');
+    const nextRightEl = container.querySelector('#pv2-right-scroll');
+    if (nextLeftEl && prevLeftTop !== null) {
+      nextLeftEl.scrollTop = prevLeftTop;
+    }
+    if (nextRightEl && prevRightTop !== null && activeId && activeId === prevRenderedProjId) {
+      nextRightEl.scrollTop = prevRightTop;
+    }
+    syncLeftSelectedCardScroll(container, prevLeftTop !== null);
 
     // 若剛點開原地編輯欄位，自動聚焦輸入框
     if (pv2State.inlineEditKey) {

@@ -219,7 +219,6 @@
         emblem = document.createElement('div');
         emblem.id = 'ga-ambient-emblem';
         emblem.className = 'ga-ambient-emblem';
-        emblem.tabIndex = 0;
         emblem.setAttribute('role', 'note');
         brand.appendChild(emblem);
       }
@@ -228,7 +227,7 @@
       if (emblem.dataset.sig !== sig) {
         emblem.dataset.sig = sig;
         emblem.setAttribute('aria-label', `${ctx.shortBadge}，${ctx.phase}。${ctx.careTip}`);
-        emblem.title = `【${ctx.shortBadge}・${ctx.phase}】${ctx.careTip}`;
+        emblem.removeAttribute('title');
         emblem.innerHTML = `
           <span class="ga-emblem-art" aria-hidden="true">${ctx.svg}</span>
           <span class="ga-emblem-tag">${escHtml(ctx.termName)}</span>

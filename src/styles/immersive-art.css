@@ -17,8 +17,8 @@
 
 @layer components {
   :root {
-    /* 極輕量內嵌 SVG feTurbulence 和紙／棉紙微肌理（零外部圖片請求） */
-    --ga-washi-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0.15'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23w)'/%3E%3C/svg%3E");
+    /* 零濾鏡超輕量向量和紙纖維微肌理（不使用 feTurbulence 與 mix-blend-mode，舊型公務電腦亦 60fps 零負擔） */
+    --ga-washi-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='%237C4A21' fill-opacity='0.32'%3E%3Ccircle cx='8' cy='12' r='0.7'/%3E%3Ccircle cx='38' cy='6' r='0.6'/%3E%3Ccircle cx='54' cy='26' r='0.7'/%3E%3Ccircle cx='22' cy='34' r='0.6'/%3E%3Ccircle cx='12' cy='52' r='0.7'/%3E%3Ccircle cx='46' cy='48' r='0.6'/%3E%3Cpath d='M16 18l3-1M44 34l4 1M28 56l3-1' stroke='%237C4A21' stroke-width='0.5' stroke-opacity='0.22'/%3E%3C/g%3E%3C/svg%3E");
 
     /* 預設晨間柔和環境光暈（由 immersive-fx.js 依時序與節氣動態切換 data-ga-daypart） */
     --ga-ambient-aura: linear-gradient(
@@ -40,12 +40,11 @@
     position: fixed;
     inset: 0;
     pointer-events: none;
-    z-index: 40;
+    z-index: 2;
     background-image: var(--ga-washi-grain);
     background-repeat: repeat;
-    background-size: 160px 160px;
-    opacity: 0.025;
-    mix-blend-mode: multiply;
+    background-size: 64px 64px;
+    opacity: 0.12;
   }
 
   #nordic-sidebar {
@@ -60,9 +59,8 @@
     z-index: 0;
     background-image: var(--ga-washi-grain);
     background-repeat: repeat;
-    background-size: 150px 150px;
-    opacity: 0.025;
-    mix-blend-mode: multiply;
+    background-size: 64px 64px;
+    opacity: 0.12;
   }
 
   /* ── 2. 卡片內高光（1px inner highlight）與多層自然景深 ── */
@@ -133,10 +131,16 @@
     font-feature-settings: "tnum";
   }
 
-  /* ── 3. Topbar 時序環境光暈（isolation + z-index:-1 疊於底色上、文字下，零高度變化） ── */
+  /* ── 3. Topbar 時序環境光暈（z-index:200 確保浮動叮嚀卡永遠高於下方 KPI 卡片、不被截斷） ── */
   .topbar {
     position: relative;
+    z-index: 200;
     isolation: isolate;
+    overflow: visible;
+  }
+
+  .topbar .brand {
+    overflow: visible;
   }
 
   .topbar::before {
@@ -173,8 +177,7 @@
       transform 0.18s ease;
   }
 
-  .ga-ambient-emblem:hover,
-  .ga-ambient-emblem:focus-visible {
+  .ga-ambient-emblem:hover {
     border-color: var(--brand-primary, #7C4A21);
     background: var(--bg-surface, #FFFFFF);
   }
@@ -214,28 +217,39 @@
     flex-shrink: 0;
   }
 
-  /* 滑過／鍵盤聚焦時浮現之台灣校園總務時令叮嚀卡（不佔版面空間） */
+  /* 滑過停留 0.22s 時浮現之台灣校園總務時令叮嚀卡（避免滑鼠路過誤觸，且完整浮於指標卡上方） */
   .ga-emblem-tooltip {
-    display: none;
     position: absolute;
-    top: calc(100% + 7px);
+    top: calc(100% + 8px);
     left: 0;
     width: 288px;
     padding: 10px 12px;
     border-radius: 12px;
     background: var(--bg-surface, #FFFFFF);
     border: 1px solid var(--border-strong, #D6CBB9);
-    box-shadow: 0 12px 28px rgba(28, 25, 23, 0.15);
+    box-shadow: 0 14px 32px rgba(28, 25, 23, 0.18);
     color: var(--text-primary, #1C1917);
     z-index: 9650;
     pointer-events: none;
     white-space: normal;
     text-align: left;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(4px);
+    transition:
+      opacity 0.15s ease 0s,
+      transform 0.15s ease 0s,
+      visibility 0s linear 0.15s;
   }
 
-  .ga-ambient-emblem:hover .ga-emblem-tooltip,
-  .ga-ambient-emblem:focus-visible .ga-emblem-tooltip {
-    display: block;
+  .ga-ambient-emblem:hover .ga-emblem-tooltip {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+    transition:
+      opacity 0.18s ease 0.22s,
+      transform 0.18s ease 0.22s,
+      visibility 0s linear 0.22s;
   }
 
   .ga-emblem-tt-hd {
