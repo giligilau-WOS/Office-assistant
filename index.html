@@ -2440,22 +2440,17 @@ syncFromCloud(false);
 <script src="./src/core/store.js?v=1"></script>
 <script src="./src/core/domain-kit.js?v=1"></script>
 <script src="./src/core/registry.js?v=1"></script>
-<script src="./eng-module.js?v=3"></script>
+<script src="./src/engines/eng-module.js?v=3"></script>
 <script src="./ops-module.js?v=4"></script>
-<script src="./utilities-report-pdf.js?v=1"></script>
-<script src="./ux-upgrade.js?v=5"></script>
-<script src="./solar-v2.js?v=6"></script>
-<script src="./solar-rent-terms.js?v=9"></script>
-<script src="./reliability-ux.js?v=2"></script>
-<script src="./dashboard-visuals.js?v=2"></script>
-<script src="./theme-nordic-agenda.js?v=4"></script>
-<script src="./layout-theme-switcher.js?v=2"></script>
-<script src="./maint-schedule-helper.js?v=2"></script>
+<script src="./src/engines/utilities-report-pdf.js?v=1"></script>
+<script src="./src/shell/app-shell.js?v=1"></script>
+<script src="./src/engines/solar-v2.js?v=7"></script>
+<script src="./src/engines/solar-rent-terms.js?v=9"></script>
+<script src="./src/engines/maint-schedule-helper.js?v=2"></script>
 <script src="./project-timeline-presets.js?v=4"></script>
 <script src="./project-case-number.js?v=1"></script>
-<script src="./gantt-timeline.js?v=2"></script>
+<script src="./src/engines/gantt-timeline.js?v=2"></script>
 <script src="./data-dedupe.js?v=1"></script>
-<script src="./split-pane-views.js?v=4"></script>
 <script src="./src/modules/projects-v2.js?v=2"></script>
 <script src="./src/modules/statutory-v2.js?v=1"></script>
 <script src="./src/modules/venues-v2.js?v=2"></script>
@@ -2463,24 +2458,23 @@ syncFromCloud(false);
 <script src="./ui-icons.js?v=1"></script>
 <script src="./src/shell/immersive-fx.js?v=2"></script>
 <script src="./src/shell/mobile-shell.js?v=1"></script>
-<script src="./ui-declutter.js?v=14"></script>
 <script>
 (function(){
   const miss = [
     ['ga-core-registry.js', !!window.GA_CORE],
     ['src/core/store.js', !!(window.GA_V2 && window.GA_V2.store)],
-    ['eng-module.js', typeof calcEngineeringSummary === 'function'],
+    ['src/engines/eng-module.js', typeof calcEngineeringSummary === 'function'],
     ['ops-module.js', typeof renderUtilitiesViewHTML === 'function'],
-    ['ux-upgrade.js', typeof describeDueRuleHuman === 'function'],
-    ['solar-v2.js', typeof calcSolarBillV2 === 'function'],
-    ['reliability-ux.js', typeof retrySyncQueue === 'function'],
+    ['src/shell/app-shell.js (ux)', typeof describeDueRuleHuman === 'function'],
+    ['src/engines/solar-v2.js', typeof calcSolarBillV2 === 'function'],
+    ['src/shell/app-shell.js (reliability)', typeof retrySyncQueue === 'function'],
     ['src/modules/projects-v2.js', !!window.GA_CORE?.getModule('projects')],
     ['src/modules/statutory-v2.js', typeof window.calcStatutoryProcurementStats === 'function'],
     ['src/modules/venues-v2.js', typeof window.checkVenueTimeConflict === 'function'],
     ['src/modules/assets-v2.js', typeof window.openDocCopilotModal === 'function'],
     ['src/shell/immersive-fx.js', !!(window.GA_V2 && window.GA_V2.fx)],
     ['src/shell/mobile-shell.js', !!(window.GA_V2 && window.GA_V2.mobile)],
-    ['split-pane-views.js', typeof window.openBatchRenewalModal === 'function']
+    ['src/shell/app-shell.js (split-pane)', typeof window.openBatchRenewalModal === 'function']
   ].filter(x => !x[1]).map(x => x[0]);
   if (miss.length && !document.getElementById('sys-banners-host')) {
     const b = document.createElement('div');

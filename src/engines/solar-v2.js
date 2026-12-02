@@ -320,6 +320,23 @@ renderSolarViewHTML = function() {
       if (k.hasActual) yearActual += k.actualPaid;
     }
   });
+  if (yearCalc === 0) {
+    const targetRocYear = Number(opsSolarYear);
+    active.forEach(c => {
+      if (!c.rent_terms_json) return;
+      try {
+        const terms = typeof c.rent_terms_json === 'string' ? JSON.parse(c.rent_terms_json) : c.rent_terms_json;
+        if (terms && Array.isArray(terms.schedule)) {
+          terms.schedule.forEach(inst => {
+            const m = String(inst.due_date || '').match(/^(\d{4})-/);
+            if (m && (Number(m[1]) - 1911) === targetRocYear) {
+              yearCalc += Number(inst.amount) || 0;
+            }
+          });
+        }
+      } catch (_) {}
+    });
+  }
   window._solarV2Alerts = alerts;
 
   return `
