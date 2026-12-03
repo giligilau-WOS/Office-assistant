@@ -692,7 +692,8 @@
         <button type="button" class="msh-chip" onclick="mshBatchQuickDur(6)">半年</button>
         <button type="button" class="msh-chip" onclick="mshBatchQuickDur(12)">1 年</button>
         <button type="button" class="msh-chip" onclick="mshBatchQuickDur(24)">2 年</button>
-        <button type="button" class="btn-sm btn-primary" style="margin-left:auto" onclick="mshRunBatchAutoFill()">⚡ 一鍵平均推估全部日期</button>
+        <button type="button" class="btn-sm" style="margin-left:auto" onclick="mshCascadeFromFirstTwo()" title="勞務案常於次月付款：先填好第1、2期日期後點此，自動依兩期間距連動第3期至最後一期">🔗 依第 1、2 期連動後續</button>
+        <button type="button" class="btn-sm btn-primary" onclick="mshRunBatchAutoFill()">⚡ 一鍵平均推估全部日期</button>
       </div>
       <div style="max-height:310px;overflow-y:auto;border:1px solid var(--border);border-radius:8px">
         <table class="msh-batch-table">
@@ -747,6 +748,73 @@
       if (rEl) rEl.textContent = mshFmtShortRoc(slot.plan_end);
     });
     if (typeof toast === 'function') toast(`⚡ 已平均推估 ${slots.length} 期日期，您可再手動微調`);
+  };
+
+  function mshStepDate(baseIso, stepMonths, stepDays, idxOffset, preferMonthEnd) {
+    if (!baseIso) return '';
+    const d = new Date(baseIso + 'T00:00:00');
+    if (Number.isNaN(d.getTime())) return '';
+    if (stepMonths !== 0) {
+      const targetMonthIdx = d.getMonth() + stepMonths * idxOffset;
+      const targetYear = d.getFullYear() + Math.floor(targetMonthIdx / 12);
+      const normMonth = ((targetMonthIdx % 12) + 12) % 12;
+      const lastDay = new Date(targetYear, normMonth + 1, 0).getDate();
+      const day = preferMonthEnd ? lastDay : Math.min(d.getDate(), lastDay);
+      return `${targetYear}-${String(normMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    }
+    d.setDate(d.getDate() + stepDays * idxOffset);
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  }
+
+  function mshIsMonthEnd(iso) {
+    if (!iso) return false;
+    const d = new Date(iso + 'T00:00:00');
+    if (Number.isNaN(d.getTime())) return false;
+    return new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate() === d.getDate();
+  }
+
+  window.mshCascadeFromFirstTwo = function() {
+    const ids = window._mshBatchTargetIds || [];
+    if (ids.length < 3) return toast('至少需要 3 期以上才需依第 1、2 期連動');
+    const s0 = document.getElementById('msh-bs-0');
+    const e0 = document.getElementById('msh-be-0');
+    const s1 = document.getElementById('msh-bs-1');
+    const e1 = document.getElementById('msh-be-1');
+    if (!e0?.value || !e1?.value) {
+      return toast('請先填妥「第 1 期」與「第 2 期」的預計結束日（付款／驗收日）');
+    }
+
+    const d0 = new Date(e0.value + 'T00:00:00');
+    const d1 = new Date(e1.value + 'T00:00:00');
+    const monthDiff = (d1.getFullYear() - d0.getFullYear()) * 12 + (d1.getMonth() - d0.getMonth());
+    const dayDiff = Math.round((d1 - d0) / 86400000);
+    if (dayDiff <= 0) return toast('第 2 期結束日必須晚於第 1 期');
+
+    // 若兩期皆為月底或同日跨整月，採整月步進；否則採天數步進
+    const useMonthStep = monthDiff >= 1 && (Math.abs(d1.getDate() - d0.getDate()) <= 3 || (mshIsMonthEnd(e0.value) && mshIsMonthEnd(e1.value)));
+    const endMonthEnd = mshIsMonthEnd(e0.value) && mshIsMonthEnd(e1.value);
+
+    const hasStartBoth = !!(s0?.value && s1?.value);
+    const sd0 = hasStartBoth ? new Date(s0.value + 'T00:00:00') : null;
+    const sd1 = hasStartBoth ? new Date(s1.value + 'T00:00:00') : null;
+    const sMonthDiff = hasStartBoth ? (sd1.getFullYear() - sd0.getFullYear()) * 12 + (sd1.getMonth() - sd0.getMonth()) : monthDiff;
+    const sDayDiff = hasStartBoth ? Math.round((sd1 - sd0) / 86400000) : dayDiff;
+    const startMonthEnd = hasStartBoth && mshIsMonthEnd(s0.value) && mshIsMonthEnd(s1.value);
+
+    for (let idx = 2; idx < ids.length; idx++) {
+      const offset = idx - 1;
+      const nextEnd = mshStepDate(e1.value, useMonthStep ? monthDiff : 0, dayDiff, offset, endMonthEnd);
+      const nextStart = hasStartBoth
+        ? mshStepDate(s1.value, useMonthStep ? sMonthDiff : 0, sDayDiff, offset, startMonthEnd)
+        : '';
+      const sInp = document.getElementById(`msh-bs-${idx}`);
+      const eInp = document.getElementById(`msh-be-${idx}`);
+      const rEl = document.getElementById(`msh-br-${idx}`);
+      if (sInp && nextStart) sInp.value = nextStart;
+      if (eInp) eInp.value = nextEnd;
+      if (rEl) rEl.textContent = mshFmtShortRoc(nextEnd);
+    }
+    if (typeof toast === 'function') toast(`🔗 已依第 1、2 期（${useMonthStep ? `每 ${monthDiff} 個月` : `每 ${dayDiff} 天`}）自動連動第 3～${ids.length} 期`);
   };
 
   window.saveBatchScheduleModal = async function(projectId) {

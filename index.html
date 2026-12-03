@@ -1778,7 +1778,10 @@ function openProjectWizard(presetTemplateId = '', presetName = '', sourceMemoId 
         </select>
       </div>
       <div class="field"><label id="wiz-anchor-lbl">招標準備起跑日</label><input id="wiz-start" type="date" value="${todayStr()}"></div>
-      <div class="field"><label>預計完工／履約迄日（選填）</label><input id="wiz-end" type="date"></div>
+      <div class="field"><label>開標日（選填）</label><input id="wiz-bid-open" type="date"></div>
+      <div class="field"><label>決標日（選填）</label><input id="wiz-award-date" type="date"></div>
+      <div class="field"><label>契約履約起日（選填）</label><input id="wiz-contract-start" type="date"></div>
+      <div class="field"><label>契約履約迄日（選填）</label><input id="wiz-end" type="date"></div>
       <div class="field"><label>經費來源</label>
         <select id="wiz-funding"><option value="校內預算">校內預算</option><option value="上級補助款">上級補助款</option><option value="混合經費">混合經費</option></select>
       </div>
@@ -1834,13 +1837,18 @@ async function submitNewProject() {
   const tier = document.getElementById('wiz-tier').value;
   const awardMethod = document.getElementById('wiz-award').value;
   const startDate = document.getElementById('wiz-start').value || todayStr();
+  const bidOpenDate = document.getElementById('wiz-bid-open')?.value || '';
+  const awardDate = document.getElementById('wiz-award-date')?.value || '';
+  const contractStart = document.getElementById('wiz-contract-start')?.value || '';
   const endDate = document.getElementById('wiz-end').value;
   const engCat = type === '工程' ? document.getElementById('wiz-eng-cat').value : '不適用';
   const flags = {
     has_grant: document.getElementById('flg-grant').checked,
     is_green: document.getElementById('flg-green').checked,
     is_priority: document.getElementById('flg-prio').checked,
-    use_committee: document.getElementById('flg-comm').checked
+    use_committee: document.getElementById('flg-comm').checked,
+    bid_open_date: bidOpenDate,
+    award_date: awardDate
   };
 
   let projectId;
@@ -1863,7 +1871,8 @@ async function submitNewProject() {
     flags_json: JSON.stringify(flags),
     budget_amount: Number(document.getElementById('wiz-budget').value) || 0,
     award_amount: '', vendor_name: '', vendor_contact: '', designer_contact: '', supervisor_contact: '',
-    duration_type: '日曆天', duration_days: '', start_date: tid ? '' : startDate, orig_end_date: endDate,
+    duration_type: '日曆天', duration_days: '', start_date: contractStart, orig_end_date: endDate,
+    bid_open_date: bidOpenDate, award_date: awardDate,
     actual_completion_date: '', acceptance_date: '', retention_rate: 0.05, warranty_years: 1, warranty_end_date: '',
     status: '籌備中', source_template_id: tid, drive_folder_url: '', updated_at: nowStr(), is_deleted: false
   };
