@@ -702,6 +702,11 @@
             <option value="30">次月月底（+30日）</option>
           </select>
         </label>
+        <label style="display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:700;color:var(--text-secondary)">
+          總期數
+          <input id="msh-b-count" type="number" min="1" max="36" value="${targetTasks.length}" style="width:54px;padding:3px 6px;border-radius:6px;border:1px solid var(--border-strong);font-size:12.5px">
+          <button type="button" class="msh-chip" onclick="mshResizeBatchPeriods('${esc(projectId)}')">套用期數</button>
+        </label>
         <button type="button" class="btn-sm" style="margin-left:auto" onclick="mshCascadeFromFirstTwo()" title="先填好第1、2期日期後點此，自動依兩期間距連動第3期至最後一期">🔗 依第 1、2 期連動</button>
         <button type="button" class="btn-sm btn-primary" onclick="mshRunBatchAutoFill()">⚡ 一鍵推估</button>
       </div>
@@ -740,6 +745,67 @@
     if (!sEl.value) sEl.value = todayStr();
     eEl.value = mshAddMonthsMinusOneDay(sEl.value, months);
     window.mshRunBatchAutoFill();
+  };
+
+  window.mshResizeBatchPeriods = async function(projectId) {
+    const targetCount = Math.max(1, Math.min(36, Number(document.getElementById('msh-b-count')?.value || 0)));
+    const ids = window._mshBatchTargetIds || [];
+    if (!targetCount || targetCount === ids.length) return;
+
+    const allTasks = appData.tables.Project_Tasks || [];
+    const currentTasks = ids.map(id => allTasks.find(t => t.task_id === id)).filter(Boolean);
+    const changed = [];
+
+    if (targetCount > currentTasks.length) {
+      let seqBase = 0;
+      allTasks.forEach(r => {
+        const m = String(r.task_id || '').match(/(\d+)$/);
+        if (m) seqBase = Math.max(seqBase, parseInt(m[1], 10));
+      });
+      const maxOrder = currentTasks.reduce((mx, t) => Math.max(mx, Number(t.stage_order) || 0), 0);
+      for (let i = currentTasks.length; i < targetCount; i++) {
+        const periodNo = i + 1;
+        const newTask = {
+          task_id: `TSK-${String(++seqBase).padStart(4, '0')}`,
+          project_id: projectId,
+          stage_order: maxOrder + (i - currentTasks.length + 1),
+          stage_name: `第 ${periodNo} 期履約保養與分期核銷`,
+          plan_start: '',
+          plan_end: '',
+          actual_start: '',
+          actual_end: '',
+          sla_deadline: '',
+          blocker_note: '',
+          status: '未開始',
+          checklist_json: JSON.stringify([
+            { id: `chk_p${periodNo}_1`, text: `完成第 ${periodNo} 期保養／檢驗並附照片`, required: true, done: false, doc_no: '', done_date: '' },
+            { id: `chk_p${periodNo}_2`, text: `核銷請款單據送主計室撥款`, required: true, done: false, doc_no: '', done_date: '' }
+          ]),
+          updated_at: nowStr(),
+          is_deleted: false
+        };
+        allTasks.push(newTask);
+        changed.push(newTask);
+      }
+    } else {
+      for (let i = targetCount; i < currentTasks.length; i++) {
+        const t = currentTasks[i];
+        if (t.status === '已完成') {
+          toast(`⚠️ 第 ${i + 1} 期已完成，無法直接縮減`);
+          break;
+        }
+        t.is_deleted = true;
+        t.updated_at = nowStr();
+        changed.push(t);
+      }
+    }
+
+    if (changed.length && typeof pushToCloud === 'function') {
+      await pushToCloud({ action: 'batchUpsert', items: [{ table: 'Project_Tasks', records: changed }] });
+    }
+    window.openBatchScheduleModal(projectId);
+    window.mshRunBatchAutoFill();
+    if (typeof toast === 'function') toast(`✅ 已將期數調整為 ${targetCount} 期，請確認日期後按「一次儲存全部期程」`);
   };
 
   window.mshRunBatchAutoFill = function() {
