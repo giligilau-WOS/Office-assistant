@@ -692,8 +692,18 @@
         <button type="button" class="msh-chip" onclick="mshBatchQuickDur(6)">半年</button>
         <button type="button" class="msh-chip" onclick="mshBatchQuickDur(12)">1 年</button>
         <button type="button" class="msh-chip" onclick="mshBatchQuickDur(24)">2 年</button>
-        <button type="button" class="btn-sm" style="margin-left:auto" onclick="mshCascadeFromFirstTwo()" title="勞務案常於次月付款：先填好第1、2期日期後點此，自動依兩期間距連動第3期至最後一期">🔗 依第 1、2 期連動後續</button>
-        <button type="button" class="btn-sm btn-primary" onclick="mshRunBatchAutoFill()">⚡ 一鍵平均推估全部日期</button>
+        <label style="display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:700;color:var(--text-secondary)">
+          付款偏移
+          <select id="msh-b-pay-offset" style="padding:3px 6px;border-radius:6px;border:1px solid var(--border-strong);font-size:12.5px">
+            <option value="0">當期月底（+0日）</option>
+            <option value="5">次月 5 日（+5日）</option>
+            <option value="10">次月 10 日（+10日）</option>
+            <option value="15">次月 15 日（+15日）</option>
+            <option value="30">次月月底（+30日）</option>
+          </select>
+        </label>
+        <button type="button" class="btn-sm" style="margin-left:auto" onclick="mshCascadeFromFirstTwo()" title="先填好第1、2期日期後點此，自動依兩期間距連動第3期至最後一期">🔗 依第 1、2 期連動</button>
+        <button type="button" class="btn-sm btn-primary" onclick="mshRunBatchAutoFill()">⚡ 一鍵推估</button>
       </div>
       <div style="max-height:310px;overflow-y:auto;border:1px solid var(--border);border-radius:8px">
         <table class="msh-batch-table">
@@ -738,16 +748,18 @@
     const sVal = document.getElementById('msh-b-start')?.value || todayStr();
     const eVal = document.getElementById('msh-b-end')?.value || mshAddMonthsMinusOneDay(sVal, 12);
     const mode = document.getElementById('msh-b-mode')?.value || 'auto';
+    const payOffset = Number(document.getElementById('msh-b-pay-offset')?.value || 0);
     const slots = computeEvenInstallmentSchedule(sVal, eVal, ids.length, mode);
     slots.forEach((slot, idx) => {
+      const shiftedEnd = payOffset > 0 ? mshStepDate(slot.plan_end, 0, payOffset, 1, false) : slot.plan_end;
       const sInp = document.getElementById(`msh-bs-${idx}`);
       const eInp = document.getElementById(`msh-be-${idx}`);
       const rEl = document.getElementById(`msh-br-${idx}`);
       if (sInp) sInp.value = slot.plan_start;
-      if (eInp) eInp.value = slot.plan_end;
-      if (rEl) rEl.textContent = mshFmtShortRoc(slot.plan_end);
+      if (eInp) eInp.value = shiftedEnd;
+      if (rEl) rEl.textContent = mshFmtShortRoc(shiftedEnd);
     });
-    if (typeof toast === 'function') toast(`⚡ 已平均推估 ${slots.length} 期日期，您可再手動微調`);
+    if (typeof toast === 'function') toast(`⚡ 已推估 ${slots.length} 期日期${payOffset ? `（付款日 +${payOffset} 日）` : ''}，您可再手動微調`);
   };
 
   function mshStepDate(baseIso, stepMonths, stepDays, idxOffset, preferMonthEnd) {
