@@ -707,6 +707,7 @@
           <input id="msh-b-count" type="number" min="1" max="36" value="${targetTasks.length}" style="width:54px;padding:3px 6px;border-radius:6px;border:1px solid var(--border-strong);font-size:12.5px">
           <button type="button" class="msh-chip" onclick="mshResizeBatchPeriods('${esc(projectId)}')">套用期數</button>
         </label>
+        <button type="button" class="btn-sm" onclick="mshBatchDeleteSelected('${esc(projectId)}')" style="color:var(--status-danger,#DC2626);border-color:var(--status-danger,#DC2626)">🗑️ 批次刪除勾選</button>
         <button type="button" class="btn-sm" style="margin-left:auto" onclick="mshCascadeFromFirstTwo()" title="先填好第1、2期日期後點此，自動依兩期間距連動第3期至最後一期">🔗 依第 1、2 期連動</button>
         <button type="button" class="btn-sm btn-primary" onclick="mshRunBatchAutoFill()">⚡ 一鍵推估</button>
       </div>
@@ -714,15 +715,17 @@
         <table class="msh-batch-table">
           <thead>
             <tr>
-              <th style="width:36%">期別／階段名稱</th>
-              <th style="width:24%">預計開始日</th>
-              <th style="width:24%">預計結束日</th>
-              <th style="width:16%">民國迄日</th>
+              <th style="width:32px;text-align:center"><input type="checkbox" title="全選/取消" onchange="document.querySelectorAll('.msh-del-chk').forEach(c=>c.checked=this.checked)"></th>
+              <th style="width:34%">期別／階段名稱</th>
+              <th style="width:23%">預計開始日</th>
+              <th style="width:23%">預計結束日</th>
+              <th style="width:14%">民國迄日</th>
             </tr>
           </thead>
           <tbody>
             ${targetTasks.map((t, idx) => `
               <tr>
+                <td style="text-align:center"><input type="checkbox" class="msh-del-chk" value="${esc(t.task_id)}"></td>
                 <td><strong>${esc(t.stage_name)}</strong></td>
                 <td><input id="msh-bs-${idx}" type="date" value="${esc(t.plan_start || '')}"></td>
                 <td><input id="msh-be-${idx}" type="date" value="${esc(t.plan_end || '')}" onchange="const r=document.getElementById('msh-br-${idx}');if(r)r.textContent='${''}'+(this.value?this.value.replace(/^(\\d{4})-/,(_,y)=>(Number(y)-1911)+'/').replace('-','/'):'-')"></td>
@@ -745,6 +748,28 @@
     if (!sEl.value) sEl.value = todayStr();
     eEl.value = mshAddMonthsMinusOneDay(sEl.value, months);
     window.mshRunBatchAutoFill();
+  };
+
+  window.mshBatchDeleteSelected = async function(projectId) {
+    const checkedIds = Array.from(document.querySelectorAll('.msh-del-chk:checked')).map(c => c.value).filter(Boolean);
+    if (!checkedIds.length) return toast('請先勾選要刪除的期別');
+    const allTasks = appData.tables.Project_Tasks || [];
+    const deleted = [];
+    checkedIds.forEach(tid => {
+      const t = allTasks.find(x => x.task_id === tid);
+      if (t) {
+        t.is_deleted = true;
+        t.updated_at = nowStr();
+        deleted.push(t);
+      }
+    });
+    appData.tables.Project_Tasks = allTasks.filter(x => !checkedIds.includes(x.task_id));
+    if (deleted.length && typeof pushToCloud === 'function') {
+      await pushToCloud({ action: 'batchUpsert', items: [{ table: 'Project_Tasks', records: deleted }] });
+    }
+    if (typeof renderCurrentView === 'function') renderCurrentView();
+    window.openBatchScheduleModal(projectId);
+    if (typeof toast === 'function') toast(`🗑️ 已批次刪除 ${deleted.length} 個期別`);
   };
 
   window.mshResizeBatchPeriods = async function(projectId) {
