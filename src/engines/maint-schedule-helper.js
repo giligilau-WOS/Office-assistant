@@ -772,14 +772,59 @@
     if (typeof toast === 'function') toast(`🗑️ 已批次刪除 ${deleted.length} 個期別`);
   };
 
+  function mshIsDeleted(t) {
+    return !t || t.is_deleted === true || String(t.is_deleted).toLowerCase() === 'true';
+  }
+
   window.mshResizeBatchPeriods = async function(projectId) {
     const targetCount = Math.max(1, Math.min(36, Number(document.getElementById('msh-b-count')?.value || 0)));
     const ids = window._mshBatchTargetIds || [];
-    if (!targetCount || targetCount === ids.length) return;
+    if (!targetCount) return;
 
     const allTasks = appData.tables.Project_Tasks || [];
-    const currentTasks = ids.map(id => allTasks.find(t => t.task_id === id)).filter(Boolean);
+    const seenTaskIds = new Set();
+    const rawTasks = [];
+    ids.forEach(id => {
+      if (seenTaskIds.has(id)) return;
+      seenTaskIds.add(id);
+      const t = allTasks.find(x => x.task_id === id && !mshIsDeleted(x));
+      if (t) rawTasks.push(t);
+    });
+
     const changed = [];
+    const removedIds = new Set();
+    const periodMap = new Map();
+    const nonPeriodTasks = [];
+
+    rawTasks.forEach(t => {
+      const pNo = mshExtractPeriodNo(t.stage_name);
+      if (pNo !== null) {
+        if (periodMap.has(pNo)) {
+          const existing = periodMap.get(pNo);
+          if (t.status === '已完成' && existing.status !== '已完成') {
+            existing.is_deleted = true;
+            existing.updated_at = nowStr();
+            changed.push(existing);
+            removedIds.add(existing.task_id);
+            periodMap.set(pNo, t);
+          } else {
+            t.is_deleted = true;
+            t.updated_at = nowStr();
+            changed.push(t);
+            removedIds.add(t.task_id);
+          }
+        } else {
+          periodMap.set(pNo, t);
+        }
+      } else {
+        nonPeriodTasks.push(t);
+      }
+    });
+
+    const sortedPeriodEntries = Array.from(periodMap.entries()).sort((a, b) => a[0] - b[0]);
+    const currentTasks = sortedPeriodEntries.map(e => e[1]).concat(nonPeriodTasks);
+
+    if (targetCount === currentTasks.length && changed.length === 0) return;
 
     if (targetCount > currentTasks.length) {
       let seqBase = 0;
@@ -788,12 +833,22 @@
         if (m) seqBase = Math.max(seqBase, parseInt(m[1], 10));
       });
       const maxOrder = currentTasks.reduce((mx, t) => Math.max(mx, Number(t.stage_order) || 0), 0);
-      for (let i = currentTasks.length; i < targetCount; i++) {
-        const periodNo = i + 1;
+      const needed = targetCount - currentTasks.length;
+      const missingPeriods = [];
+      for (let p = 1; p <= targetCount && missingPeriods.length < needed; p++) {
+        if (!periodMap.has(p)) missingPeriods.push(p);
+      }
+      let nextP = Math.max(targetCount, ...Array.from(periodMap.keys()), 0) + 1;
+      while (missingPeriods.length < needed) {
+        if (!periodMap.has(nextP)) missingPeriods.push(nextP);
+        nextP++;
+      }
+
+      missingPeriods.forEach((periodNo, idx) => {
         const newTask = {
           task_id: `TSK-${String(++seqBase).padStart(4, '0')}`,
           project_id: projectId,
-          stage_order: maxOrder + (i - currentTasks.length + 1),
+          stage_order: maxOrder + idx + 1,
           stage_name: `第 ${periodNo} 期履約保養與分期核銷`,
           plan_start: '',
           plan_end: '',
@@ -811,18 +866,23 @@
         };
         allTasks.push(newTask);
         changed.push(newTask);
-      }
-    } else {
+      });
+    } else if (targetCount < currentTasks.length) {
       for (let i = targetCount; i < currentTasks.length; i++) {
         const t = currentTasks[i];
         if (t.status === '已完成') {
-          toast(`⚠️ 第 ${i + 1} 期已完成，無法直接縮減`);
+          if (typeof toast === 'function') toast(`⚠️ 第 ${i + 1} 期已完成，無法直接縮減`);
           break;
         }
         t.is_deleted = true;
         t.updated_at = nowStr();
         changed.push(t);
+        removedIds.add(t.task_id);
       }
+    }
+
+    if (removedIds.size > 0) {
+      appData.tables.Project_Tasks = allTasks.filter(x => !removedIds.has(x.task_id));
     }
 
     if (changed.length && typeof pushToCloud === 'function') {

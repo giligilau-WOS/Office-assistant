@@ -772,8 +772,18 @@
     const list = Array.isArray(allTasks)
       ? allTasks
       : (getStore() ? getStore().getTable('Project_Tasks') : []);
-    return list
-      .filter(t => t && t.is_deleted !== true && String(t.project_id) === String(projectId))
+    const byId = new Map();
+    list.forEach(t => {
+      if (!t || t.is_deleted === true || String(t.is_deleted).toLowerCase() === 'true') return;
+      if (String(t.project_id) !== String(projectId)) return;
+      const tid = String(t.task_id || '');
+      if (!tid) return;
+      const prev = byId.get(tid);
+      if (!prev || String(t.updated_at || '') >= String(prev.updated_at || '')) {
+        byId.set(tid, t);
+      }
+    });
+    return Array.from(byId.values())
       .sort((a, b) => (Number(a.stage_order) || 0) - (Number(b.stage_order) || 0));
   }
 
@@ -1546,6 +1556,9 @@
   }
 
   async function submitGuidedProject() {
+    if (pv2State._submittingGuided) return;
+    pv2State._submittingGuided = true;
+    try {
     const st = getStore();
     if (!st) return;
     const name = String(document.getElementById('pv2-gd-name')?.value || '').trim();
@@ -1692,6 +1705,9 @@
       }
       await st.softDelete('Projects', projectId, 'project_id', name);
     });
+    } finally {
+      pv2State._submittingGuided = false;
+    }
   }
 
   window.spvOpenTenderWizard = function() {
@@ -3338,39 +3354,49 @@
           break;
         }
         case 'init-default-stages': {
-          const pid = actEl.getAttribute('data-proj-id');
-          const p = st ? st.getTable('Projects').find(x => String(x.project_id) === String(pid)) : null;
-          if (p && st) {
-            const stageDefs = buildFallbackStages({
-              tier: p.threshold_tier || '未達(15-150萬)',
-              type: p.procurement_type || '工程',
-              awardMethod: p.award_method || '最低標',
-              flags: safeJson(p.flags_json, {}),
-              startDate: p.start_date || todayIso(),
-              endDate: p.orig_end_date || '',
-              engCat: p.engineering_category || '不適用'
-            });
-            let maxSeq = 0;
-            st.getTable('Project_Tasks').forEach(t => {
-              const m = String(t.task_id || '').match(/(\d+)$/);
-              if (m) maxSeq = Math.max(maxSeq, parseInt(m[1], 10));
-            });
-            const createdIds = [];
-            for (let i = 0; i < stageDefs.length; i++) {
-              const tid = `TSK-${String(maxSeq + i + 1).padStart(4, '0')}`;
-              createdIds.push(tid);
-              await st.upsert('Project_Tasks', Object.assign({
-                task_id: tid,
-                project_id: pid,
-                planned_end: stageDefs[i].plan_end || '',
-                actual_date: '',
-                note: '',
-                is_deleted: false
-              }, stageDefs[i]), 'task_id', { silent: i < stageDefs.length - 1 });
+          if (pv2State._initStagesLock) break;
+          pv2State._initStagesLock = true;
+          try {
+            const pid = actEl.getAttribute('data-proj-id');
+            const p = st ? st.getTable('Projects').find(x => String(x.project_id) === String(pid)) : null;
+            if (p && st) {
+              if (getTasksForProject(pid).length > 0) {
+                if (typeof toast === 'function') toast('⚠️ 此案件已有階段資料，請勿重複展開');
+                break;
+              }
+              const stageDefs = buildFallbackStages({
+                tier: p.threshold_tier || '未達(15-150萬)',
+                type: p.procurement_type || '工程',
+                awardMethod: p.award_method || '最低標',
+                flags: safeJson(p.flags_json, {}),
+                startDate: p.start_date || todayIso(),
+                endDate: p.orig_end_date || '',
+                engCat: p.engineering_category || '不適用'
+              });
+              let maxSeq = 0;
+              st.getTable('Project_Tasks').forEach(t => {
+                const m = String(t.task_id || '').match(/(\d+)$/);
+                if (m) maxSeq = Math.max(maxSeq, parseInt(m[1], 10));
+              });
+              const createdIds = [];
+              for (let i = 0; i < stageDefs.length; i++) {
+                const tid = `TSK-${String(maxSeq + i + 1).padStart(4, '0')}`;
+                createdIds.push(tid);
+                await st.upsert('Project_Tasks', Object.assign({
+                  task_id: tid,
+                  project_id: pid,
+                  planned_end: stageDefs[i].plan_end || '',
+                  actual_date: '',
+                  note: '',
+                  is_deleted: false
+                }, stageDefs[i]), 'task_id', { silent: i < stageDefs.length - 1 });
+              }
+              st.pushUndo(`已展開 ${createdIds.length} 個標準履約階段`, async () => {
+                for (const tid of createdIds) await st.softDelete('Project_Tasks', tid, 'task_id', tid);
+              });
             }
-            st.pushUndo(`已展開 ${createdIds.length} 個標準履約階段`, async () => {
-              for (const tid of createdIds) await st.softDelete('Project_Tasks', tid, 'task_id', tid);
-            });
+          } finally {
+            pv2State._initStagesLock = false;
           }
           break;
         }
