@@ -5819,7 +5819,7 @@ enhanceDashboardCardsVisual();
     checkedIds.forEach((rid, idx) => {
       const r = (appData.tables.Annual_Routines || []).find(x => x.routine_id === rid);
       if (!r) return;
-      const cleanBase = r.title.replace(/^\d{2,3}\s*年度?/, '').replace(/續約|重新招標|招標作業/g, '').trim() || r.title;
+      const cleanBase = r.title.replace(/^\d{2,3}\s*年度?/, '').replace(/^下年度\s*/, '').replace(/續約|重新招標|招標作業/g, '').trim() || r.title;
       const projName = `${targetFy}年度${cleanBase}`;
       if ((appData.tables.Projects || []).some(p => p.project_name === projName && p.status !== '廢標撤案')) return;
 

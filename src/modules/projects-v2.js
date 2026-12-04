@@ -1959,6 +1959,37 @@
     });
   }
 
+  async function saveInlineProjectName(projectId, rawName, container) {
+    const st = getStore();
+    if (!st) return;
+    const nextName = String(rawName || '').trim();
+    if (!nextName) {
+      if (typeof toast === 'function') toast('⚠️ 案件名稱不可為空');
+      return;
+    }
+    const p = st.getTable('Projects').find(x => String(x.project_id) === String(projectId));
+    if (!p) return;
+    const prevName = p.project_name;
+    const prevFy = p.fiscal_year;
+    pv2State.inlineEditKey = '';
+    if (nextName === prevName) {
+      if (container) renderView(container);
+      return;
+    }
+    p.project_name = nextName;
+    const fyMatch = nextName.match(/^(\d{3})\s*年度?/);
+    if (fyMatch) p.fiscal_year = Number(fyMatch[1]);
+    p.updated_at = typeof nowStr === 'function' ? nowStr() : new Date().toISOString();
+    await st.upsert('Projects', p, 'project_id');
+    st.pushUndo(`已更名為「${smart(p.project_name).cleanTitle}」`, async () => {
+      p.project_name = prevName;
+      p.fiscal_year = prevFy;
+      p.updated_at = typeof nowStr === 'function' ? nowStr() : new Date().toISOString();
+      await st.upsert('Projects', p, 'project_id');
+    });
+    if (container) renderView(container);
+  }
+
   async function deleteProjectV2(projectId) {
     const st = getStore();
     if (!st) return;
@@ -2711,7 +2742,21 @@
         </div>
 
         <div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap">
-          <h2 class="pv2-proj-title" title="${escH(p.project_name)}">${escH(sm.cleanTitle)}</h2>
+          ${pv2State.inlineEditKey === `proj_name:${p.project_id}` ? `
+            <div style="display:inline-flex;align-items:center;gap:6px;flex:1;min-width:260px">
+              <input id="pv2-rename-input" type="text" class="pv2-inline-input" style="flex:1;min-width:220px;font-size:16px;font-weight:800;padding:4px 8px"
+                     value="${escH(p.project_name)}"
+                     data-proj-id="${escH(p.project_id)}"
+                     aria-label="修改標案名稱">
+              <button type="button" class="pv2-btn pv2-btn-primary" data-pv2-act="rename-proj-save" data-proj-id="${escH(p.project_id)}">✓ 儲存</button>
+              <button type="button" class="pv2-btn" data-pv2-act="rename-proj-cancel">取消</button>
+            </div>
+          ` : `
+            <div style="display:inline-flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap">
+              <h2 class="pv2-proj-title" title="${escH(p.project_name)}（點擊可直接改名）" style="cursor:pointer" data-pv2-act="start-inline-edit" data-edit-key="proj_name:${escH(p.project_id)}">${escH(sm.cleanTitle)}</h2>
+              <button type="button" class="pv2-inline-pill" data-pv2-act="start-inline-edit" data-edit-key="proj_name:${escH(p.project_id)}" title="直接修改此案件名稱">✎ 改名</button>
+            </div>
+          `}
           <div class="tabular-nums" style="font-size:13px;color:var(--text-secondary,#44403C);display:flex;gap:10px;flex-wrap:wrap">
             <span>廠商：<strong>${escH(p.vendor_name || '尚未決標')}</strong>${p.vendor_contact ? `（${escH(p.vendor_contact)}）` : ''}</span>
             ${p.start_date || p.orig_end_date ? `<span>履約：${p.start_date ? roc(p.start_date) : '?'} ～ ${p.orig_end_date ? roc(p.orig_end_date) : '?'}</span>` : ''}
@@ -3087,6 +3132,19 @@
       const dm = getDomain();
       const isSafeEnter = dm ? dm.isImeSafeEnter(ev) : (ev.key === 'Enter' && !ev.isComposing && ev.keyCode !== 229);
 
+      // 0. 案件標題原地改名
+      if (el.id === 'pv2-rename-input') {
+        if (isSafeEnter) {
+          ev.preventDefault();
+          saveInlineProjectName(el.getAttribute('data-proj-id'), el.value, container);
+        } else if (ev.key === 'Escape') {
+          ev.preventDefault();
+          pv2State.inlineEditKey = '';
+          renderView(container);
+        }
+        return;
+      }
+
       // 1. 階段預定迄日／完成日／備註原地編輯
       const inlineField = el.getAttribute('data-pv2-inline-commit');
       if (inlineField) {
@@ -3260,6 +3318,21 @@
         case 'start-inline-edit': {
           ev.stopPropagation();
           pv2State.inlineEditKey = actEl.getAttribute('data-edit-key') || '';
+          renderView(container);
+          const rnInp = container.querySelector('#pv2-rename-input');
+          if (rnInp) { rnInp.focus(); rnInp.select(); }
+          break;
+        }
+        case 'rename-proj-save': {
+          ev.stopPropagation();
+          const pid = actEl.getAttribute('data-proj-id');
+          const rnInp = container.querySelector('#pv2-rename-input');
+          await saveInlineProjectName(pid, rnInp ? rnInp.value : '', container);
+          break;
+        }
+        case 'rename-proj-cancel': {
+          ev.stopPropagation();
+          pv2State.inlineEditKey = '';
           renderView(container);
           break;
         }

@@ -331,6 +331,8 @@ saveEditProject = async function(projectId) {
   const p = (appData.tables.Projects || []).find(x => x.project_id === projectId);
   if (!p) return;
   p.project_name = document.getElementById('ep-name').value.trim() || p.project_name;
+  const fyMatch = p.project_name.match(/^(\d{3})\s*年度?/);
+  if (fyMatch) p.fiscal_year = Number(fyMatch[1]);
   p.status = document.getElementById('ep-status').value;
   p.award_amount = Number(document.getElementById('ep-award').value) || '';
   p.budget_amount = Number(document.getElementById('ep-budget').value) || 0;
