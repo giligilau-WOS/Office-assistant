@@ -1986,9 +1986,48 @@
       p.fiscal_year = prevFy;
       p.updated_at = typeof nowStr === 'function' ? nowStr() : new Date().toISOString();
       await st.upsert('Projects', p, 'project_id');
+      if (typeof renderCurrentView === 'function') renderCurrentView();
     });
     if (container) renderView(container);
+    else if (typeof renderCurrentView === 'function') renderCurrentView();
   }
+
+  window.pv2OpenRenameModal = function(projectId) {
+    const st = getStore();
+    const p = st ? st.getTable('Projects').find(x => String(x.project_id) === String(projectId)) : null;
+    if (!p) return;
+    if (typeof openModal !== 'function') {
+      const next = typeof prompt === 'function' ? prompt('請輸入新的案件名稱：', p.project_name || '') : '';
+      if (next && next.trim()) saveInlineProjectName(projectId, next.trim(), pv2State.lastContainer);
+      return;
+    }
+    openModal('✎ 修改採購案件名稱', `
+      <div class="field full">
+        <label>案件完整名稱（若開頭含 3 碼民國年如 116年度，將自動同步年度徽章）</label>
+        <input id="pv2-modal-rename-input" type="text" value="${escH(p.project_name || '')}"
+               style="width:100%;font-size:15px;font-weight:700;padding:8px 10px"
+               onkeydown="if(event.key==='Enter'&&!event.isComposing&&event.keyCode!==229){event.preventDefault();window.pv2SubmitRenameModal('${escH(projectId)}');}">
+      </div>
+    `, `
+      <button type="button" onclick="closeModal()">取消</button>
+      <button type="button" class="btn-primary" onclick="window.pv2SubmitRenameModal('${escH(projectId)}')">✓ 儲存新名稱</button>
+    `);
+    setTimeout(() => {
+      const inp = document.getElementById('pv2-modal-rename-input');
+      if (inp) { inp.focus(); inp.select(); }
+    }, 30);
+  };
+
+  window.pv2SubmitRenameModal = async function(projectId) {
+    const inp = document.getElementById('pv2-modal-rename-input');
+    const val = (inp ? inp.value : '').trim();
+    if (!val) {
+      if (typeof toast === 'function') toast('⚠️ 案件名稱不可為空');
+      return;
+    }
+    if (typeof closeModal === 'function') closeModal();
+    await saveInlineProjectName(projectId, val, pv2State.lastContainer);
+  };
 
   async function deleteProjectV2(projectId) {
     const st = getStore();
@@ -2742,21 +2781,10 @@
         </div>
 
         <div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap">
-          ${pv2State.inlineEditKey === `proj_name:${p.project_id}` ? `
-            <div style="display:inline-flex;align-items:center;gap:6px;flex:1;min-width:260px">
-              <input id="pv2-rename-input" type="text" class="pv2-inline-input" style="flex:1;min-width:220px;font-size:16px;font-weight:800;padding:4px 8px"
-                     value="${escH(p.project_name)}"
-                     data-proj-id="${escH(p.project_id)}"
-                     aria-label="修改標案名稱">
-              <button type="button" class="pv2-btn pv2-btn-primary" data-pv2-act="rename-proj-save" data-proj-id="${escH(p.project_id)}">✓ 儲存</button>
-              <button type="button" class="pv2-btn" data-pv2-act="rename-proj-cancel">取消</button>
-            </div>
-          ` : `
-            <div style="display:inline-flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap">
-              <h2 class="pv2-proj-title" title="${escH(p.project_name)}（點擊可直接改名）" style="cursor:pointer" data-pv2-act="start-inline-edit" data-edit-key="proj_name:${escH(p.project_id)}">${escH(sm.cleanTitle)}</h2>
-              <button type="button" class="pv2-inline-pill" data-pv2-act="start-inline-edit" data-edit-key="proj_name:${escH(p.project_id)}" title="直接修改此案件名稱">✎ 改名</button>
-            </div>
-          `}
+          <div style="display:inline-flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap">
+            <h2 class="pv2-proj-title" title="${escH(p.project_name)}（點擊可直接改名）" style="cursor:pointer" onclick="window.pv2OpenRenameModal('${escH(p.project_id)}')">${escH(sm.cleanTitle)}</h2>
+            <button type="button" class="pv2-inline-pill" onclick="window.pv2OpenRenameModal('${escH(p.project_id)}')" title="直接修改此案件名稱">✎ 改名</button>
+          </div>
           <div class="tabular-nums" style="font-size:13px;color:var(--text-secondary,#44403C);display:flex;gap:10px;flex-wrap:wrap">
             <span>廠商：<strong>${escH(p.vendor_name || '尚未決標')}</strong>${p.vendor_contact ? `（${escH(p.vendor_contact)}）` : ''}</span>
             ${p.start_date || p.orig_end_date ? `<span>履約：${p.start_date ? roc(p.start_date) : '?'} ～ ${p.orig_end_date ? roc(p.orig_end_date) : '?'}</span>` : ''}
