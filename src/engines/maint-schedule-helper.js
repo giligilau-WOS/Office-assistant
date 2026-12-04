@@ -345,10 +345,12 @@
   let wizSplitMode = 'auto';
 
   window.mshApplyQuickDuration = function(months) {
-    const startEl = document.getElementById('wiz-start');
+    const cStart = document.getElementById('wiz-contract-start');
+    const pStart = document.getElementById('wiz-start');
+    const startEl = (cStart && cStart.value) ? cStart : (cStart || pStart);
     const endEl = document.getElementById('wiz-end');
     if (!startEl || !endEl) return;
-    if (!startEl.value) startEl.value = todayStr();
+    if (!startEl.value) startEl.value = (pStart && pStart.value) || todayStr();
     endEl.value = mshAddMonthsMinusOneDay(startEl.value, months);
     endEl.dispatchEvent(new Event('change'));
     wizCustomSchedule = null;
@@ -403,7 +405,7 @@
     box.appendChild(wrap);
 
     // 綁定起迄日、預算、期數變更時自動更新預覽
-    ['wiz-start', 'wiz-end', 'wiz-budget', 'maint-freq', 'maint-custom-n'].forEach(id => {
+    ['wiz-contract-start', 'wiz-start', 'wiz-end', 'wiz-budget', 'maint-freq', 'maint-custom-n'].forEach(id => {
       const el = document.getElementById(id);
       if (!el || el.dataset.mshBound) return;
       el.dataset.mshBound = '1';
@@ -425,7 +427,9 @@
     extra.style.display = isMaint ? 'block' : 'none';
     if (!isMaint) return;
 
-    const startEl = document.getElementById('wiz-start');
+    const cStartEl = document.getElementById('wiz-contract-start');
+    const pStartEl = document.getElementById('wiz-start');
+    const startEl = (cStartEl && cStartEl.value) ? cStartEl : pStartEl;
     const endEl = document.getElementById('wiz-end');
     if (startEl && !startEl.value) startEl.value = todayStr();
     if (startEl && endEl && !endEl.value) {
