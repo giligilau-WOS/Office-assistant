@@ -4464,7 +4464,8 @@ enhanceDashboardCardsVisual();
       utilities: '水電費監控',
       'safety-wall': '校園法定安檢牆',
       'venue-board': '場地與教室看板',
-      'asset-inv': '設備與耗材庫存'
+      'asset-inv': '設備與耗材庫存',
+      'sop-handbook': 'SOP 手冊'
     };
 
     const brand = document.querySelector('.topbar .brand');
@@ -7823,6 +7824,7 @@ enhanceDashboardCardsVisual();
         { tab: 'projects', icon: 'building', label: '招標採購履約' },
         { tab: 'statutory-proc', icon: 'receipt', label: '小額與綠優採' },
         { tab: 'templates', icon: 'clipboard', label: '標案模板' },
+        { tab: 'sop-handbook', icon: 'fileText', label: 'SOP 手冊' },
         { tab: 'annual-gantt', icon: 'calendar', label: '全校甘特圖' }
       ]},
       { id: 'ops', group: '校務營運', icon: 'repeat', collapsible: true, items: [
@@ -8081,7 +8083,8 @@ enhanceDashboardCardsVisual();
         'venue-board': '場地與教室卡片看板',
         'asset-inv': '設備與耗材庫存',
         'annual-gantt': '全校跨案甘特圖',
-        templates: '標案模板庫'
+        templates: '標案模板庫',
+        'sop-handbook': 'SOP 手冊與檢核'
       };
       const cur = (typeof currentTab !== 'undefined' && currentTab) || 'dashboard';
       if (map[cur]) crumb.textContent = map[cur];

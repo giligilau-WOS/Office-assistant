@@ -1,0 +1,237 @@
+/**
+ * ============================================================================
+ * 總務行政戰情助理 v2 — 【SOP 手冊】階段導覽 × 檢核工作台
+ * File: src/modules/handbook-v2.js
+ *
+ * 遵循規範：UI_DESIGN_RULES.md §0–§7
+ * 資料來源：./data/sop-handbook.json（由工作區手冊匯出，已去識別化；本檔不含任何校內個資）
+ * 職責：
+ * 1. 左欄：手冊（工程／勞務／財物／常態／公文）切換 ＋ 280px 階段導覽樹（含檢核完成比例）
+ * 2. 右欄：單一階段工作台（期限、法定死線、JP 內控模組、檢核清單、踩雷提醒、歸檔位置）
+ * 3. 「JP 內控對照」檢視：JP01–JP20 與 ZZ05 對應的適用時機
+ * 4. 檢核勾選只存在本機瀏覽器（localStorage），不上傳雲端、不含任何案件識別資料
+ * ============================================================================
+ */
+(function initSopHandbookV2() {
+  const domain = window.GA_V2 && window.GA_V2.domain;
+  const registry = window.GA_V2 && window.GA_V2.registry;
+  if (!domain || !registry) return;
+
+  const h = s => domain.escHtml(s);
+  const DATA_URL = './data/sop-handbook.json';
+  const LS_CHECKS = 'ga_sop_checks_v1';
+  const LS_PICK = 'ga_sop_pick_v1';
+
+  const state = { data: null, loading: false, error: '', docId: '', stageIdx: 0, view: 'stages', query: '' };
+
+  // ---- 本機檢核狀態 ----
+  function loadChecks() {
+    try { return JSON.parse(localStorage.getItem(LS_CHECKS) || '{}') || {}; } catch (e) { return {}; }
+  }
+  function saveChecks(obj) {
+    try { localStorage.setItem(LS_CHECKS, JSON.stringify(obj)); } catch (e) { /* noop */ }
+  }
+  const checkKey = (docId, stageOrder, i) => `${docId}|${stageOrder}|${i}`;
+
+  function stagedDocs() {
+    return (state.data ? state.data.docs : []).filter(d => Array.isArray(d.stages) && d.stages.length > 0);
+  }
+  function currentDoc() {
+    const docs = stagedDocs();
+    return docs.find(d => d.id === state.docId) || docs[0] || null;
+  }
+  function stageProgress(doc, stage, checks) {
+    const total = stage.checklist.length;
+    const done = stage.checklist.filter((_, i) => checks[checkKey(doc.id, stage.order, i)]).length;
+    return { done, total };
+  }
+  function jpName(code) {
+    const m = state.data && state.data.jp_modules.find(x => x.code === code);
+    return m ? m.name : '';
+  }
+
+  // ---- 樣式（@layer modules、無 !important、字級 >= 12.5px）----
+  function injectStyles() {
+    if (document.getElementById('ga-sop-v2-styles')) return;
+    const el = document.createElement('style');
+    el.id = 'ga-sop-v2-styles';
+    el.textContent = `
+@layer modules {
+  #sop-module-root { display: flex; flex-direction: column; gap: 10px; height: calc(100dvh - var(--header-height, 52px) - 24px); min-height: 0; overflow: hidden; }
+  #sop-module-root .sop-bar { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  #sop-module-root .sop-chip { border: 1px solid var(--border-strong, #D6CBB9); background: var(--bg-surface, #FFF); color: var(--text-secondary, #44403C); border-radius: 999px; padding: 5px 14px; font-size: var(--fs-sm, 14px); font-weight: 700; cursor: pointer; white-space: nowrap; }
+  #sop-module-root .sop-chip[aria-pressed="true"] { background: var(--brand-primary, #7C4A21); border-color: var(--brand-primary, #7C4A21); color: #FFF; }
+  #sop-module-root .sop-search { margin-left: auto; min-width: 200px; padding: 6px 10px; font-size: var(--fs-sm, 14px); border: 1px solid var(--border-strong, #D6CBB9); border-radius: 8px; background: var(--bg-surface, #FFF); color: var(--text-primary, #1C1917); }
+  #sop-module-root .sop-shell { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 12px; }
+  #sop-module-root .sop-pane { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--bg-surface, #FFF); border: 1px solid var(--border-subtle, #E7DFD3); border-radius: var(--radius-md, 12px); overflow: hidden; }
+  #sop-module-root .sop-hd { flex: 0 0 auto; padding: 10px 14px; border-bottom: 1px solid var(--border-subtle, #E7DFD3); background: var(--bg-subtle, #FAF6F0); font-size: var(--fs-lg, 18px); font-weight: 800; color: var(--text-primary, #1C1917); }
+  #sop-module-root .sop-hd small { display: block; font-size: var(--fs-xs, 12.5px); font-weight: 600; color: var(--text-muted, #57534E); margin-top: 2px; }
+  #sop-module-root .sop-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 10px 12px; }
+  #sop-module-root .sop-stage { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 8px; width: 100%; text-align: left; padding: 8px 10px; margin-bottom: 6px; border: 1px solid var(--border-subtle, #E7DFD3); border-radius: 10px; background: var(--bg-surface, #FFF); cursor: pointer; color: var(--text-primary, #1C1917); }
+  #sop-module-root .sop-stage[aria-current="true"] { border-color: var(--brand-primary, #7C4A21); background: var(--brand-soft, #F5EDE3); }
+  #sop-module-root .sop-stage .no { font-size: var(--fs-sm, 14px); font-weight: 800; color: var(--brand-primary, #7C4A21); font-variant-numeric: tabular-nums; }
+  #sop-module-root .sop-stage .nm { font-size: var(--fs-sm, 14px); font-weight: 700; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  #sop-module-root .sop-stage .pg { grid-column: 2; font-size: var(--fs-xs, 12.5px); color: var(--text-muted, #57534E); font-variant-numeric: tabular-nums; }
+  #sop-module-root .sop-stage .pg.done { color: var(--status-ok, #047857); font-weight: 700; }
+  #sop-module-root .sop-kv { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 4px 10px; margin-bottom: 12px; font-size: var(--fs-sm, 14px); color: var(--text-secondary, #44403C); }
+  #sop-module-root .sop-kv dt { font-weight: 800; color: var(--text-muted, #57534E); }
+  #sop-module-root .sop-kv dd { margin: 0; overflow-wrap: anywhere; }
+  #sop-module-root .sop-tag { display: inline-block; margin: 0 6px 4px 0; padding: 2px 9px; border-radius: 999px; font-size: var(--fs-xs, 12.5px); font-weight: 700; background: var(--brand-soft, #F5EDE3); color: var(--brand-primary, #7C4A21); border: 1px solid var(--border-strong, #D6CBB9); }
+  #sop-module-root .sop-tag.sla { background: var(--status-danger-bg, #FEF2F2); color: var(--status-danger, #DC2626); border-color: var(--status-danger, #DC2626); }
+  #sop-module-root h4 { margin: 12px 0 6px; font-size: var(--fs-base, 16px); color: var(--text-primary, #1C1917); }
+  #sop-module-root .sop-check { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 8px; align-items: start; padding: 6px 4px; font-size: var(--fs-base, 16px); line-height: 1.45; color: var(--text-secondary, #44403C); cursor: pointer; }
+  #sop-module-root .sop-check input { width: 18px; height: 18px; margin-top: 3px; accent-color: var(--brand-accent, #0D9488); }
+  #sop-module-root .sop-check.done span { color: var(--text-muted, #57534E); text-decoration: line-through; }
+  #sop-module-root .sop-req { color: var(--status-danger, #DC2626); font-weight: 800; font-size: var(--fs-xs, 12.5px); margin-right: 4px; }
+  #sop-module-root .sop-pit { margin: 0; padding: 8px 12px 8px 28px; background: var(--status-warn-bg, #FFFBEB); border-left: 4px solid var(--status-warn, #B45309); border-radius: 6px; font-size: var(--fs-sm, 14px); color: var(--text-secondary, #44403C); }
+  #sop-module-root .sop-pit li { margin: 3px 0; }
+  #sop-module-root .sop-jp { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 4px 10px; padding: 8px 4px; border-bottom: 1px solid var(--border-subtle, #E7DFD3); font-size: var(--fs-sm, 14px); }
+  #sop-module-root .sop-jp b { color: var(--brand-primary, #7C4A21); font-variant-numeric: tabular-nums; }
+  #sop-module-root .sop-jp .w { grid-column: 2; color: var(--text-muted, #57534E); }
+  #sop-module-root .sop-note { margin: 8px 0 0; font-size: var(--fs-xs, 12.5px); color: var(--text-muted, #57534E); }
+  @media (max-height: 599px), (max-width: 1023px) {
+    #sop-module-root { height: auto; overflow: visible; }
+    #sop-module-root .sop-shell { grid-template-columns: minmax(0, 1fr); }
+    #sop-module-root .sop-scroll { overflow: visible; }
+  }
+}`;
+    document.head.appendChild(el);
+  }
+
+  // ---- 資料載入 ----
+  async function ensureData(rerender) {
+    if (state.data || state.loading) return;
+    state.loading = true;
+    try {
+      const res = await fetch(DATA_URL, { cache: 'no-cache' });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      state.data = await res.json();
+      state.error = '';
+      let pick = {};
+      try { pick = JSON.parse(localStorage.getItem(LS_PICK) || '{}') || {}; } catch (e) { /* noop */ }
+      if (pick.docId) state.docId = pick.docId;
+    } catch (e) {
+      state.error = '讀不到手冊資料（需要以網站方式開啟，直接開檔案時瀏覽器會擋讀取）。';
+    } finally {
+      state.loading = false;
+      if (typeof rerender === 'function') rerender();
+    }
+  }
+
+  // ---- 畫面 ----
+  function stageMatches(stage, q) {
+    if (!q) return true;
+    const hay = [stage.name, stage.deadline, stage.archive].concat(stage.checklist.map(c => c.text), stage.pitfalls || []).join(' ').toLowerCase();
+    return hay.includes(q);
+  }
+
+  function renderStagesView(root) {
+    const doc = currentDoc();
+    if (!doc) { root.querySelector('.sop-shell').innerHTML = '<div class="sop-pane"><div class="sop-scroll">手冊內沒有可顯示的階段。</div></div>'; return; }
+    const checks = loadChecks();
+    const q = state.query.trim().toLowerCase();
+    const visible = doc.stages.map((s, i) => ({ s, i })).filter(x => stageMatches(x.s, q));
+    if (visible.length && !visible.some(x => x.i === state.stageIdx)) state.stageIdx = visible[0].i;
+    const cur = doc.stages[state.stageIdx] || doc.stages[0];
+
+    const tree = visible.length ? visible.map(({ s, i }) => {
+      const p = stageProgress(doc, s, checks);
+      const full = p.total > 0 && p.done === p.total;
+      return `<button type="button" class="sop-stage" data-stage="${i}" aria-current="${i === state.stageIdx}">
+        <span class="no">${h(String(s.order))}</span><span class="nm">${h(s.name)}</span>
+        <span class="pg${full ? ' done' : ''}">${full ? '✔ ' : ''}${p.done}/${p.total} 項</span></button>`;
+    }).join('') : '<div class="sop-note">找不到符合的階段，請換個關鍵字。</div>';
+
+    const p = stageProgress(doc, cur, checks);
+    const tags = [];
+    if (cur.statutory) tags.push('<span class="sop-tag sla">法定死線</span>');
+    (cur.jp || []).forEach(c => tags.push(`<span class="sop-tag" title="${h(jpName(c))}">${h(c)}${jpName(c) ? '・' + h(jpName(c)) : ''}</span>`));
+    const checkHtml = cur.checklist.map((c, i) => {
+      const on = !!checks[checkKey(doc.id, cur.order, i)];
+      return `<label class="sop-check${on ? ' done' : ''}"><input type="checkbox" data-chk="${i}" ${on ? 'checked' : ''}><span>${c.required ? '<em class="sop-req">必</em>' : ''}${h(c.text)}</span></label>`;
+    }).join('');
+    const pit = (cur.pitfalls || []).length ? `<h4>踩雷提醒</h4><ul class="sop-pit">${cur.pitfalls.map(t => `<li>${h(t)}</li>`).join('')}</ul>` : '';
+    const tpl = (cur.templates || []).length ? `<dt>範本</dt><dd>${cur.templates.map(t => `<span class="sop-tag">${h(t)}</span>`).join('')}</dd>` : '';
+
+    root.querySelector('.sop-shell').innerHTML = `
+      <section class="sop-pane" aria-label="階段導覽"><div class="sop-hd">${h(doc.title)}<small>${h(doc.amount_band)}・更新 ${h(doc.updated)}</small></div><div class="sop-scroll">${tree}</div></section>
+      <section class="sop-pane" aria-label="階段工作台"><div class="sop-hd">階段 ${h(String(cur.order))}｜${h(cur.name)}<small>檢核進度 ${p.done}/${p.total}</small></div>
+        <div class="sop-scroll">
+          <dl class="sop-kv"><dt>期限</dt><dd>${h(cur.deadline || '—')}</dd>${tags.length ? `<dt>內控／死線</dt><dd>${tags.join('')}</dd>` : ''}${tpl}<dt>歸檔位置</dt><dd>${h(cur.archive || '—')}</dd></dl>
+          <h4>檢核清單</h4>${checkHtml}${pit}
+          <p class="sop-note">勾選紀錄只存在這台電腦的瀏覽器，不會上傳。法定天數與金額門檻請以現行法規與機關規定為準。</p>
+        </div></section>`;
+
+    root.querySelectorAll('.sop-stage').forEach(b => b.addEventListener('click', () => { state.stageIdx = Number(b.dataset.stage); renderInto(root.parentElement || root); }));
+    root.querySelectorAll('input[data-chk]').forEach(inp => inp.addEventListener('change', () => {
+      const all = loadChecks();
+      const k = checkKey(doc.id, cur.order, Number(inp.dataset.chk));
+      if (inp.checked) all[k] = 1; else delete all[k];
+      saveChecks(all);
+      renderInto(root.parentElement || root);
+    }));
+  }
+
+  function renderJpView(root) {
+    const q = state.query.trim().toLowerCase();
+    const rows = state.data.jp_modules.filter(m => !q || `${m.code} ${m.name} ${m.when}`.toLowerCase().includes(q));
+    root.querySelector('.sop-shell').innerHTML = `
+      <section class="sop-pane" style="grid-column:1 / -1"><div class="sop-hd">JP 內控模組對照<small>共 ${rows.length} 項（含 ZZ05）</small></div>
+        <div class="sop-scroll">${rows.map(m => `<div class="sop-jp"><b>${h(m.code)}</b><span>${h(m.name)}</span><span class="w">${h(m.when || '')}</span></div>`).join('') || '<div class="sop-note">沒有符合的項目。</div>'}</div></section>`;
+  }
+
+  function renderInto(container) {
+    injectStyles();
+    if (!state.data) {
+      container.innerHTML = `<div id="sop-module-root"><div class="sop-pane" style="padding:24px"><div class="sop-hd">SOP 手冊</div><div class="sop-scroll">${state.error ? h(state.error) : '載入手冊中…'}</div></div></div>`;
+      ensureData(() => renderInto(container));
+      return;
+    }
+    const docs = stagedDocs();
+    const doc = currentDoc();
+    container.innerHTML = `<div id="sop-module-root">
+      <div class="sop-bar" role="toolbar" aria-label="手冊選擇">
+        ${docs.map(d => `<button type="button" class="sop-chip" data-doc="${h(d.id)}" aria-pressed="${state.view === 'stages' && doc && d.id === doc.id}">${h(d.category)}</button>`).join('')}
+        <button type="button" class="sop-chip" data-view="jp" aria-pressed="${state.view === 'jp'}">JP 內控對照</button>
+        <input class="sop-search" type="search" placeholder="搜尋階段、檢核項、踩雷…" value="${h(state.query)}" aria-label="搜尋手冊">
+      </div><div class="sop-shell"></div></div>`;
+    const root = container.querySelector('#sop-module-root');
+    if (state.view === 'jp') renderJpView(root); else renderStagesView(root);
+
+    root.querySelectorAll('[data-doc]').forEach(b => b.addEventListener('click', () => {
+      state.view = 'stages'; state.docId = b.dataset.doc; state.stageIdx = 0;
+      try { localStorage.setItem(LS_PICK, JSON.stringify({ docId: state.docId })); } catch (e) { /* noop */ }
+      renderInto(container);
+    }));
+    root.querySelector('[data-view="jp"]').addEventListener('click', () => { state.view = 'jp'; renderInto(container); });
+    const inp = root.querySelector('.sop-search');
+    let composing = false;
+    inp.addEventListener('compositionstart', () => { composing = true; });
+    inp.addEventListener('compositionend', () => { composing = false; state.query = inp.value; renderInto(container); focusSearch(container); });
+    inp.addEventListener('input', () => { if (composing) return; state.query = inp.value; renderInto(container); focusSearch(container); });
+  }
+
+  function focusSearch(container) {
+    const el = container.querySelector('.sop-search');
+    if (el) { el.focus(); const n = el.value.length; el.setSelectionRange(n, n); }
+  }
+
+  registry.registerModule({
+    id: 'sop-handbook',
+    title: 'SOP 手冊',
+    navGroup: 'procurement',
+    icon: '📘',
+    version: 'v1.0',
+    getSummaryTile() {
+      const docs = state.data ? stagedDocs() : [];
+      const n = docs.reduce((a, d) => a + d.stages.length, 0);
+      return { id: 'sop-handbook', icon: '📘', title: 'SOP 手冊', kpi: String(n), unit: '個階段', tone: 'teal', redCount: 0, amberCount: 0, subText: state.data ? `${docs.length} 本流程手冊` : '開啟後載入' };
+    },
+    getAlerts() { return []; },
+    renderView(container) { renderInto(container); }
+  });
+
+  if (window.GA_REGISTRY && typeof window.GA_REGISTRY.registerModule === 'function') {
+    window.GA_REGISTRY.registerModule('src/modules/handbook-v2.js', 'v1.0', 'SOP 手冊階段導覽與檢核工作台');
+  }
+})();
