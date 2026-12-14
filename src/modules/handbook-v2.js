@@ -61,6 +61,8 @@
   #sop-module-root .sop-bar { flex: 0 0 auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   #sop-module-root .sop-chip { border: 1px solid var(--border-strong, #D6CBB9); background: var(--bg-surface, #FFF); color: var(--text-secondary, #44403C); border-radius: 999px; padding: 5px 14px; font-size: var(--fs-sm, 14px); font-weight: 700; cursor: pointer; white-space: nowrap; }
   #sop-module-root .sop-chip[aria-pressed="true"] { background: var(--brand-primary, #7C4A21); border-color: var(--brand-primary, #7C4A21); color: #FFF; }
+  #sop-module-root .sop-import-btn { border: 1px solid var(--brand-accent, #0D9488); background: var(--bg-surface, #FFF); color: var(--brand-accent, #0D9488); border-radius: 999px; padding: 5px 12px; font-size: var(--fs-sm, 14px); font-weight: 700; cursor: pointer; white-space: nowrap; }
+  #sop-module-root .sop-import-btn:hover { background: var(--brand-accent, #0D9488); color: #FFF; }
   #sop-module-root .sop-search { margin-left: auto; min-width: 200px; padding: 6px 10px; font-size: var(--fs-sm, 14px); border: 1px solid var(--border-strong, #D6CBB9); border-radius: 8px; background: var(--bg-surface, #FFF); color: var(--text-primary, #1C1917); }
   #sop-module-root .sop-shell { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: 280px minmax(0, 1fr); gap: 12px; }
   #sop-module-root .sop-pane { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: var(--bg-surface, #FFF); border: 1px solid var(--border-subtle, #E7DFD3); border-radius: var(--radius-md, 12px); overflow: hidden; }
@@ -180,6 +182,104 @@
         <div class="sop-scroll">${rows.map(m => `<div class="sop-jp"><b>${h(m.code)}</b><span>${h(m.name)}</span><span class="w">${h(m.when || '')}</span></div>`).join('') || '<div class="sop-note">沒有符合的項目。</div>'}</div></section>`;
   }
 
+  function isProcurementDoc(doc) {
+    return !!(doc && (doc.category === '工程' || doc.category === '勞務' || doc.category === '財物') && Array.isArray(doc.stages) && doc.stages.length > 0);
+  }
+
+  function normStageName(s) {
+    return String(s == null ? '' : s).replace(/\s+/g, '').trim();
+  }
+
+  function activeProjects() {
+    const rows = (window.appData && window.appData.tables && Array.isArray(window.appData.tables.Projects))
+      ? window.appData.tables.Projects
+      : [];
+    return rows.filter(p => !p.is_deleted && p.status !== '已結案');
+  }
+
+  function openImportToProjectModal(doc) {
+    if (typeof window.openModal !== 'function') return;
+    const projects = activeProjects();
+    if (!projects.length) {
+      if (typeof window.toast === 'function') window.toast('目前沒有進行中的標案可匯入。');
+      return;
+    }
+    const opts = projects.map(p => {
+      const no = typeof window.formatProjectCaseNo === 'function' ? window.formatProjectCaseNo(p) : (p.case_no || p.project_id);
+      return `<option value="${h(p.project_id)}">${h(no)}｜${h(p.project_name || '')}</option>`;
+    }).join('');
+    window.openModal(`📥 匯入手冊階段：${doc.title}`, `
+      <p style="margin:0 0 10px;font-size:14px;color:var(--text-secondary,#44403C)">
+        將本手冊共 <strong>${doc.stages.length} 個標準階段</strong>與檢核項目匯入既有標案的「階段進度（Project_Tasks）」。若該標案已有同名階段，只會補上缺少的階段，不覆蓋既有勾選紀錄。
+      </p>
+      <label style="display:block;font-size:14px;font-weight:700;margin-bottom:6px" for="sop-import-project">選擇目標標案</label>
+      <select id="sop-import-project" style="width:100%;padding:8px 10px;font-size:14px;border:1px solid var(--border-strong,#D6CBB9);border-radius:8px;margin-bottom:10px">${opts}</select>
+      <div style="max-height:220px;overflow:auto;border:1px solid var(--border-subtle,#E7DFD3);border-radius:8px;padding:8px 10px;font-size:13px">
+        ${doc.stages.map(s => `<div style="padding:3px 0"><strong>${h(String(s.order))}. ${h(s.name)}</strong>（${(s.checklist || []).length} 項檢核）</div>`).join('')}
+      </div>
+    `, `<button onclick="closeModal()">取消</button><button class="btn-primary" id="sop-confirm-import">📥 確認匯入階段</button>`);
+    const btn = document.getElementById('sop-confirm-import');
+    if (btn) {
+      btn.addEventListener('click', () => {
+        const sel = document.getElementById('sop-import-project');
+        if (sel && sel.value) applyHandbookStagesToProject(sel.value, doc);
+      });
+    }
+  }
+
+  async function applyHandbookStagesToProject(projectId, doc) {
+    const tasks = (window.appData && window.appData.tables && Array.isArray(window.appData.tables.Project_Tasks))
+      ? window.appData.tables.Project_Tasks.filter(t => !t.is_deleted && t.project_id === projectId)
+      : [];
+    const existingNames = new Set(tasks.map(t => normStageName(t.stage_name)));
+    const toAdd = doc.stages.filter(s => !existingNames.has(normStageName(s.name)));
+    if (!toAdd.length) {
+      if (typeof window.closeModal === 'function') window.closeModal();
+      if (typeof window.toast === 'function') window.toast('該標案已包含全部手冊階段，未重複建立。');
+      return;
+    }
+    let seqBase = 0;
+    ((window.appData && window.appData.tables && window.appData.tables.Project_Tasks) || []).forEach(r => {
+      const m = String(r.task_id || '').match(/(\d+)$/);
+      if (m) seqBase = Math.max(seqBase, parseInt(m[1], 10));
+    });
+    const orderBase = tasks.reduce((mx, t) => Math.max(mx, Number(t.stage_order) || 0), 0);
+    const ts = typeof window.nowStr === 'function' ? window.nowStr() : new Date().toISOString();
+    const newRecs = toAdd.map((st, i) => ({
+      task_id: `TSK-${String(seqBase + i + 1).padStart(4, '0')}`,
+      project_id: projectId,
+      stage_order: orderBase + i + 1,
+      stage_name: st.name,
+      plan_start: '',
+      plan_end: '',
+      actual_start: '',
+      actual_end: '',
+      sla_deadline: '',
+      blocker_note: '',
+      status: '未開始',
+      checklist_json: JSON.stringify((st.checklist || []).map((it, j) => ({
+        id: `chk_${orderBase + i + 1}_${j + 1}`,
+        text: it.text,
+        required: !!it.required,
+        done: false,
+        doc_no: '',
+        done_date: ''
+      }))),
+      updated_at: ts,
+      is_deleted: false
+    }));
+    if (typeof window.upsertLocal === 'function') {
+      newRecs.forEach(t => window.upsertLocal('Project_Tasks', t, 'task_id'));
+    }
+    if (typeof window.closeModal === 'function') window.closeModal();
+    if (typeof window.pushToCloud === 'function') {
+      await window.pushToCloud({ action: 'batchUpsert', items: [{ table: 'Project_Tasks', records: newRecs }] });
+    }
+    if (typeof window.toast === 'function') {
+      window.toast(`✅ 已匯入 ${newRecs.length} 個手冊階段至標案`);
+    }
+  }
+
   function renderInto(container) {
     injectStyles();
     if (!state.data) {
@@ -189,10 +289,12 @@
     }
     const docs = stagedDocs();
     const doc = currentDoc();
+    const canImport = state.view === 'stages' && isProcurementDoc(doc) && activeProjects().length > 0 && typeof window.openModal === 'function';
     container.innerHTML = `<div id="sop-module-root">
       <div class="sop-bar" role="toolbar" aria-label="手冊選擇">
         ${docs.map(d => `<button type="button" class="sop-chip" data-doc="${h(d.id)}" aria-pressed="${state.view === 'stages' && doc && d.id === doc.id}">${h(d.category)}</button>`).join('')}
         <button type="button" class="sop-chip" data-view="jp" aria-pressed="${state.view === 'jp'}">JP 內控對照</button>
+        ${canImport ? '<button type="button" class="sop-import-btn" data-action="import-project">📥 匯入至標案</button>' : ''}
         <input class="sop-search" type="search" placeholder="搜尋階段、檢核項、踩雷…" value="${h(state.query)}" aria-label="搜尋手冊">
       </div><div class="sop-shell"></div></div>`;
     const root = container.querySelector('#sop-module-root');
@@ -204,6 +306,10 @@
       renderInto(container);
     }));
     root.querySelector('[data-view="jp"]').addEventListener('click', () => { state.view = 'jp'; renderInto(container); });
+    const importBtn = root.querySelector('[data-action="import-project"]');
+    if (importBtn && doc) {
+      importBtn.addEventListener('click', () => openImportToProjectModal(doc));
+    }
     const inp = root.querySelector('.sop-search');
     let composing = false;
     inp.addEventListener('compositionstart', () => { composing = true; });
