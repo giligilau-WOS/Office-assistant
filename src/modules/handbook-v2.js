@@ -19,10 +19,23 @@
 
   const h = s => domain.escHtml(s);
   const DATA_URL = './data/sop-handbook.json';
+  const RULES_URL = './data/ga-domain-rules.json';
   const LS_CHECKS = 'ga_sop_checks_v1';
   const LS_PICK = 'ga_sop_pick_v1';
 
-  const state = { data: null, loading: false, error: '', docId: '', stageIdx: 0, view: 'stages', query: '' };
+  const nowMonth = new Date().getMonth() + 1;
+  const state = {
+    data: null,
+    rules: null,
+    loading: false,
+    error: '',
+    docId: '',
+    stageIdx: 0,
+    month: nowMonth,
+    tplIdx: 0,
+    view: 'stages',
+    query: ''
+  };
 
   // ---- 本機檢核狀態 ----
   function loadChecks() {
@@ -91,6 +104,12 @@
   #sop-module-root .sop-jp b { color: var(--brand-primary, #7C4A21); font-variant-numeric: tabular-nums; }
   #sop-module-root .sop-jp .w { grid-column: 2; color: var(--text-muted, #57534E); }
   #sop-module-root .sop-note { margin: 8px 0 0; font-size: var(--fs-xs, 12.5px); color: var(--text-muted, #57534E); }
+  #sop-module-root .sop-rhythm-list { margin: 6px 0 12px; padding-left: 20px; font-size: var(--fs-base, 16px); line-height: 1.55; color: var(--text-secondary, #44403C); }
+  #sop-module-root .sop-rhythm-list li { margin: 4px 0; }
+  #sop-module-root .sop-tpl-pre { margin: 10px 0; padding: 12px 14px; background: var(--bg-subtle, #FAF6F0); border: 1px solid var(--border-subtle, #E7DFD3); border-radius: 10px; font-family: inherit; font-size: var(--fs-base, 16px); line-height: 1.6; white-space: pre-wrap; color: var(--text-primary, #1C1917); }
+  #sop-module-root .sop-copy-btn { border: 1px solid var(--brand-primary, #7C4A21); background: var(--brand-primary, #7C4A21); color: #FFF; border-radius: 8px; padding: 7px 14px; font-size: var(--fs-sm, 14px); font-weight: 700; cursor: pointer; white-space: nowrap; }
+  #sop-module-root .sop-dl-row { display: grid; grid-template-columns: 96px minmax(0, 1fr) auto; gap: 6px 10px; align-items: baseline; padding: 7px 4px; border-bottom: 1px solid var(--border-subtle, #E7DFD3); font-size: var(--fs-sm, 14px); }
+  #sop-module-root .sop-dl-val { font-weight: 800; color: var(--brand-primary, #7C4A21); font-variant-numeric: tabular-nums; white-space: nowrap; }
   @media (max-height: 599px), (max-width: 1023px) {
     #sop-module-root { height: auto; overflow: visible; }
     #sop-module-root .sop-shell { grid-template-columns: minmax(0, 1fr); }
@@ -105,9 +124,18 @@
     if (state.data || state.loading) return;
     state.loading = true;
     try {
-      const res = await fetch(DATA_URL, { cache: 'no-cache' });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      state.data = await res.json();
+      const [hbRes, rulesRes] = await Promise.all([
+        fetch(DATA_URL, { cache: 'no-cache' }),
+        fetch(RULES_URL, { cache: 'no-cache' }).catch(() => null)
+      ]);
+      if (!hbRes.ok) throw new Error(`HTTP ${hbRes.status}`);
+      state.data = await hbRes.json();
+      if (rulesRes && rulesRes.ok) {
+        try {
+          state.rules = await rulesRes.json();
+          if (window.GA_V2) window.GA_V2.domainRules = state.rules;
+        } catch (e) { /* graceful degrade */ }
+      }
       state.error = '';
       let pick = {};
       try { pick = JSON.parse(localStorage.getItem(LS_PICK) || '{}') || {}; } catch (e) { /* noop */ }
@@ -280,6 +308,101 @@
     }
   }
 
+  async function copyPlainText(text, label) {
+    try {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        await navigator.clipboard.writeText(text);
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+      if (typeof window.toast === 'function') window.toast(`📋 已複製「${label}」至剪貼簿`);
+    } catch (e) {
+      if (typeof window.toast === 'function') window.toast('複製失敗，請手動選取文字複製。');
+    }
+  }
+
+  function renderRhythmView(root) {
+    const rules = state.rules;
+    if (!rules || !Array.isArray(rules.monthly_rhythm)) {
+      root.querySelector('.sop-shell').innerHTML = '<div class="sop-pane" style="grid-column:1 / -1"><div class="sop-scroll">尚未載入年度節奏規則（ga-domain-rules.json）。</div></div>';
+      return;
+    }
+    const nextMonth = (nowMonth % 12) + 1;
+    const q = state.query.trim().toLowerCase();
+    const months = rules.monthly_rhythm.filter(m => !q || `${m.month}月 ${m.theme} ${m.capsule} ${(m.focus || []).join(' ')}`.toLowerCase().includes(q));
+    if (months.length && !months.some(m => m.month === state.month)) state.month = months[0].month;
+    const cur = rules.monthly_rhythm.find(m => m.month === state.month) || rules.monthly_rhythm[0];
+    const deadlines = rules.statutory_deadlines || [];
+    const crossRules = rules.cross_module_rules || [];
+
+    const navHtml = months.length ? months.map(m => {
+      const badge = m.month === nowMonth ? '・本月' : (m.month === nextMonth ? '・下月' : '');
+      return `<button type="button" class="sop-stage" data-month="${m.month}" aria-current="${m.month === cur.month}">
+        <span class="no">${m.month}月</span><span class="nm">${h(m.theme)}</span>
+        <span class="pg${m.month === nowMonth ? ' done' : ''}">${(m.focus || []).length} 項焦點${badge}</span></button>`;
+    }).join('') : '<div class="sop-note">找不到符合的月份焦點。</div>';
+
+    root.querySelector('.sop-shell').innerHTML = `
+      <section class="sop-pane" aria-label="1至12月總務節奏"><div class="sop-hd">📅 1～12 月總務節奏<small>雙曆制（會計年度 × 學年度）・目前 ${nowMonth} 月</small></div><div class="sop-scroll">${navHtml}</div></section>
+      <section class="sop-pane" aria-label="月份重點與法定死線"><div class="sop-hd">${cur.month} 月｜${h(cur.theme)}<small>${h(cur.capsule || '')}</small></div>
+        <div class="sop-scroll">
+          <h4>本月必辦重點</h4>
+          <ul class="sop-rhythm-list">${(cur.focus || []).map(f => `<li>${h(f)}</li>`).join('')}</ul>
+          <h4>法定死線與門檻速查（共 ${deadlines.length} 項）</h4>
+          <div>${deadlines.map(d => `<div class="sop-dl-row"><span class="sop-tag">${h(d.category)}</span><div><strong>${h(d.name)}</strong><div class="sop-note">${h(d.note || '')}</div></div><span class="sop-dl-val">${h(d.value)}</span></div>`).join('')}</div>
+          <h4>跨模組防呆連動規則</h4>
+          <ul class="sop-pit">${crossRules.map(r => `<li><strong>${h(r.trigger)}</strong> → ${h(r.action)}</li>`).join('')}</ul>
+        </div></section>`;
+
+    root.querySelectorAll('[data-month]').forEach(b => b.addEventListener('click', () => {
+      state.month = Number(b.dataset.month);
+      renderInto(root.parentElement || root);
+    }));
+  }
+
+  function renderTemplatesView(root) {
+    const rules = state.rules;
+    const all = (rules && Array.isArray(rules.quick_templates)) ? rules.quick_templates : [];
+    if (!all.length) {
+      root.querySelector('.sop-shell').innerHTML = '<div class="sop-pane" style="grid-column:1 / -1"><div class="sop-scroll">尚未載入催辦與公文範本（ga-domain-rules.json）。</div></div>';
+      return;
+    }
+    const q = state.query.trim().toLowerCase();
+    const visible = all.map((t, i) => ({ t, i })).filter(x => !q || `${x.t.category} ${x.t.title} ${x.t.body}`.toLowerCase().includes(q));
+    if (visible.length && !visible.some(x => x.i === state.tplIdx)) state.tplIdx = visible[0].i;
+    const cur = all[state.tplIdx] || all[0];
+
+    const listHtml = visible.length ? visible.map(({ t, i }) => `<button type="button" class="sop-stage" data-tpl="${i}" aria-current="${i === state.tplIdx}">
+      <span class="no">${i + 1}</span><span class="nm">${h(t.title)}</span>
+      <span class="pg">${h(t.category)}</span></button>`).join('') : '<div class="sop-note">找不到符合的範本。</div>';
+
+    root.querySelector('.sop-shell').innerHTML = `
+      <section class="sop-pane" aria-label="範本清單"><div class="sop-hd">📋 催辦與公文範本<small>去識別標準骨架・共 ${visible.length} 份</small></div><div class="sop-scroll">${listHtml}</div></section>
+      <section class="sop-pane" aria-label="範本內容"><div class="sop-hd">${h(cur.title)}<small>${h(cur.security || cur.category)}</small></div>
+        <div class="sop-scroll">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <span class="sop-tag">${h(cur.category)}</span>
+            <button type="button" class="sop-copy-btn" data-action="copy-tpl">📋 一鍵複製純文字</button>
+          </div>
+          <pre class="sop-tpl-pre">${h(cur.body)}</pre>
+          <p class="sop-note">本範本僅含通用佔位符【…】，複製貼入公文系統或通訊軟體前請依實際案件填入數據與日期。</p>
+        </div></section>`;
+
+    root.querySelectorAll('[data-tpl]').forEach(b => b.addEventListener('click', () => {
+      state.tplIdx = Number(b.dataset.tpl);
+      renderInto(root.parentElement || root);
+    }));
+    const copyBtn = root.querySelector('[data-action="copy-tpl"]');
+    if (copyBtn) copyBtn.addEventListener('click', () => copyPlainText(cur.body, cur.title));
+  }
+
   function renderInto(container) {
     injectStyles();
     if (!state.data) {
@@ -294,18 +417,25 @@
       <div class="sop-bar" role="toolbar" aria-label="手冊選擇">
         ${docs.map(d => `<button type="button" class="sop-chip" data-doc="${h(d.id)}" aria-pressed="${state.view === 'stages' && doc && d.id === doc.id}">${h(d.category)}</button>`).join('')}
         <button type="button" class="sop-chip" data-view="jp" aria-pressed="${state.view === 'jp'}">JP 內控對照</button>
+        ${state.rules ? `<button type="button" class="sop-chip" data-view="rhythm" aria-pressed="${state.view === 'rhythm'}">📅 年度節奏雷達</button><button type="button" class="sop-chip" data-view="templates" aria-pressed="${state.view === 'templates'}">📋 催辦與公文範本</button>` : ''}
         ${canImport ? '<button type="button" class="sop-import-btn" data-action="import-project">📥 匯入至標案</button>' : ''}
-        <input class="sop-search" type="search" placeholder="搜尋階段、檢核項、踩雷…" value="${h(state.query)}" aria-label="搜尋手冊">
+        <input class="sop-search" type="search" placeholder="搜尋階段、檢核項、月份或範本…" value="${h(state.query)}" aria-label="搜尋手冊">
       </div><div class="sop-shell"></div></div>`;
     const root = container.querySelector('#sop-module-root');
-    if (state.view === 'jp') renderJpView(root); else renderStagesView(root);
+    if (state.view === 'jp') renderJpView(root);
+    else if (state.view === 'rhythm') renderRhythmView(root);
+    else if (state.view === 'templates') renderTemplatesView(root);
+    else renderStagesView(root);
 
     root.querySelectorAll('[data-doc]').forEach(b => b.addEventListener('click', () => {
       state.view = 'stages'; state.docId = b.dataset.doc; state.stageIdx = 0;
       try { localStorage.setItem(LS_PICK, JSON.stringify({ docId: state.docId })); } catch (e) { /* noop */ }
       renderInto(container);
     }));
-    root.querySelector('[data-view="jp"]').addEventListener('click', () => { state.view = 'jp'; renderInto(container); });
+    root.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => {
+      state.view = b.dataset.view;
+      renderInto(container);
+    }));
     const importBtn = root.querySelector('[data-action="import-project"]');
     if (importBtn && doc) {
       importBtn.addEventListener('click', () => openImportToProjectModal(doc));
