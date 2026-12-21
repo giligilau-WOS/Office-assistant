@@ -14,117 +14,119 @@
 
 (function injectUxUpgradeStyles() {
   const css = `
-    .rule-builder-box {
-      background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px;
-      padding:10px 12px; display:flex; flex-direction:column; gap:8px;
-    }
-    .rule-inline { display:flex; align-items:center; gap:6px; flex-wrap:wrap; font-size:13px; }
-    .rule-inline select, .rule-inline input {
-      padding:4px 7px; border:1px solid #cbd5e1; border-radius:5px; background:#fff;
-    }
-    .rule-preview {
-      background:#eff6ff; border:1px solid #bfdbfe; color:#1e3a8a;
-      border-radius:6px; padding:7px 10px; font-size:12.5px; line-height:1.5;
-    }
-    .legal-hint {
-      padding:8px 10px; border-radius:6px; font-size:12px; line-height:1.5;
-      border:1px solid #bfdbfe; background:#eff6ff; color:#1e3a8a;
-    }
-    .legal-hint.warn { border-color:#fcd34d; background:#fffbeb; color:#92400e; }
-    .maint-box {
-      background:#f0fdf4; border:1px solid #bbf7d0; border-radius:8px;
-      padding:8px 10px; margin-top:4px; display:flex; flex-direction:column; gap:6px;
-    }
-    .verify-pass { color:#059669; font-weight:700; }
-    .verify-fail { color:#dc2626; font-weight:700; }
-    .verify-log {
-      font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12px;
-      background:#0f172a; color:#e2e8f0; padding:12px; border-radius:8px;
-      max-height:360px; overflow:auto; white-space:pre-wrap; line-height:1.55;
-    }
+    @layer layout {
+      .rule-builder-box {
+        background:#f8fafc; border:1px solid #cbd5e1; border-radius:8px;
+        padding:10px 12px; display:flex; flex-direction:column; gap:8px;
+      }
+      .rule-inline { display:flex; align-items:center; gap:6px; flex-wrap:wrap; font-size:13px; }
+      .rule-inline select, .rule-inline input {
+        padding:4px 7px; border:1px solid #cbd5e1; border-radius:5px; background:#fff;
+      }
+      .rule-preview {
+        background:#eff6ff; border:1px solid #bfdbfe; color:#1e3a8a;
+        border-radius:6px; padding:7px 10px; font-size:12.5px; line-height:1.5;
+      }
+      .legal-hint {
+        padding:8px 10px; border-radius:6px; font-size:12.5px; line-height:1.5;
+        border:1px solid #bfdbfe; background:#eff6ff; color:#1e3a8a;
+      }
+      .legal-hint.warn { border-color:#fcd34d; background:#fffbeb; color:#92400e; }
+      .maint-box {
+        background:#f0fdf4; border:1px solid #bbf7d0; border-radius:8px;
+        padding:8px 10px; margin-top:4px; display:flex; flex-direction:column; gap:6px;
+      }
+      .verify-pass { color:#059669; font-weight:700; }
+      .verify-fail { color:#dc2626; font-weight:700; }
+      .verify-log {
+        font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:12px;
+        background:#0f172a; color:#e2e8f0; padding:12px; border-radius:8px;
+        max-height:360px; overflow:auto; white-space:pre-wrap; line-height:1.55;
+      }
 
-    /* 一屏自適配免捲動（寬度 >= 960px 桌機與筆電自動填滿視窗） */
-    @media (min-width: 960px) {
-      html.dash-lock, body.dash-lock { height: 100%; overflow: hidden; }
-      body.dash-lock #app-shell {
-        display: flex; flex-direction: column;
-        height: 100vh; height: 100dvh; overflow: hidden;
+      /* 一屏自適配免捲動（寬度 >= 1024px 且高度 >= 600px 桌機與筆電自動填滿視窗） */
+      @media (min-width: 1024px) and (min-height: 600px) {
+        html.dash-lock, body.dash-lock { height: 100%; overflow: hidden; }
+        body.dash-lock #app-shell {
+          display: flex; flex-direction: column;
+          height: 100vh; height: 100dvh; overflow: hidden;
+        }
+        body.dash-lock .topbar { flex-shrink: 0; padding: 6px 14px; }
+        body.dash-lock .portal-bar { flex-shrink: 0; padding: 3px 14px; }
+        body.dash-lock .nav-tabs { flex-shrink: 0; padding: 0 14px; }
+        body.dash-lock .nav-tab { padding: 6px 11px; font-size: 13px; }
+        body.dash-lock #main-view {
+          flex: 1 1 auto; min-height: 0; width: 100%; max-width: 100%;
+          padding: 7px 12px 9px; display: flex; flex-direction: column; overflow: hidden;
+        }
+        body.dash-lock .kpi-grid { flex-shrink: 0; gap: 8px; margin-bottom: 7px; }
+        body.dash-lock .kpi-card { padding: 6px 11px; }
+        body.dash-lock .kpi-val { font-size: clamp(18px, 2.3vh, 23px); margin-top: 0; }
+        body.dash-lock .ops-strip { flex-shrink: 0; gap: 8px; margin-bottom: 7px; }
+        body.dash-lock .ops-mini-card { padding: 6px 11px; }
+        body.dash-lock .dash-grid {
+          flex: 1 1 auto; min-height: 0; gap: 10px;
+          align-items: stretch; overflow: hidden;
+          grid-template-columns: 1.35fr 1.05fr 0.95fr;
+        }
+        body.dash-lock .dash-grid > div:first-child {
+          display: flex; flex-direction: column; gap: 8px;
+          min-height: 0; height: 100%; overflow: hidden;
+        }
+        body.dash-lock .dash-grid > div:first-child > .panel {
+          flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; margin-bottom: 0;
+        }
+        body.dash-lock .dash-grid > .panel {
+          height: 100%; min-height: 0; display: flex; flex-direction: column; margin-bottom: 0;
+        }
+        body.dash-lock .dash-grid .panel-hd { flex-shrink: 0; padding: 6px 11px; }
+        body.dash-lock .dash-grid .panel-bd {
+          flex: 1 1 auto; min-height: 0; max-height: none;
+          overflow-y: auto; padding: 7px 9px;
+        }
+        body.dash-lock .dash-grid > .panel:last-child > .panel-bd {
+          display: flex; flex-direction: column; overflow: hidden;
+        }
+        body.dash-lock .dash-grid > .panel:last-child .memo-quick {
+          flex-shrink: 0; padding-bottom: 6px; margin-bottom: 6px; gap: 4px;
+        }
+        body.dash-lock .dash-grid > .panel:last-child .memo-quick + div {
+          flex: 1 1 auto; min-height: 0; max-height: none;
+          overflow-y: auto; padding-right: 2px;
+        }
+        body.dash-lock .alert-item,
+        body.dash-lock .routine-item,
+        body.dash-lock .memo-item { padding: 6px 8px; margin-bottom: 5px; font-size: 12.5px; }
+        body.dash-lock .item-meta { font-size: 12px; margin-top: 2px; }
+        body.dash-lock .dash-grid ::-webkit-scrollbar { width: 5px; height: 5px; }
+        body.dash-lock .dash-grid ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 99px; }
       }
-      body.dash-lock .topbar { flex-shrink: 0; padding: 6px 14px; }
-      body.dash-lock .portal-bar { flex-shrink: 0; padding: 3px 14px; }
-      body.dash-lock .nav-tabs { flex-shrink: 0; padding: 0 14px; }
-      body.dash-lock .nav-tab { padding: 6px 11px; font-size: 13px; }
-      body.dash-lock #main-view {
-        flex: 1 1 auto; min-height: 0; width: 100%; max-width: 100%;
-        padding: 7px 12px 9px; display: flex; flex-direction: column; overflow: hidden;
-      }
-      body.dash-lock .kpi-grid { flex-shrink: 0; gap: 8px; margin-bottom: 7px; }
-      body.dash-lock .kpi-card { padding: 6px 11px; }
-      body.dash-lock .kpi-val { font-size: clamp(18px, 2.3vh, 23px); margin-top: 0; }
-      body.dash-lock .ops-strip { flex-shrink: 0; gap: 8px; margin-bottom: 7px; }
-      body.dash-lock .ops-mini-card { padding: 6px 11px; }
-      body.dash-lock .dash-grid {
-        flex: 1 1 auto; min-height: 0; gap: 10px;
-        align-items: stretch; overflow: hidden;
-        grid-template-columns: 1.35fr 1.05fr 0.95fr !important;
-      }
-      body.dash-lock .dash-grid > div:first-child {
-        display: flex; flex-direction: column; gap: 8px;
-        min-height: 0; height: 100%; overflow: hidden;
-      }
-      body.dash-lock .dash-grid > div:first-child > .panel {
-        flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; margin-bottom: 0;
-      }
-      body.dash-lock .dash-grid > .panel {
-        height: 100%; min-height: 0; display: flex; flex-direction: column; margin-bottom: 0;
-      }
-      body.dash-lock .dash-grid .panel-hd { flex-shrink: 0; padding: 6px 11px; }
-      body.dash-lock .dash-grid .panel-bd {
-        flex: 1 1 auto; min-height: 0; max-height: none !important;
-        overflow-y: auto; padding: 7px 9px;
-      }
-      body.dash-lock .dash-grid > .panel:last-child > .panel-bd {
-        display: flex; flex-direction: column; overflow: hidden;
-      }
-      body.dash-lock .dash-grid > .panel:last-child .memo-quick {
-        flex-shrink: 0; padding-bottom: 6px; margin-bottom: 6px; gap: 4px;
-      }
-      body.dash-lock .dash-grid > .panel:last-child .memo-quick + div {
-        flex: 1 1 auto; min-height: 0; max-height: none !important;
-        overflow-y: auto; padding-right: 2px;
-      }
-      body.dash-lock .alert-item,
-      body.dash-lock .routine-item,
-      body.dash-lock .memo-item { padding: 6px 8px; margin-bottom: 5px; font-size: 12.5px; }
-      body.dash-lock .item-meta { font-size: 12px; margin-top: 2px; }
-      body.dash-lock .dash-grid ::-webkit-scrollbar { width: 5px; height: 5px; }
-      body.dash-lock .dash-grid ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 99px; }
-    }
 
-    @media (min-width: 960px) and (max-height: 820px) {
-      body.dash-lock .topbar { padding: 4px 12px; }
-      body.dash-lock .brand { font-size: 14px; }
-      body.dash-lock .portal-bar { padding: 2px 12px; }
-      body.dash-lock .portal-chip { padding: 2px 7px; font-size: 12px; }
-      body.dash-lock .nav-tab { padding: 5px 10px; font-size: 12px; }
-      body.dash-lock #main-view { padding: 5px 10px 7px; }
-      body.dash-lock .kpi-grid, body.dash-lock .ops-strip { margin-bottom: 5px; gap: 6px; }
-      body.dash-lock .kpi-card { padding: 4px 9px; }
-      body.dash-lock .kpi-card > span { font-size: 17px !important; }
-      body.dash-lock .ops-mini-card { padding: 4px 9px; }
-      body.dash-lock .ops-mini-card .item-meta { display: none; }
-      body.dash-lock .memo-quick input[type="text"] { padding: 4px 8px; font-size: 12px; }
-    }
+      @media (min-width: 1024px) and (min-height: 600px) and (max-height: 820px) {
+        body.dash-lock .topbar { padding: 4px 12px; }
+        body.dash-lock .brand { font-size: 14px; }
+        body.dash-lock .portal-bar { padding: 2px 12px; }
+        body.dash-lock .portal-chip { padding: 2px 7px; font-size: 12px; }
+        body.dash-lock .nav-tab { padding: 5px 10px; font-size: 12px; }
+        body.dash-lock #main-view { padding: 5px 10px 7px; }
+        body.dash-lock .kpi-grid, body.dash-lock .ops-strip { margin-bottom: 5px; gap: 6px; }
+        body.dash-lock .kpi-card { padding: 4px 9px; }
+        body.dash-lock .kpi-card > span { font-size: 17px; }
+        body.dash-lock .ops-mini-card { padding: 4px 9px; }
+        body.dash-lock .ops-mini-card .item-meta { display: none; }
+        body.dash-lock .memo-quick input[type="text"] { padding: 4px 8px; font-size: 12px; }
+      }
 
-    body.dash-lock.dash-compact .ops-mini-card .item-meta { display: none; }
-    body.dash-lock.dash-compact .kpi-card { padding: 4px 9px; }
-    body.dash-lock.dash-compact .alert-item,
-    body.dash-lock.dash-compact .routine-item,
-    body.dash-lock.dash-compact .memo-item { padding: 5px 7px; margin-bottom: 4px; font-size: 12px; }
+      body.dash-lock.dash-compact .ops-mini-card .item-meta { display: none; }
+      body.dash-lock.dash-compact .kpi-card { padding: 4px 9px; }
+      body.dash-lock.dash-compact .alert-item,
+      body.dash-lock.dash-compact .routine-item,
+      body.dash-lock.dash-compact .memo-item { padding: 5px 7px; margin-bottom: 4px; font-size: 12px; }
+    }
 
     @media print {
       html.dash-lock, body.dash-lock, body.dash-lock #app-shell, body.dash-lock #main-view {
-        height: auto !important; max-height: none !important; overflow: visible !important;
+        height: auto; max-height: none; overflow: visible;
       }
     }
   `;
@@ -141,13 +143,6 @@
   const tabBtn = document.querySelector('#nav-tabs [data-tab="projects"]');
   if (tabBtn) tabBtn.textContent = '📋 採購履約';
 })();
-
-const _origRenderProjectsListHTML_ux = renderProjectsListHTML;
-renderProjectsListHTML = function() {
-  return _origRenderProjectsListHTML_ux()
-    .replace('學校招標與工程案件清單', '採購與履約管理清單')
-    .replace('＋ 開新標案', '＋ 開新採購案');
-};
 
 // ----------------------------------------------------------------------------
 // 1. 日期安全防護工具（修復非閏年 02-29 溢位與空日期 NaN 風險）
@@ -677,6 +672,25 @@ function onWizardBudgetChange() {
 
 function onWizardTierChange() { refreshWizardAwardOptions(); }
 
+function checkFullWizardMutex() {
+  const awardVal = document.getElementById('wiz-award')?.value || '';
+  const pricingVal = document.getElementById('wiz-pricing')?.value || '訂底價';
+  const commChk = document.getElementById('flg-comm');
+  if (window.GA_V2 && typeof window.GA_V2.checkAwardMethodMutex === 'function') {
+    return window.GA_V2.checkAwardMethodMutex(awardVal, pricingVal, Boolean(commChk?.checked));
+  }
+  const hasJp09 = /評分及格最低標|JP09/i.test(awardVal);
+  const bad = /不訂底價|固定價格|固定金額|適用最有利標|JP06/i.test(pricingVal) || /適用最有利標|JP06|不訂底價|固定價格/i.test(awardVal);
+  if (hasJp09 && bad) {
+    return {
+      conflict: true,
+      code: 'rule-award-mutex',
+      message: '⛔ 決標方式互斥（採購法 §52-1-1 vs §56）：「評分及格最低標 (JP09)」依法必訂底價且審查不含價格，嚴禁同時選擇「不訂底價／固定價格」或「適用最有利標 (JP06)」。'
+    };
+  }
+  return { conflict: false, code: null, message: '' };
+}
+
 function onWizardAwardChange() {
   const awardVal = document.getElementById('wiz-award')?.value || '';
   const commChk = document.getElementById('flg-comm');
@@ -684,6 +698,14 @@ function onWizardAwardChange() {
     if (['最有利標', '評分及格最低標', '取最有利標精神'].includes(awardVal)) commChk.checked = true;
     else if (awardVal === '逕洽' || awardVal.includes('共同供應契約')) commChk.checked = false;
   }
+  const mutexBox = document.getElementById('wiz-award-mutex');
+  const submitBtn = document.getElementById('wiz-submit-btn');
+  const mutex = checkFullWizardMutex();
+  if (mutexBox) {
+    mutexBox.style.display = mutex.conflict ? 'block' : 'none';
+    mutexBox.textContent = mutex.conflict ? mutex.message : '';
+  }
+  if (submitBtn) submitBtn.disabled = Boolean(mutex.conflict);
   updateWizardLegalHint();
 }
 
@@ -916,36 +938,6 @@ buildStandardStages = function(opts) {
   return _origBuildStandardStages(opts);
 };
 
-// 非工程之「小額年度保養／勞務分期履約案」解鎖簡化版「💰 分期付款與核銷」頁籤
-const _prevRenderProjectDetail_ux = renderProjectDetailHTML;
-renderProjectDetailHTML = function(projectId) {
-  const p = (appData.tables.Projects || []).find(x => x.project_id === projectId);
-  if (!p) return _prevRenderProjectDetail_ux(projectId);
-  const isEng = p.procurement_type === '工程' || p.engineering_category === '一般公共工程' || p.engineering_category === '公有建築物';
-  if (isEng) return _prevRenderProjectDetail_ux(projectId);
-
-  const flg = parseJSON(p.flags_json, {});
-  const billings = (appData.tables.Project_Billings || []).filter(b => b.project_id === projectId);
-  const isInstallment = !!flg.is_maintenance || p.procurement_type === '勞務' || billings.length > 0;
-  if (!isInstallment) return _prevRenderProjectDetail_ux(projectId);
-
-  const wantBilling = (selectedProjectSubtab === 'billings');
-  if (wantBilling) selectedProjectSubtab = 'checklist';
-  let html = _prevRenderProjectDetail_ux(projectId);
-  if (wantBilling) selectedProjectSubtab = 'billings';
-
-  const tabHtml = `<button class="${wantBilling ? 'btn-primary' : ''}" onclick="selectedProjectSubtab='billings';renderCurrentView()">💰 分期付款與核銷 (${billings.length})</button>`;
-  html = html.replace('📊 單案甘特圖預覽</button>', `📊 單案甘特圖預覽</button>${tabHtml}`);
-  if (wantBilling) {
-    html = html.replace('class="btn-primary" onclick="selectedProjectSubtab=\'checklist\'', 'class="" onclick="selectedProjectSubtab=\'checklist\'');
-    const closeTabs = html.indexOf('</div>', html.indexOf(tabHtml));
-    if (closeTabs > 0) {
-      html = html.slice(0, closeTabs + 6) + renderMaintenanceBillingsHTML(p, billings);
-    }
-  }
-  return html;
-};
-
 function renderMaintenanceBillingsHTML(p, billings) {
   const contractAmt = Number(p.award_amount) || Number(p.budget_amount) || 0;
   const totalPaid = billings.reduce((s, b) => s + (Number(b.net_payable) || 0), 0);
@@ -1099,18 +1091,17 @@ async function saveMaintBilling(projectId, billingId) {
   function applyDashboardAutoFit() {
     const shouldLock = (typeof currentTab !== 'undefined' && currentTab === 'dashboard')
       && fitMode !== 'scroll'
-      && window.innerWidth >= 960;
+      && window.innerWidth >= 1024
+      && window.innerHeight >= 600;
     document.documentElement.classList.toggle('dash-lock', shouldLock);
     document.body.classList.toggle('dash-lock', shouldLock);
     document.body.classList.toggle('dash-compact', shouldLock && fitMode === 'compact');
     ensureFitToggleButton();
   }
 
-  const _prevRenderForFit = renderCurrentView;
-  renderCurrentView = function() {
-    _prevRenderForFit();
-    applyDashboardAutoFit();
-  };
+  if (window.GA_CORE && typeof window.GA_CORE.onAfterRender === 'function') {
+    window.GA_CORE.onAfterRender(applyDashboardAutoFit);
+  }
   window.addEventListener('resize', applyDashboardAutoFit);
   applyDashboardAutoFit();
 })();
@@ -1301,7 +1292,6 @@ function runClaudeVerificationSuite() {
     <div class="verify-log">${esc(logs.join('\n'))}</div>
   `, `<button class="btn-primary" onclick="closeModal()">關閉</button>`);
 }
-renderCurrentView();
 
 
 // ==================== reliability-ux.js ====================
@@ -1328,137 +1318,139 @@ window.GA_REGISTRY = window.GA_REGISTRY || {
 };
 
 // ----------------------------------------------------------------------------
-// 0. 注入 P1/P2/P3 樣式（B1 按鈕高度、B2 字體下限、B3 手機導覽、B4 提示、B8 焦點）
+// 0. 注入 P1/P2/P3 樣式（@layer components，零 !important，B1–B8 合規）
 // ----------------------------------------------------------------------------
 (function injectReliabilityStyles() {
   const st = document.createElement('style');
   st.id = 'reliability-ux-style';
   st.textContent = `
-    /* B2: 最小字體 12px，輔助說明文字 13px */
-    body { font-size: 14px; }
-    .item-meta, .roc-hint, .kpi-label, .eng-stat .lbl { font-size: 13px !important; }
-    .tag, .badge-soon, .doc-chip, .role-badge, .portal-chip, .sync-pill, small {
-      font-size: 12px !important;
-    }
-
-    /* B1: 桌面按鈕至少 36px，危險按鈕與相鄰安全按鈕拉開間距 */
-    button, a.btn-xs, a.btn-sm, .pill-btn {
-      min-height: 36px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      font-size: 13px;
-    }
-    .btn-sm { padding: 6px 11px; min-height: 36px; font-size: 13px; }
-    .btn-xs { padding: 5px 10px; min-height: 36px; font-size: 12px; }
-    button + .btn-danger, a + .btn-danger { margin-left: 10px; }
-
-    /* B8: 明顯鍵盤焦點外框與語意按鈕樣式 */
-    :focus-visible {
-      outline: 3px solid #2563eb !important;
-      outline-offset: 2px !important;
-      border-radius: 4px;
-    }
-    .card-link-btn {
-      background: transparent !important; border: none !important; padding: 0 !important;
-      min-height: 30px !important; color: var(--primary); font-weight: 800; font-size: 15.5px;
-      text-align: left; justify-content: flex-start; cursor: pointer;
-    }
-    .card-link-btn:hover { text-decoration: underline; background: transparent !important; }
-
-    /* A1: 待同步佇列紅色徽章 */
-    .queue-badge {
-      background: #dc2626 !important; color: #fff !important; border-color: #b91c1c !important;
-      animation: qpulse 1.8s infinite;
-    }
-    @keyframes qpulse { 0%,100%{box-shadow:0 0 0 0 rgba(220,38,38,.45)} 50%{box-shadow:0 0 0 6px rgba(220,38,38,0)} }
-
-    /* A3 & C4: 頂部模組健康／資料異常／測試範例警示橫幅 */
-    .sys-banner {
-      padding: 8px 16px; font-size: 13px; font-weight: 600;
-      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
-      border-bottom: 1px solid;
-    }
-    .sys-banner.warn { background: #fef3c7; color: #92400e; border-color: #f59e0b; }
-    .sys-banner.info { background: #e0f2fe; color: #075985; border-color: #38bdf8; }
-    .sys-banner.err { background: #fee2e2; color: #991b1b; border-color: #ef4444; }
-
-    /* A4: 欄位正下方行內錯誤與紅框 */
-    .field-invalid {
-      border-color: #dc2626 !important;
-      box-shadow: 0 0 0 2px rgba(220, 38, 38, .18) !important;
-      background: #fffafa !important;
-    }
-    .field-err-msg { color: #dc2626; font-size: 12.5px; font-weight: 700; margin-top: 3px; }
-
-    /* B6: 折疊區塊必填進度徽章 */
-    .acc-prog {
-      font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
-      background: #e2e8f0; color: #334155;
-    }
-    .acc-prog.done { background: #d1fae5; color: #065f46; }
-    .acc-prog.miss { background: #fef3c7; color: #92400e; }
-
-    /* B4: 升級版 Toast（不遮擋操作區、支援復原與手動關閉錯誤） */
-    #toast {
-      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
-      max-width: min(520px, calc(100vw - 24px));
-      pointer-events: auto;
-    }
-    #toast:not(.show) { pointer-events: none; }
-    #toast.toast-err { background: #991b1b; border: 1px solid #fecaca; }
-    .toast-action-btn {
-      background: #fff !important; color: #0f172a !important; border: none !important;
-      min-height: 32px !important; padding: 3px 10px !important; font-size: 12.5px !important;
-    }
-    .toast-close-btn {
-      background: rgba(255,255,255,.2) !important; color: #fff !important; border: none !important;
-      min-height: 30px !important; padding: 2px 8px !important; font-size: 12px !important;
-    }
-
-    /* B3: 導覽頁籤捲動提示漸層與黏性置頂 */
-    .nav-tabs-wrap {
-      position: sticky; top: 0; z-index: 60; background: var(--surface);
-      border-bottom: 1px solid var(--border); flex-shrink: 0;
-    }
-    .nav-tabs-wrap::after {
-      content: ""; position: absolute; right: 0; top: 0; bottom: 0; width: 32px;
-      pointer-events: none;
-      background: linear-gradient(to right, rgba(255,255,255,0), rgba(255,255,255,.96));
-    }
-    .nav-tabs { border-bottom: none; padding-right: 36px; scroll-behavior: smooth; }
-    .nav-tab { min-height: 40px; font-size: 13.5px; }
-
-    /* B3: 手機版專屬優化（<= 768px） */
-    .portal-mobile-toggle { display: none; }
-    @media (max-width: 768px) {
-      button, .btn-sm, .btn-xs, .pill-btn, .nav-tab { min-height: 44px !important; }
-      #btn-fit-mode { display: none !important; }
-      .topbar { padding: 8px 12px; gap: 8px; }
-      #global-search { width: 100% !important; order: 10; min-height: 40px; }
-      .portal-bar { flex-wrap: wrap; padding: 6px 12px; }
-      .portal-bar.mobile-collapsed > a,
-      .portal-bar.mobile-collapsed > span,
-      .portal-bar.mobile-collapsed > button:not(.portal-mobile-toggle) { display: none !important; }
-      .portal-mobile-toggle {
-        display: inline-flex !important; width: 100%; justify-content: space-between;
-        background: #334155 !important; color: #f8fafc !important; border-color: #475569 !important;
-        min-height: 40px !important;
+    @layer components {
+      /* B2: 最小字體 12px，輔助說明文字 13px */
+      body { font-size: 14px; }
+      html body .item-meta, html body .roc-hint, html body .kpi-label, html body .eng-stat .lbl { font-size: 13px; }
+      html body .tag, html body .badge-soon, html body .doc-chip, html body .role-badge, html body .portal-chip, html body .sync-pill, html body small {
+        font-size: 12px;
       }
+
+      /* B1: 桌面按鈕至少 36px，危險按鈕與相鄰安全按鈕拉開間距 */
+      button, a.btn-xs, a.btn-sm, .pill-btn {
+        min-height: 36px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        font-size: 13px;
+      }
+      .btn-sm { padding: 6px 11px; min-height: 36px; font-size: 13px; }
+      .btn-xs { padding: 5px 10px; min-height: 36px; font-size: 12px; }
+      button + .btn-danger, a + .btn-danger { margin-left: 10px; }
+
+      /* B8: 明顯鍵盤焦點外框與語意按鈕樣式 */
+      :focus-visible {
+        outline: 3px solid #2563eb;
+        outline-offset: 2px;
+        border-radius: 4px;
+      }
+      html body .card-link-btn {
+        background: transparent; border: none; padding: 0;
+        min-height: 30px; color: var(--primary); font-weight: 800; font-size: 15.5px;
+        text-align: left; justify-content: flex-start; cursor: pointer;
+      }
+      html body .card-link-btn:hover { text-decoration: underline; background: transparent; }
+
+      /* A1: 待同步佇列紅色徽章 */
+      html body .queue-badge {
+        background: #dc2626; color: #fff; border-color: #b91c1c;
+        animation: qpulse 1.8s infinite;
+      }
+      @keyframes qpulse { 0%,100%{box-shadow:0 0 0 0 rgba(220,38,38,.45)} 50%{box-shadow:0 0 0 6px rgba(220,38,38,0)} }
+
+      /* A3 & C4: 頂部模組健康／資料異常／測試範例警示橫幅 */
+      .sys-banner {
+        padding: 8px 16px; font-size: 13px; font-weight: 600;
+        display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+        border-bottom: 1px solid;
+      }
+      .sys-banner.warn { background: #fef3c7; color: #92400e; border-color: #f59e0b; }
+      .sys-banner.info { background: #e0f2fe; color: #075985; border-color: #38bdf8; }
+      .sys-banner.err { background: #fee2e2; color: #991b1b; border-color: #ef4444; }
+
+      /* A4: 欄位正下方行內錯誤與紅框 */
+      html body .field-invalid {
+        border-color: #dc2626;
+        box-shadow: 0 0 0 2px rgba(220, 38, 38, .18);
+        background: #fffafa;
+      }
+      .field-err-msg { color: #dc2626; font-size: 12.5px; font-weight: 700; margin-top: 3px; }
+
+      /* B6: 折疊區塊必填進度徽章 */
+      .acc-prog {
+        font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+        background: #e2e8f0; color: #334155;
+      }
+      .acc-prog.done { background: #d1fae5; color: #065f46; }
+      .acc-prog.miss { background: #fef3c7; color: #92400e; }
+
+      /* B4: 升級版 Toast（不遮擋操作區、支援復原與手動關閉錯誤） */
       #toast {
-        left: 50% !important; right: auto !important; bottom: 14px !important;
-        transform: translateX(-50%); width: calc(100vw - 24px); justify-content: space-between;
+        display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+        max-width: min(520px, calc(100vw - 24px));
+        pointer-events: auto;
       }
-    }
+      #toast:not(.show) { pointer-events: none; }
+      #toast.toast-err { background: #991b1b; border: 1px solid #fecaca; }
+      #toast .toast-action-btn {
+        background: #fff; color: #0f172a; border: none;
+        min-height: 32px; padding: 3px 10px; font-size: 12.5px;
+      }
+      #toast .toast-close-btn {
+        background: rgba(255,255,255,.2); color: #fff; border: none;
+        min-height: 30px; padding: 2px 8px; font-size: 12px;
+      }
 
-    /* 一屏適配下維持 B2 最小字體 12px 與按鈕易點 */
-    @media (min-width: 960px) {
-      body.dash-lock .alert-item,
-      body.dash-lock .routine-item,
-      body.dash-lock .memo-item { font-size: 13px !important; }
-      body.dash-lock .item-meta { font-size: 12px !important; }
-      body.dash-lock .btn-xs { min-height: 36px; padding: 4px 9px; }
+      /* B3: 導覽頁籤捲動提示漸層與黏性置頂 */
+      .nav-tabs-wrap {
+        position: sticky; top: 0; z-index: 60; background: var(--surface);
+        border-bottom: 1px solid var(--border); flex-shrink: 0;
+      }
+      .nav-tabs-wrap::after {
+        content: ""; position: absolute; right: 0; top: 0; bottom: 0; width: 32px;
+        pointer-events: none;
+        background: linear-gradient(to right, rgba(255,255,255,0), rgba(255,255,255,.96));
+      }
+      .nav-tabs { border-bottom: none; padding-right: 36px; scroll-behavior: smooth; }
+      .nav-tab { min-height: 40px; font-size: 13.5px; }
+
+      /* B3: 手機版專屬優化（<= 768px） */
+      .portal-mobile-toggle { display: none; }
+      @media (max-width: 768px) {
+        html body button, html body .btn-sm, html body .btn-xs, html body .pill-btn, html body .nav-tab { min-height: 44px; }
+        html body #btn-fit-mode { display: none; }
+        .topbar { padding: 8px 12px; gap: 8px; }
+        html body #global-search { width: 100%; order: 10; min-height: 40px; }
+        .portal-bar { flex-wrap: wrap; padding: 6px 12px; }
+        html body .portal-bar.mobile-collapsed > a,
+        html body .portal-bar.mobile-collapsed > span,
+        html body .portal-bar.mobile-collapsed > button:not(.portal-mobile-toggle) { display: none; }
+        html body .portal-mobile-toggle {
+          display: inline-flex; width: 100%; justify-content: space-between;
+          background: #334155; color: #f8fafc; border-color: #475569;
+          min-height: 40px;
+        }
+        html body #toast {
+          left: 50%; right: auto; bottom: 14px;
+          transform: translateX(-50%); width: calc(100vw - 24px); justify-content: space-between;
+        }
+      }
+
+      /* 一屏適配下維持 B2 最小字體 12px 與按鈕易點 */
+      @media (min-width: 1024px) and (min-height: 600px) {
+        body.dash-lock .alert-item,
+        body.dash-lock .routine-item,
+        body.dash-lock .memo-item { font-size: 13px; }
+        body.dash-lock .item-meta { font-size: 12px; }
+        body.dash-lock .btn-xs { min-height: 36px; padding: 4px 9px; }
+      }
     }
   `;
   document.head.appendChild(st);
@@ -1726,9 +1718,15 @@ function probeExpectedModules() {
   const specs = [
     { file: 'eng-module.js', label: '工程品管與權責分工', version: 'v1.0', ok: typeof calcEngineeringSummary === 'function' && typeof printResponsibilitiesPDF === 'function' },
     { file: 'ops-module.js', label: '水電費與外部電費同步', version: 'v1.2', ok: typeof renderUtilitiesViewHTML === 'function' && typeof calcUtilitiesBudgetProjection === 'function' },
-    { file: 'ux-upgrade.js', label: '例行視覺化／保養分期／一屏適配', version: 'v2.2', ok: typeof describeDueRuleHuman === 'function' && typeof runClaudeVerificationSuite === 'function' },
+    { file: 'utilities-report-pdf.js', label: '水電歷年分析 PDF 與碳盤查', version: 'v1.1', ok: !!(window.GA_UTIL_REPORT && typeof window.GA_UTIL_REPORT.renderCarbonTabHTML === 'function') },
     { file: 'solar-v2.js', label: '太陽能四表重構與 5% 級距', version: 'v2.2', ok: typeof calcSolarBillV2 === 'function' && typeof openSharedMeterBatchModal === 'function' },
-    { file: 'reliability-ux.js', label: '待同步佇列／復原刪除／無障礙', version: 'v1.0', ok: true }
+    { file: 'projects-v2.js', label: '採購雙欄工作台／紅線／SLA', version: 'v2.2', ok: !!window.GA_CORE?.getModule('projects') },
+    { file: 'statutory-v2.js', label: '小額§14／綠採／優採三軌台帳', version: 'v2.0', ok: typeof window.calcStatutoryProcurementStats === 'function' },
+    { file: 'venues-v2.js', label: '場地借用看板與施工自動鎖場', version: 'v2.0', ok: typeof window.checkVenueTimeConflict === 'function' },
+    { file: 'assets-v2.js', label: '法定安檢牆／設備庫存／公文助手', version: 'v2.0', ok: typeof window.openDocCopilotModal === 'function' },
+    { file: 'handbook-v2.js', label: '採購SOP50階段與年度節奏手冊', version: 'v2.0', ok: !!(window.GA_V2 && window.GA_V2.handbook) },
+    { file: 'handover-v2.js', label: '純本機職務交接清冊與主管簡報', version: 'v2.0', ok: !!(window.GA_V2 && window.GA_V2.handover) },
+    { file: 'app-shell.js', label: '單一路由外殼／佇列／無障礙', version: 'v3.0', ok: typeof describeDueRuleHuman === 'function' && typeof runClaudeVerificationSuite === 'function' }
   ];
   specs.forEach(s => { if (s.ok) window.GA_REGISTRY.registerModule(s.file, s.version, s.label); });
   return specs;
@@ -1773,25 +1771,8 @@ function renderSystemHealthBanners() {
 }
 
 // ----------------------------------------------------------------------------
-// A2. 測試功能移入「⚙️ 連線與備份 → 開發者工具」＋ 範例資料純本機不推雲端
+// A2. 測試範例純本機隔離（不寫入雲端試算表）
 // ----------------------------------------------------------------------------
-const _origRenderSolarView_rel = renderSolarViewHTML;
-renderSolarViewHTML = function() {
-  let html = _origRenderSolarView_rel();
-  html = html
-    .replace('<button class="btn-sm" onclick="runSolarV2UnitTests()">🧪 驗算測試</button>', '')
-    .replace('<button class="btn-sm" onclick="seedD4Phase1Data()">🌱 匯入D4一期測試案</button>', '')
-    .replace('onclick="seedD4Phase1Data()">🌱 一鍵載入「D4教室暨D4風雨球場屋頂（一期）」完整真實案例</button>', 'onclick="openSolarContractModal()">＋ 新增第一份太陽能租賃契約</button>');
-  // B8: 契約卡片標題由 <div> 改為語意 <button>
-  html = html.replace(
-    /<div style="font-size:15\.5px;font-weight:800;margin-top:4px;cursor:pointer;color:var\(--primary\)" onclick="openSolarContractDetail\('([^']+)'\)">([^<]+)<\/div>/g,
-    '<button type="button" class="card-link-btn" onclick="openSolarContractDetail(\'$1\')">$2</button>'
-  );
-  // B5: 契約卡片「續租截止」補上民國年主顯示
-  html = html.replace(/續租截止：(\d{4}-\d{2}-\d{2})/g, (_, d) => `續租截止：${toRocDate(d)} (${d})`);
-  return html;
-};
-
 const _origSeedD4 = typeof seedD4Phase1Data === 'function' ? seedD4Phase1Data : null;
 seedD4Phase1Data = async function() {
   if (!_origSeedD4) return;
@@ -1825,7 +1806,7 @@ function clearLocalTestSeedData() {
 }
 
 // ----------------------------------------------------------------------------
-// A2 ＋ A3 ＋ C5：升級「⚙️ 連線與備份」（公用電腦登出 ＋ 模組狀態 ＋ 開發者工具）
+// A2 ＋ A3 ＋ C5：升級「⚙️ 連線與備份」（交接報表／公用電腦登出／模組狀態／開發工具）
 // ----------------------------------------------------------------------------
 const _prevOpenSettings_rel = openSettingsModal;
 openSettingsModal = function() {
@@ -1840,6 +1821,14 @@ openSettingsModal = function() {
   const extra = document.createElement('div');
   extra.style.marginTop = '12px';
   extra.innerHTML = `
+    <div class="gate-banner green" style="margin-bottom:10px">
+      <strong>📦 職務交接與主管匯報（純本機彙整／無外洩）：</strong>一鍵產製含採購履約、太陽能契約、安檢牆與例行排程之交接清冊或校長一頁 A4 簡報。
+      <div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" class="btn-sm btn-primary" onclick="closeModal();if(window.GA_V2?.handover)window.GA_V2.handover.openHandoverModal()">📦 產製職務交接清冊</button>
+        <button type="button" class="btn-sm" onclick="closeModal();if(window.GA_V2?.handover)window.GA_V2.handover.openPrincipalBriefModal()">👔 校長／主管一頁簡報</button>
+      </div>
+    </div>
+
     <div class="gate-banner amber" style="margin-bottom:10px">
       <strong>🔒 公用電腦資安提醒：</strong>GAS 通行金鑰與業務快取儲存在本機瀏覽器。若於共用電腦使用，離開前請點擊下方「登出並清除本機資料」。
       <div style="margin-top:8px">
@@ -1945,6 +1934,10 @@ submitNewProject = async function() {
   const bRaw = document.getElementById('wiz-budget')?.value;
   if (bRaw === '' || isNaN(Number(bRaw)) || Number(bRaw) <= 0) {
     errs.push({ id: 'wiz-budget', msg: '請填寫大於 0 的預算金額（系統依此自動判定級距與合規決標原則）' });
+  }
+  if (typeof checkFullWizardMutex === 'function') {
+    const mutex = checkFullWizardMutex();
+    if (mutex.conflict) errs.push({ id: 'wiz-award', msg: mutex.message });
   }
   if (!showInlineErrors(errs)) return;
   await _origSubmitNewProject_rel();
@@ -2382,14 +2375,16 @@ switchTab = function(tab) {
   syncNavTabAria();
 };
 
-const _origRenderCurrentView_rel = renderCurrentView;
-renderCurrentView = function() {
-  _origRenderCurrentView_rel();
+function runReliabilityAfterRender() {
   syncNavTabAria();
   makeClickableCardsKeyboardAccessible();
   renderSyncQueueBadge();
   renderSystemHealthBanners();
-};
+}
+
+if (window.GA_CORE && typeof window.GA_CORE.onAfterRender === 'function') {
+  window.GA_CORE.onAfterRender(runReliabilityAfterRender);
+}
 
 // ----------------------------------------------------------------------------
 // 啟動初始化
@@ -2398,7 +2393,6 @@ initToastA11y();
 setupAccessibilityAndMobileChrome();
 renderSyncQueueBadge();
 renderSystemHealthBanners();
-renderCurrentView();
 if (syncQueue.length > 0 && navigator.onLine !== false) {
   setTimeout(() => retrySyncQueue(false), 1500);
 }
@@ -2433,11 +2427,9 @@ function bindSafeMemoEnter() {
   });
 }
 
-const _prevRenderForIme = renderCurrentView;
-renderCurrentView = function() {
-  _prevRenderForIme();
-  bindSafeMemoEnter();
-};
+if (window.GA_CORE && typeof window.GA_CORE.onAfterRender === 'function') {
+  window.GA_CORE.onAfterRender(bindSafeMemoEnter);
+}
 bindSafeMemoEnter();
 
 
@@ -2446,12 +2438,6 @@ bindSafeMemoEnter();
  * ============================================================================
  * 學校總務行政助理 — 戰情卡片可視化進度背景 ＋ 例行業務檔案內容視窗
  * 檔案名稱：dashboard-visuals.js
- * 功能：
- * 1. 點擊「近期固定例行業務通知」卡片（或例行清單項目），開啟完整詳情視窗：
- *    可檢視／新增／開啟相關檔案與雲端連結、勾選本期工作進度步驟、即時編輯備忘。
- * 2. 全戰情室卡片（例行業務、進行中標案、紅黃燈預警、臨時交辦 Memo）背景自動加上
- *    可視化進度條，並依「時限逼近程度」或「工作完成進度」動態切換紅／橘／藍／綠四色。
- * 3. 100% 相容既有 Google Sheets `Annual_Routines` 資料表，免改後端 Code.gs。
  * ============================================================================
  */
 
@@ -2459,64 +2445,65 @@ bindSafeMemoEnter();
   const st = document.createElement('style');
   st.id = 'dashboard-visuals-style';
   st.textContent = `
-    /* 卡片背景進度條共用基底（維持高文字對比度，絕不遮擋字跡） */
-    .card-prog-bg {
-      position: relative;
-      overflow: hidden;
-      background: #ffffff !important;
-      isolation: isolate;
-      transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
-    }
-    .card-prog-bg::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      width: var(--prog-pct, 0%);
-      background: var(--prog-bg, rgba(37, 99, 235, 0.10));
-      border-right: var(--prog-edge, none);
-      z-index: -1;
-      transition: width .35s ease, background-color .35s ease;
-      pointer-events: none;
-    }
-    .card-prog-bg::after {
-      content: "";
-      position: absolute;
-      left: 0;
-      bottom: 0;
-      height: 3px;
-      width: var(--prog-pct, 0%);
-      background: var(--prog-bar, #2563eb);
-      z-index: 0;
-      transition: width .35s ease, background-color .35s ease;
-      pointer-events: none;
-    }
+    @layer components {
+      /* 卡片背景進度條共用基底（維持高文字對比度，絕不遮擋字跡） */
+      .card-prog-bg {
+        position: relative;
+        overflow: hidden;
+        background: #ffffff;
+        isolation: isolate;
+        transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+      }
+      .card-prog-bg::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        width: var(--prog-pct, 0%);
+        background: var(--prog-bg, rgba(37, 99, 235, 0.10));
+        border-right: var(--prog-edge, none);
+        z-index: -1;
+        transition: width .35s ease, background-color .35s ease;
+        pointer-events: none;
+      }
+      .card-prog-bg::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        height: 3px;
+        width: var(--prog-pct, 0%);
+        background: var(--prog-bar, #2563eb);
+        z-index: 0;
+        transition: width .35s ease, background-color .35s ease;
+        pointer-events: none;
+      }
 
-    /* 四色語意色票（紅：逾期/緊急｜橘：逼近時限｜藍：正常推進｜綠：高進度/充裕/完成） */
-    .tone-red {
-      border-left: 4px solid #dc2626 !important;
-      --prog-bg: rgba(239, 68, 68, 0.14);
-      --prog-bar: #dc2626;
-      --prog-edge: 1px solid rgba(220, 38, 38, 0.25);
-    }
-    .tone-amber {
-      border-left: 4px solid #d97706 !important;
-      --prog-bg: rgba(245, 158, 11, 0.16);
-      --prog-bar: #d97706;
-      --prog-edge: 1px solid rgba(217, 119, 6, 0.25);
-    }
-    .tone-blue {
-      border-left: 4px solid #2563eb !important;
-      --prog-bg: rgba(37, 99, 235, 0.11);
-      --prog-bar: #2563eb;
-      --prog-edge: 1px solid rgba(37, 99, 235, 0.22);
-    }
-    .tone-green {
-      border-left: 4px solid #059669 !important;
-      --prog-bg: rgba(16, 185, 129, 0.14);
-      --prog-bar: #059669;
-      --prog-edge: 1px solid rgba(5, 150, 105, 0.22);
-    }
-    .prog-edge-none { --prog-edge: none !important; }
+      /* 四色語意色票（紅：逾期/緊急｜橘：逼近時限｜藍：正常推進｜綠：高進度/充裕/完成） */
+      .card-prog-bg.tone-red {
+        border-left: 4px solid #dc2626;
+        --prog-bg: rgba(239, 68, 68, 0.14);
+        --prog-bar: #dc2626;
+        --prog-edge: 1px solid rgba(220, 38, 38, 0.25);
+      }
+      .card-prog-bg.tone-amber {
+        border-left: 4px solid #d97706;
+        --prog-bg: rgba(245, 158, 11, 0.16);
+        --prog-bar: #d97706;
+        --prog-edge: 1px solid rgba(217, 119, 6, 0.25);
+      }
+      .card-prog-bg.tone-blue {
+        border-left: 4px solid #2563eb;
+        --prog-bg: rgba(37, 99, 235, 0.11);
+        --prog-bar: #2563eb;
+        --prog-edge: 1px solid rgba(37, 99, 235, 0.22);
+      }
+      .card-prog-bg.tone-green {
+        border-left: 4px solid #059669;
+        --prog-bg: rgba(16, 185, 129, 0.14);
+        --prog-bar: #059669;
+        --prog-edge: 1px solid rgba(5, 150, 105, 0.22);
+      }
+      .card-prog-bg.prog-edge-none { --prog-edge: none; }
 
     /* 可點擊例行業務卡片互動回饋 */
     .routine-card-clickable { cursor: pointer; }
@@ -2637,6 +2624,7 @@ bindSafeMemoEnter();
     }
     @media (max-width: 720px) {
       .rtn-add-bar { grid-template-columns: 1fr; }
+    }
     }
   `;
   document.head.appendChild(st);
@@ -2923,17 +2911,6 @@ function enhanceDashboardCardsVisual() {
   }
 }
 
-// 同步升級「🔁 年度固定例行事務」管理分頁：加上「📂 檔案與步驟」按鈕
-const _prevRenderRoutines_vis = renderRoutinesHTML;
-renderRoutinesHTML = function() {
-  let html = _prevRenderRoutines_vis();
-  html = html.replace(
-    new RegExp('<button class="btn-xs" onclick="openRoutineModal\\(\\x27([^\\x27]+)\\x27\\)">✎ 編輯</button>', 'g'),
-    `<button type="button" class="btn-xs" onclick="openRoutineDetailModal('$1')">📂 檔案與步驟</button><button type="button" class="btn-xs" onclick="openRoutineModal('$1')">✎ 編輯</button>`
-  );
-  return html;
-};
-
 // ----------------------------------------------------------------------------
 // 4. 點擊例行業務卡片：開啟「檔案相關內容 ＋ 工作進度步驟 ＋ 備忘」詳情視窗
 // ----------------------------------------------------------------------------
@@ -3154,13 +3131,9 @@ if (window.GA_REGISTRY && typeof window.GA_REGISTRY.registerModule === 'function
   window.GA_REGISTRY.registerModule('dashboard-visuals.js', 'v1.0', '卡片背景進度可視化與例行業務檔案視窗');
 }
 
-const _prevRenderForVisuals = renderCurrentView;
-renderCurrentView = function() {
-  _prevRenderForVisuals();
-  enhanceDashboardCardsVisual();
-};
-
-enhanceDashboardCardsVisual();
+if (window.GA_CORE && typeof window.GA_CORE.onAfterRender === 'function') {
+  window.GA_CORE.onAfterRender(enhanceDashboardCardsVisual);
+}
 
 
 // ==================== theme-nordic-agenda.js ====================
@@ -3196,930 +3169,937 @@ enhanceDashboardCardsVisual();
   const st = document.createElement('style');
   st.id = 'theme-nordic-agenda-style';
   st.textContent = `
-    :root {
-      --bg: #F6F8FA;
-      --surface: #FFFFFF;
-      --surface-alt: #F8FAFC;
-      --border: #E5E9F0;
-      --border-strong: #CBD5E1;
-      --text: #0F172A;
-      --muted: #64748B;
-      --primary: #1E3A5F;
-      --primary-hover: #152C49;
-      --primary-soft: #EFF4F9;
-      --red: #DC2626;
-      --red-soft: #FEF2F2;
-      --amber: #D97706;
-      --amber-soft: #FFFBEB;
-      --green: #059669;
-      --green-soft: #ECFDF5;
-      --cal-sand: #F7F4EC;
-      --cal-sand-border: #E7E0D0;
-      --radius: 11px;
-      --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.03);
-      --sidebar-w: 246px;
-    }
-
-    body {
-      background: var(--bg) !important;
-      background-image: none !important;
-      color: var(--text) !important;
-      font-family: "Inter", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif !important;
-      font-size: 13.5px;
-      line-height: 1.48;
-      margin: 0;
-    }
-
-    .num-mono, code, .kpi-val, .eng-stat .val, .tnum {
-      font-family: "IBM Plex Mono", "Inter", ui-monospace, SFMono-Regular, monospace;
-      font-variant-numeric: tabular-nums;
-    }
-
-    /* ==================== 主殼層：左側可收折側欄 ＋ 右側工作區 ==================== */
-    #app-shell {
-      display: grid !important;
-      grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
-      min-height: 100vh;
-      background: var(--bg);
-      transition: grid-template-columns 0.22s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    #nordic-sidebar {
-      position: sticky;
-      top: 0;
-      height: 100vh;
-      height: 100dvh;
-      overflow-y: auto;
-      overflow-x: hidden;
-      background: #FFFFFF;
-      border-right: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 12px 11px 10px;
-      z-index: 80;
-      transition: opacity 0.18s ease, padding 0.2s ease;
-    }
-
-    @media (min-width: 1024px) {
-      body.nordic-sidebar-collapsed #app-shell {
-        grid-template-columns: 0px minmax(0, 1fr) !important;
+    @layer layout {
+      :root {
+        --bg: #F6F8FA;
+        --surface: #FFFFFF;
+        --surface-alt: #F8FAFC;
+        --border: #E5E9F0;
+        --border-strong: #CBD5E1;
+        --text: #0F172A;
+        --muted: #64748B;
+        --primary: #1E3A5F;
+        --primary-hover: #152C49;
+        --primary-soft: #EFF4F9;
+        --red: #DC2626;
+        --red-soft: #FEF2F2;
+        --amber: #D97706;
+        --amber-soft: #FFFBEB;
+        --green: #059669;
+        --green-soft: #ECFDF5;
+        --cal-sand: #F7F4EC;
+        --cal-sand-border: #E7E0D0;
+        --radius: 11px;
+        --shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.03);
+        --sidebar-w: 246px;
       }
-      body.nordic-sidebar-collapsed #nordic-sidebar {
-        padding: 0 !important;
-        border-right: none !important;
-        overflow: hidden !important;
-        opacity: 0;
+
+      html body {
+        background: var(--bg);
+        background-image: none;
+        color: var(--text);
+        font-family: "Inter", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
+        font-size: 13.5px;
+        line-height: 1.48;
+        margin: 0;
+      }
+
+      .num-mono, code, .kpi-val, .eng-stat .val, .tnum {
+        font-family: "IBM Plex Mono", "Inter", ui-monospace, SFMono-Regular, monospace;
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* ==================== 主殼層：左側可收折側欄 ＋ 右側工作區 ==================== */
+      @media (min-width: 768px) {
+        #app-shell {
+          display: grid;
+          grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+          min-height: 100vh;
+          background: var(--bg);
+          transition: grid-template-columns 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+      }
+
+      #nordic-sidebar {
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        height: 100dvh;
+        overflow-y: auto;
+        overflow-x: hidden;
+        background: #FFFFFF;
+        border-right: 1px solid var(--border);
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 12px 11px 10px;
+        z-index: 80;
+        transition: opacity 0.18s ease, padding 0.2s ease;
+      }
+
+      @media (min-width: 1024px) {
+        body.nordic-sidebar-collapsed #app-shell {
+          grid-template-columns: 0px minmax(0, 1fr);
+        }
+        body.nordic-sidebar-collapsed #nordic-sidebar {
+          padding: 0;
+          border-right: none;
+          overflow: hidden;
+          opacity: 0;
+          pointer-events: none;
+        }
+      }
+
+      .ns-collapse-btn {
+        margin-left: auto;
+        min-height: 26px;
+        width: 26px;
+        padding: 0;
+        border-radius: 6px;
+        border: 1px solid transparent;
+        background: transparent;
+        color: #64748B;
+        font-size: 13px;
+        flex-shrink: 0;
+      }
+      .ns-collapse-btn:hover {
+        background: #F1F5F9;
+        color: var(--primary);
+        border-color: var(--border);
+      }
+
+      .nt-sidebar-toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        min-height: 32px;
+        padding: 4px 9px;
+        border-radius: 7px;
+        background: #FFFFFF;
+        border: 1px solid #DCE3EC;
+        color: #334155;
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+        cursor: pointer;
+      }
+      .nt-sidebar-toggle:hover {
+        background: #F8FAFC;
+        border-color: #94A3B8;
+        color: var(--primary);
+      }
+      .nt-sidebar-toggle.is-collapsed {
+        background: var(--primary-soft);
+        border-color: #93B4D4;
+        color: var(--primary);
+      }
+
+      #nordic-main-col {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+      }
+
+      /* 桌機戰情室「一屏全覽免往下捲動」(>= 1024px 且高度 >= 600px) */
+      @media (min-width: 1024px) and (min-height: 600px) {
+        html.nordic-one-screen,
+        body.nordic-one-screen {
+          height: 100%;
+          overflow: hidden;
+        }
+        body.nordic-one-screen #app-shell {
+          height: 100vh;
+          height: 100dvh;
+          overflow: hidden;
+        }
+        body.nordic-one-screen #nordic-main-col {
+          height: 100vh;
+          height: 100dvh;
+          overflow: hidden;
+        }
+        body.nordic-one-screen #main-view {
+          flex: 1 1 auto;
+          min-height: 0;
+          display: flex;
+          flex-direction: column;
+          overflow: hidden;
+          padding: 10px 16px 12px;
+          max-width: 100%;
+        }
+        body.nordic-one-screen .dash-grid,
+        body.nordic-one-screen.dash-lock .dash-grid {
+          flex: 1 1 auto;
+          min-height: 0;
+          overflow: hidden;
+          display: grid;
+          grid-template-columns: minmax(250px, 1.02fr) minmax(380px, 1.58fr) minmax(250px, 0.98fr);
+          gap: 12px;
+          align-items: stretch;
+        }
+        body.nordic-one-screen .dash-grid > div:first-child {
+          display: flex;
+          flex-direction: column;
+          gap: 10px;
+          min-height: 0;
+          height: 100%;
+          overflow: hidden;
+        }
+        body.nordic-one-screen .dash-grid > div:first-child > .panel {
+          flex: 1 1 0;
+          min-height: 0;
+          display: flex;
+          flex-direction: column;
+          margin-bottom: 0;
+        }
+        body.nordic-one-screen .dash-grid > .panel {
+          height: 100%;
+          min-height: 0;
+          display: flex;
+          flex-direction: column;
+          margin-bottom: 0;
+        }
+        body.nordic-one-screen .dash-grid .panel-hd {
+          flex-shrink: 0;
+          padding: 9px 12px;
+        }
+        body.nordic-one-screen .dash-grid .panel-bd {
+          flex: 1 1 auto;
+          min-height: 0;
+          max-height: none;
+          overflow-y: auto;
+          padding: 9px 11px;
+        }
+        body.nordic-one-screen .dash-grid > .panel:last-child > .panel-bd {
+          display: flex;
+          flex-direction: column;
+          overflow: hidden;
+        }
+        body.nordic-one-screen .dash-grid > .panel:last-child .memo-quick {
+          flex-shrink: 0;
+        }
+        body.nordic-one-screen .dash-grid > .panel:last-child .memo-quick + div {
+          flex: 1 1 auto;
+          min-height: 0;
+          max-height: none;
+          overflow-y: auto;
+        }
+      }
+
+      /* 細緻內捲軸 */
+      #nordic-sidebar::-webkit-scrollbar,
+      .panel-bd::-webkit-scrollbar,
+      .memo-quick + div::-webkit-scrollbar { width: 5px; height: 5px; }
+      #nordic-sidebar::-webkit-scrollbar-thumb,
+      .panel-bd::-webkit-scrollbar-thumb,
+      .memo-quick + div::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 99px; }
+
+      /* ==================== 左側北歐側欄 ==================== */
+      .ns-brand {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        padding: 2px 6px 10px;
+        border-bottom: 1px solid #EEF2F6;
+        margin-bottom: 8px;
+      }
+      .ns-logo {
+        width: 30px;
+        height: 30px;
+        border-radius: 8px;
+        background: var(--primary);
+        color: #FFFFFF;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 800;
+        font-size: 14px;
+        flex-shrink: 0;
+      }
+      .ns-school-name {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--text);
+        line-height: 1.25;
+      }
+      .ns-sub {
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      #nordic-sidebar .nav-tabs-wrap {
+        position: static;
+        background: transparent;
+        border: none;
+        margin-bottom: 8px;
+      }
+      #nordic-sidebar .nav-tabs-wrap::after { display: none; }
+      #nordic-sidebar .nav-tabs {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        padding: 0;
+        background: transparent;
+        border: none;
+        overflow: visible;
+      }
+      #nordic-sidebar .nav-tab {
+        width: 100%;
+        justify-content: flex-start;
+        text-align: left;
+        padding: 5px 9px;
+        min-height: 31px;
+        border-radius: 7px;
+        border: none;
+        color: #475569;
+        font-size: 12.5px;
+        font-weight: 500;
+        background: transparent;
+        gap: 7px;
+      }
+      #nordic-sidebar .nav-tab:hover { background: #F1F5F9; color: var(--text); }
+      #nordic-sidebar .nav-tab.active {
+        background: var(--primary-soft);
+        color: var(--primary);
+        font-weight: 700;
+      }
+      .tab-cnt-badge {
+        margin-left: auto;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 18px;
+        height: 17px;
+        padding: 0 5px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 700;
+        background: #E2E8F0;
+        color: #475569;
+      }
+      .nav-tab.active .tab-cnt-badge { background: var(--primary); color: #FFFFFF; }
+      .tab-cnt-badge.red { background: #FEE2E2; color: #B91C1C; }
+      .nav-tab.active .tab-cnt-badge.red { background: #DC2626; color: #FFFFFF; }
+
+      /* ==================== 8 號風格迷你行事曆 ==================== */
+      #nordic-side-calendar {
+        background: var(--cal-sand);
+        border: 1px solid var(--cal-sand-border);
+        border-radius: 10px;
+        padding: 8px 9px;
+        margin: 6px 0 8px;
+      }
+      .ncal-hd {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 5px;
+      }
+      .ncal-title {
+        font-size: 12px;
+        font-weight: 800;
+        color: #1E293B;
+      }
+      .ncal-nav {
+        display: flex;
+        gap: 3px;
+      }
+      .ncal-nav button {
+        min-height: 22px;
+        padding: 1px 6px;
+        font-size: 12px;
+        border-radius: 5px;
+        border: 1px solid var(--cal-sand-border);
+        background: #FFFFFF;
+        color: #475569;
+      }
+      .ncal-nav button:hover { background: var(--primary-soft); color: var(--primary); }
+      .ncal-weekdays {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        text-align: center;
+        font-size: 12px;
+        font-weight: 700;
+        color: #78716C;
+        margin-bottom: 2px;
+      }
+      .ncal-days {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 1px;
+      }
+      .ncal-day {
+        border: 1px solid transparent;
+        background: transparent;
+        border-radius: 6px;
+        min-height: 24px;
+        padding: 1px 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 1px;
+        font-size: 12px;
+        font-weight: 500;
+        color: #334155;
+        cursor: pointer;
+      }
+      .ncal-day:hover { background: rgba(255,255,255,0.8); }
+      .ncal-day.other-m { opacity: 0.32; }
+      .ncal-day.is-today {
+        background: #FFFFFF;
+        color: var(--primary);
+        font-weight: 800;
+        border-color: #93B4D4;
+      }
+      .ncal-day.is-selected {
+        background: var(--primary);
+        color: #FFFFFF;
+        font-weight: 800;
+      }
+      .ncal-day.is-selected .ncal-dot { background: #FFFFFF; }
+      .ncal-dots { display: flex; gap: 2px; height: 4px; align-items: center; }
+      .ncal-dot { width: 4px; height: 4px; border-radius: 50%; }
+      .ncal-dot.red { background: #DC2626; }
+      .ncal-dot.amber { background: #D97706; }
+      .ncal-dot.blue { background: #2563EB; }
+      .ncal-dot.green { background: #059669; }
+      .ncal-filter-bar {
+        margin-top: 6px;
+        padding-top: 5px;
+        border-top: 1px dashed var(--cal-sand-border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 12px;
+        color: var(--primary);
+        font-weight: 700;
+      }
+      .ncal-filter-bar button {
+        min-height: 22px;
+        padding: 1px 6px;
+        font-size: 12px;
+        background: #FFFFFF;
+        border: 1px solid #CBD5E1;
+      }
+
+      /* 側欄精巧傳送門 */
+      #nordic-sidebar .portal-bar {
+        background: transparent;
+        border: none;
+        border-top: 1px solid #EEF2F6;
+        padding: 8px 0 4px;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px;
+        overflow: visible;
+      }
+      #nordic-sidebar .portal-bar > span {
+        width: 100%;
+        font-size: 12px;
+        font-weight: 700;
+        color: #94A3B8;
+        padding: 0 4px 2px;
+      }
+      #nordic-sidebar .portal-chip {
+        background: #F8FAFC;
+        color: #475569;
+        border: 1px solid #E5E9F0;
+        border-radius: 6px;
+        padding: 3px 7px;
+        font-size: 12px;
+        font-weight: 500;
+        min-height: 24px;
+      }
+      #nordic-sidebar .portal-chip:hover {
+        background: var(--primary-soft);
+        border-color: #93B4D4;
+        color: var(--primary);
+        text-decoration: none;
+      }
+      #nordic-sidebar .portal-bar button:not(.portal-mobile-toggle) {
+        margin-left: auto;
+        background: #FFFFFF;
+        color: #64748B;
+        border: 1px solid var(--border);
+        min-height: 24px;
+        padding: 1px 7px;
+        font-size: 12px;
+        border-radius: 6px;
+      }
+      #nordic-sidebar .portal-mobile-toggle { display: none; }
+
+      /* 側欄底部雲端狀態 */
+      .ns-footer {
+        margin-top: 6px;
+        padding-top: 8px;
+        border-top: 1px solid #EEF2F6;
+      }
+      .ns-footer .sync-pill {
+        width: 100%;
+        justify-content: flex-start;
+        background: #F8FAFC;
+        color: #334155;
+        border: 1px solid var(--border);
+        border-radius: 7px;
+        padding: 5px 9px;
+        font-size: 12px;
+        font-weight: 600;
+      }
+      .ns-footer .sync-pill.is-synced { background: #ECFDF5; border-color: #A7F3D0; color: #065F46; }
+      .ns-footer .sync-pill.is-err { background: #FEF2F2; border-color: #FECACA; color: #991B1B; }
+
+      /* ==================== 頂部單行極簡操作列 ==================== */
+      #nordic-main-col .topbar {
+        flex-shrink: 0;
+        background: #FFFFFF;
+        color: var(--text);
+        border-bottom: 1px solid var(--border);
+        padding: 8px 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      .topbar .brand {
+        color: var(--text);
+        display: flex;
+        align-items: center;
+        gap: 9px;
+      }
+      .nt-greet-title {
+        font-size: 15.5px;
+        font-weight: 800;
+        color: var(--text);
+        line-height: 1.2;
+      }
+      .nt-greet-sub {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .nt-mobile-menu-btn {
+        display: none;
+        min-height: 34px;
+        padding: 4px 10px;
+      }
+      .topbar .top-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+      #global-search {
+        background: #F8FAFC;
+        color: var(--text);
+        border: 1px solid #DCE3EC;
+        border-radius: 8px;
+        padding: 5px 10px;
+        width: 195px;
+        min-height: 32px;
+        font-size: 12.5px;
+      }
+      #global-search:focus {
+        outline: none;
+        background: #FFFFFF;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 2px rgba(30, 58, 95, 0.12);
+      }
+      .topbar button {
+        background: #FFFFFF;
+        color: #334155;
+        border: 1px solid #DCE3EC;
+        min-height: 32px;
+        padding: 4px 10px;
+        font-size: 12px;
+        border-radius: 7px;
+      }
+      .topbar button:hover { background: #F8FAFC; border-color: #CBD5E1; }
+      .topbar button.btn-primary, html body .btn-primary {
+        background: var(--primary);
+        color: #FFFFFF;
+        border-color: var(--primary);
+      }
+      .topbar button.btn-primary:hover, html body .btn-primary:hover { background: var(--primary-hover); }
+      .topbar button.btn-cal-active {
+        background: var(--cal-sand);
+        color: #78350F;
+        border-color: #D6C7A9;
+      }
+      .topbar button.queue-badge { background: #DC2626; color: #FFFFFF; border-color: #B91C1C; }
+      html body .btn-success { background: #059669; color: #FFFFFF; border-color: #059669; }
+      html body .btn-success:hover { background: #047857; }
+      html body .btn-danger { background: #FFFFFF; color: #DC2626; border: 1px solid #FECACA; }
+      html body .btn-danger:hover { background: #FEF2F2; }
+
+      .nordic-top-ribbon {
+        flex-shrink: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin-bottom: 10px;
+      }
+      .nordic-top-ribbon .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 8px;
+        margin-bottom: 0;
+      }
+      .nordic-top-ribbon .kpi-card {
+        background: #FFFFFF;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 6px 12px;
+        box-shadow: var(--shadow);
+        min-height: 36px;
+        min-width: 0;
+      }
+      .nordic-top-ribbon .kpi-card > div {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        min-width: 0;
+      }
+      .nordic-top-ribbon .kpi-card > span { display: none; }
+      .nordic-top-ribbon .kpi-label {
+        font-size: 12px;
+        color: #475569;
+        font-weight: 600;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .nordic-top-ribbon .kpi-val {
+        font-size: 18px;
+        font-weight: 800;
+        line-height: 1;
+        margin-top: 0;
+        flex-shrink: 0;
+      }
+      .nordic-top-ribbon .kpi-card.kpi-red { border-left: 3px solid var(--red); }
+      .nordic-top-ribbon .kpi-card.kpi-amber { border-left: 3px solid var(--amber); }
+      .nordic-top-ribbon .kpi-card.kpi-blue { border-left: 3px solid var(--primary); }
+      .nordic-top-ribbon .kpi-card.kpi-green { border-left: 3px solid var(--green); }
+
+      .nordic-top-ribbon .ops-strip {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+        margin-bottom: 0;
+      }
+      .nordic-top-ribbon .ops-mini-card {
+        background: #FFFFFF;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 6px 10px;
+        box-shadow: var(--shadow);
+        font-size: 12px;
+        min-height: 38px;
+        min-width: 0;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+      }
+      .nordic-top-ribbon .ops-mini-card > div:first-child {
+        display: flex;
+        align-items: baseline;
+        gap: 6px;
+        flex: 1 1 auto;
+        min-width: 0;
+        overflow: hidden;
+      }
+      .nordic-top-ribbon .ops-mini-card > div:first-child > div:first-child {
+        font-size: 12px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        min-width: 0;
+        flex: 0 1 auto;
+      }
+      .nordic-top-ribbon .ops-mini-card > div:first-child > div:nth-child(2) {
+        white-space: nowrap;
+        flex-shrink: 0;
+        font-size: 12.5px;
+      }
+      .nordic-top-ribbon .ops-mini-card .item-meta { display: none; }
+      .nordic-top-ribbon .ops-mini-card button,
+      .nordic-top-ribbon .ops-mini-card .tag {
+        font-size: 12px;
+        padding: 2px 8px;
+        min-height: 24px;
+        flex-shrink: 0;
+        white-space: nowrap;
+      }
+      .ops-mini-card.warn-red { border-left: 3px solid var(--red); background: #FFFCFC; }
+      .ops-mini-card.warn-amber { border-left: 3px solid var(--amber); background: #FFFDF8; }
+      .ops-mini-card.warn-ok { border-left: 3px solid var(--green); }
+    }
+
+    @layer components {
+      /* ==================== 主面板與全工作卡片樣式 ==================== */
+      html body .panel {
+        background: #FFFFFF;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        overflow: hidden;
+      }
+      html body .panel-hd {
+        background: #FFFFFF;
+        border-bottom: 1px solid #EEF2F6;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      html body .panel-hd h3 {
+        margin: 0;
+        font-size: 13.5px;
+        font-weight: 700;
+        color: var(--text);
+      }
+
+      html body .card-prog-bg {
+        position: relative;
+        overflow: hidden;
+        background: #FFFFFF;
+        border: 1px solid #E5E9F0;
+        border-radius: 9px;
+        isolation: isolate;
+        transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
+      }
+      html body .card-prog-bg:hover {
+        border-color: #CBD5E1;
+        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+        transform: translateY(-1px);
+      }
+      html body .card-prog-bg::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        width: var(--prog-pct, 0%);
+        background: linear-gradient(90deg, var(--prog-bg-start, rgba(37, 99, 235, 0.05)) 0%, var(--prog-bg-end, rgba(37, 99, 235, 0.13)) 100%);
+        border-right: var(--prog-edge, 1px solid rgba(30, 58, 95, 0.16));
+        z-index: -1;
+        transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s ease;
         pointer-events: none;
       }
-    }
-
-    .ns-collapse-btn {
-      margin-left: auto;
-      min-height: 26px !important;
-      width: 26px;
-      padding: 0 !important;
-      border-radius: 6px !important;
-      border: 1px solid transparent !important;
-      background: transparent !important;
-      color: #64748B !important;
-      font-size: 13px !important;
-      flex-shrink: 0;
-    }
-    .ns-collapse-btn:hover {
-      background: #F1F5F9 !important;
-      color: var(--primary) !important;
-      border-color: var(--border) !important;
-    }
-
-    .nt-sidebar-toggle {
-      display: inline-flex !important;
-      align-items: center;
-      gap: 5px;
-      min-height: 32px !important;
-      padding: 4px 9px !important;
-      border-radius: 7px !important;
-      background: #FFFFFF !important;
-      border: 1px solid #DCE3EC !important;
-      color: #334155 !important;
-      font-size: 12px !important;
-      font-weight: 600 !important;
-      white-space: nowrap;
-      cursor: pointer;
-    }
-    .nt-sidebar-toggle:hover {
-      background: #F8FAFC !important;
-      border-color: #94A3B8 !important;
-      color: var(--primary) !important;
-    }
-    .nt-sidebar-toggle.is-collapsed {
-      background: var(--primary-soft) !important;
-      border-color: #93B4D4 !important;
-      color: var(--primary) !important;
-    }
-
-    #nordic-main-col {
-      min-width: 0;
-      display: flex;
-      flex-direction: column;
-    }
-
-    /* 桌機戰情室「一屏全覽免往下捲動」(>= 1024px) */
-    @media (min-width: 1024px) {
-      html.nordic-one-screen,
-      body.nordic-one-screen {
-        height: 100% !important;
-        overflow: hidden !important;
+      html body .card-prog-bg::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        height: 3px;
+        width: var(--prog-pct, 0%);
+        background: var(--prog-bar, #1E3A5F);
+        z-index: 1;
+        transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        pointer-events: none;
       }
-      body.nordic-one-screen #app-shell {
-        height: 100vh !important;
-        height: 100dvh !important;
-        overflow: hidden !important;
+      html body .card-prog-bg.prog-edge-none::before { border-right: none; }
+
+      html body .card-prog-bg.tone-red {
+        border-left: 3.5px solid #DC2626;
+        --prog-bg-start: rgba(220, 38, 38, 0.05);
+        --prog-bg-end: rgba(220, 38, 38, 0.14);
+        --prog-bar: #DC2626;
+        --prog-edge: 1px solid rgba(220, 38, 38, 0.22);
       }
-      body.nordic-one-screen #nordic-main-col {
-        height: 100vh !important;
-        height: 100dvh !important;
-        overflow: hidden !important;
+      html body .card-prog-bg.tone-amber {
+        border-left: 3.5px solid #D97706;
+        --prog-bg-start: rgba(217, 119, 6, 0.06);
+        --prog-bg-end: rgba(217, 119, 6, 0.15);
+        --prog-bar: #D97706;
+        --prog-edge: 1px solid rgba(217, 119, 6, 0.24);
       }
-      body.nordic-one-screen #main-view {
-        flex: 1 1 auto !important;
-        min-height: 0 !important;
-        display: flex !important;
-        flex-direction: column !important;
-        overflow: hidden !important;
-        padding: 10px 16px 12px !important;
-        max-width: 100% !important;
+      html body .card-prog-bg.tone-blue {
+        border-left: 3.5px solid #1E3A5F;
+        --prog-bg-start: rgba(30, 58, 95, 0.05);
+        --prog-bg-end: rgba(37, 99, 235, 0.12);
+        --prog-bar: #1E3A5F;
+        --prog-edge: 1px solid rgba(30, 58, 95, 0.18);
       }
-      body.nordic-one-screen .dash-grid,
-      body.nordic-one-screen.dash-lock .dash-grid {
-        flex: 1 1 auto !important;
-        min-height: 0 !important;
-        overflow: hidden !important;
-        display: grid !important;
-        grid-template-columns: minmax(250px, 1.02fr) minmax(380px, 1.58fr) minmax(250px, 0.98fr) !important;
-        gap: 12px !important;
-        align-items: stretch !important;
+      html body .card-prog-bg.tone-green {
+        border-left: 3.5px solid #059669;
+        --prog-bg-start: rgba(5, 150, 105, 0.05);
+        --prog-bg-end: rgba(5, 150, 105, 0.14);
+        --prog-bar: #059669;
+        --prog-edge: 1px solid rgba(5, 150, 105, 0.22);
       }
-      body.nordic-one-screen .dash-grid > div:first-child {
-        display: flex !important;
-        flex-direction: column !important;
-        gap: 10px !important;
-        min-height: 0 !important;
-        height: 100% !important;
-        overflow: hidden !important;
+
+      .card-prog-bg button:not(.btn-primary):not(.btn-success):not(.btn-danger),
+      .card-prog-bg a.btn-xs {
+        background: rgba(255, 255, 255, 0.96);
+        border: 1px solid #DCE3EC;
+        color: #334155;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
       }
-      body.nordic-one-screen .dash-grid > div:first-child > .panel {
-        flex: 1 1 0 !important;
-        min-height: 0 !important;
-        display: flex !important;
-        flex-direction: column !important;
-        margin-bottom: 0 !important;
+      .card-prog-bg button:not(.btn-primary):not(.btn-success):not(.btn-danger):hover,
+      .card-prog-bg a.btn-xs:hover {
+        background: #FFFFFF;
+        border-color: #94A3B8;
       }
-      body.nordic-one-screen .dash-grid > .panel {
-        height: 100% !important;
-        min-height: 0 !important;
-        display: flex !important;
-        flex-direction: column !important;
-        margin-bottom: 0 !important;
+
+      html body .alert-item, html body .routine-item, html body .memo-item {
+        padding: 9px 11px;
+        margin-bottom: 8px;
+        border-radius: 9px;
+        font-size: 12.5px;
       }
-      body.nordic-one-screen .dash-grid .panel-hd {
-        flex-shrink: 0 !important;
-        padding: 9px 12px !important;
+      html body .item-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+      html body .prog-pill {
+        background: rgba(255, 255, 255, 0.94);
+        border: 1px solid #DCE3EC;
+        color: #1E293B;
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 12px;
+        font-weight: 700;
+        padding: 1px 7px;
+        border-radius: 999px;
       }
-      body.nordic-one-screen .dash-grid .panel-bd {
-        flex: 1 1 auto !important;
-        min-height: 0 !important;
-        max-height: none !important;
-        overflow-y: auto !important;
-        padding: 9px 11px !important;
+
+      html body .tag { border-radius: 5px; padding: 1px 6px; font-size: 12px; font-weight: 600; }
+      html body .tag-red { background: #FEE2E2; color: #B91C1C; }
+      html body .tag-amber { background: #FEF3C7; color: #B45309; }
+      html body .tag-green { background: #DCFCE7; color: #047857; }
+      html body .tag-blue { background: #EFF4F9; color: #1E3A5F; }
+      html body .tag-gray { background: #F1F5F9; color: #475569; }
+
+      .nordic-seg {
+        display: inline-flex;
+        background: #F1F5F9;
+        padding: 2px;
+        border-radius: 7px;
+        gap: 2px;
+        border: 1px solid #E2E8F0;
       }
-      body.nordic-one-screen .dash-grid > .panel:last-child > .panel-bd {
-        display: flex !important;
-        flex-direction: column !important;
-        overflow: hidden !important;
+      .nordic-seg button {
+        min-height: 24px;
+        padding: 2px 8px;
+        font-size: 12px;
+        font-weight: 600;
+        border: none;
+        background: transparent;
+        color: #64748B;
+        border-radius: 5px;
+        box-shadow: none;
       }
-      body.nordic-one-screen .dash-grid > .panel:last-child .memo-quick {
-        flex-shrink: 0 !important;
+      .nordic-seg button.active {
+        background: #FFFFFF;
+        color: var(--primary);
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
       }
-      body.nordic-one-screen .dash-grid > .panel:last-child .memo-quick + div {
-        flex: 1 1 auto !important;
-        min-height: 0 !important;
-        max-height: none !important;
-        overflow-y: auto !important;
+
+      .rtn-inline-steps { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
+      .rtn-step-chip {
+        display: inline-flex; align-items: center; gap: 5px;
+        background: rgba(255, 255, 255, 0.94); border: 1px solid #DCE3EC;
+        border-radius: 6px; padding: 3px 7px; font-size: 12px; color: #334155; cursor: pointer;
+      }
+      .rtn-step-chip.done { color: #94A3B8; text-decoration: line-through; }
+      .rtn-step-chip input { accent-color: var(--primary); }
+
+      /* 8 號時間軸視圖 */
+      .tl-group-lbl {
+        font-size: 12px; font-weight: 700; color: var(--muted);
+        margin: 8px 0 6px; display: flex; align-items: center; gap: 8px;
+      }
+      .tl-group-lbl:first-child { margin-top: 0; }
+      .tl-group-lbl::after { content: ""; flex: 1; height: 1px; background: #E5E9F0; }
+      .tl-row {
+        display: grid;
+        grid-template-columns: 84px 1fr auto;
+        gap: 10px;
+        align-items: center;
+        padding: 8px 11px;
+        margin-bottom: 7px;
+        cursor: pointer;
+      }
+      .tl-date-anchor {
+        text-align: center;
+        border-right: 2px solid #CBD5E1;
+        padding-right: 8px;
+        white-space: nowrap;
+      }
+      .tone-red .tl-date-anchor { border-right-color: #DC2626; }
+      .tone-amber .tl-date-anchor { border-right-color: #D97706; }
+      .tone-blue .tl-date-anchor { border-right-color: #1E3A5F; }
+      .tone-green .tl-date-anchor { border-right-color: #059669; }
+      .tl-date-md { font-size: 14px; font-weight: 800; color: var(--text); line-height: 1.15; }
+      .tl-date-sub { font-size: 12px; color: var(--muted); margin-top: 1px; }
+      .tl-body { min-width: 0; }
+      .tl-title { font-size: 12.5px; font-weight: 700; color: var(--text); margin-top: 2px; line-height: 1.35; }
+      .nordic-inline-btn { min-height: 27px; padding: 2px 8px; }
+
+      /* 右欄漸進揭露 Memo 快填 */
+      html body .memo-quick {
+        background: #F8FAFC;
+        border: 1px solid var(--border);
+        border-radius: 9px;
+        padding: 8px;
+        margin-bottom: 8px;
+        gap: 6px;
+      }
+      .memo-quick-top { display: flex; flex-direction: column; gap: 6px; }
+      .memo-quick-bar { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+      html body .memo-quick input[type="text"] {
+        width: 100%; border: 1px solid #DCE3EC; background: #FFFFFF;
+        border-radius: 7px; padding: 6px 9px; font-size: 12.5px;
+      }
+      .memo-quick-extra { display: flex; flex-direction: column; gap: 5px; padding-top: 6px; border-top: 1px dashed #DCE3EC; }
+      .memo-date-chips { display: flex; gap: 4px; flex-wrap: wrap; }
+      .memo-date-chip {
+        min-height: 22px; padding: 1px 7px; font-size: 12px;
+        border-radius: 99px; background: #FFFFFF; border: 1px solid #DCE3EC; color: #475569;
+      }
+      .memo-item.done { opacity: 0.72; }
+
+      /* 表格與彈窗 */
+      html body th { background: #F8FAFC; color: #475569; font-size: 12px; border-bottom: 1px solid var(--border); }
+      html body td { border-bottom-color: #EEF2F6; }
+      html body tr:hover td { background: #F8FAFC; }
+      html body .modal { border-radius: 14px; border: 1px solid var(--border); box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22); }
+      html body .modal-hd, html body .modal-ft { background: #F8FAFC; }
+
+      #nordic-drawer-backdrop { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.42); z-index: 75; }
+      #nordic-drawer-backdrop.open { display: block; }
+
+      @media (max-width: 1240px) and (min-width: 1024px) {
+        .nordic-top-ribbon { grid-template-columns: 1fr; gap: 6px; }
+      }
+
+      /* 手機與平板響應式 (< 1024px) */
+      @media (max-width: 1023px) {
+        html body #app-shell { grid-template-columns: 1fr; }
+        #nordic-sidebar {
+          position: fixed; left: 0; top: 0; bottom: 0; width: 272px;
+          transform: translateX(-105%); transition: transform 0.22s ease;
+          box-shadow: 8px 0 30px rgba(15, 23, 42, 0.16);
+        }
+        #nordic-sidebar.mobile-open { transform: translateX(0); }
+        html body .nt-mobile-menu-btn { display: inline-flex; }
+        html body .container { padding: 12px 12px 36px; }
+        .nordic-top-ribbon { grid-template-columns: 1fr; }
+        .nordic-top-ribbon .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+        .nordic-top-ribbon .ops-strip { grid-template-columns: 1fr; }
+        html body .dash-grid { grid-template-columns: 1fr; }
       }
     }
 
-    /* 細緻內捲軸（僅在單一面板項目超多時優雅浮現） */
-    #nordic-sidebar::-webkit-scrollbar,
-    .panel-bd::-webkit-scrollbar,
-    .memo-quick + div::-webkit-scrollbar { width: 5px; height: 5px; }
-    #nordic-sidebar::-webkit-scrollbar-thumb,
-    .panel-bd::-webkit-scrollbar-thumb,
-    .memo-quick + div::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 99px; }
-
-    /* ==================== 左側北歐側欄 ==================== */
-    .ns-brand {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      padding: 2px 6px 10px;
-      border-bottom: 1px solid #EEF2F6;
-      margin-bottom: 8px;
-    }
-    .ns-logo {
-      width: 30px;
-      height: 30px;
-      border-radius: 8px;
-      background: var(--primary);
-      color: #FFFFFF;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 800;
-      font-size: 14px;
-      flex-shrink: 0;
-    }
-    .ns-school-name {
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--text);
-      line-height: 1.25;
-    }
-    .ns-sub {
-      font-size: 11px;
-      color: var(--muted);
-    }
-
-    /* 側欄主導覽（緊湊高效率，確保 7 項＋行事曆＋傳送門一屏全見） */
-    #nordic-sidebar .nav-tabs-wrap {
-      position: static !important;
-      background: transparent !important;
-      border: none !important;
-      margin-bottom: 8px;
-    }
-    #nordic-sidebar .nav-tabs-wrap::after { display: none !important; }
-    #nordic-sidebar .nav-tabs {
-      display: flex !important;
-      flex-direction: column !important;
-      gap: 2px !important;
-      padding: 0 !important;
-      background: transparent !important;
-      border: none !important;
-      overflow: visible !important;
-    }
-    #nordic-sidebar .nav-tab {
-      width: 100%;
-      justify-content: flex-start !important;
-      text-align: left;
-      padding: 5px 9px !important;
-      min-height: 31px !important;
-      border-radius: 7px !important;
-      border: none !important;
-      color: #475569 !important;
-      font-size: 12.5px !important;
-      font-weight: 500 !important;
-      background: transparent !important;
-      gap: 7px;
-    }
-    #nordic-sidebar .nav-tab:hover { background: #F1F5F9 !important; color: var(--text) !important; }
-    #nordic-sidebar .nav-tab.active {
-      background: var(--primary-soft) !important;
-      color: var(--primary) !important;
-      font-weight: 700 !important;
-    }
-    .tab-cnt-badge {
-      margin-left: auto;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-width: 18px;
-      height: 17px;
-      padding: 0 5px;
-      border-radius: 999px;
-      font-size: 10.5px !important;
-      font-weight: 700;
-      background: #E2E8F0;
-      color: #475569;
-    }
-    .nav-tab.active .tab-cnt-badge { background: var(--primary); color: #FFFFFF; }
-    .tab-cnt-badge.red { background: #FEE2E2; color: #B91C1C; }
-    .nav-tab.active .tab-cnt-badge.red { background: #DC2626; color: #FFFFFF; }
-
-    /* ==================== 8 號風格迷你行事曆（內嵌側欄，一鍵開合不佔右區高度） ==================== */
-    #nordic-side-calendar {
-      background: var(--cal-sand);
-      border: 1px solid var(--cal-sand-border);
-      border-radius: 10px;
-      padding: 8px 9px;
-      margin: 6px 0 8px;
-    }
-    #nordic-side-calendar.collapsed { display: none !important; }
-    .ncal-hd {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 5px;
-    }
-    .ncal-title {
-      font-size: 12px;
-      font-weight: 800;
-      color: #1E293B;
-    }
-    .ncal-nav {
-      display: flex;
-      gap: 3px;
-    }
-    .ncal-nav button {
-      min-height: 22px !important;
-      padding: 1px 6px !important;
-      font-size: 11px !important;
-      border-radius: 5px;
-      border: 1px solid var(--cal-sand-border);
-      background: #FFFFFF;
-      color: #475569;
-    }
-    .ncal-nav button:hover { background: var(--primary-soft); color: var(--primary); }
-    .ncal-weekdays {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      text-align: center;
-      font-size: 10px;
-      font-weight: 700;
-      color: #78716C;
-      margin-bottom: 2px;
-    }
-    .ncal-days {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 1px;
-    }
-    .ncal-day {
-      border: 1px solid transparent;
-      background: transparent;
-      border-radius: 6px;
-      min-height: 24px !important;
-      padding: 1px 0 !important;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 1px;
-      font-size: 11px !important;
-      font-weight: 500;
-      color: #334155;
-      cursor: pointer;
-    }
-    .ncal-day:hover { background: rgba(255,255,255,0.8); }
-    .ncal-day.other-m { opacity: 0.32; }
-    .ncal-day.is-today {
-      background: #FFFFFF;
-      color: var(--primary);
-      font-weight: 800;
-      border-color: #93B4D4;
-    }
-    .ncal-day.is-selected {
-      background: var(--primary) !important;
-      color: #FFFFFF !important;
-      font-weight: 800;
-    }
-    .ncal-day.is-selected .ncal-dot { background: #FFFFFF !important; }
-    .ncal-dots { display: flex; gap: 2px; height: 4px; align-items: center; }
-    .ncal-dot { width: 4px; height: 4px; border-radius: 50%; }
-    .ncal-dot.red { background: #DC2626; }
-    .ncal-dot.amber { background: #D97706; }
-    .ncal-dot.blue { background: #2563EB; }
-    .ncal-dot.green { background: #059669; }
-    .ncal-filter-bar {
-      margin-top: 6px;
-      padding-top: 5px;
-      border-top: 1px dashed var(--cal-sand-border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 11px;
-      color: var(--primary);
-      font-weight: 700;
-    }
-    .ncal-filter-bar button {
-      min-height: 22px !important;
-      padding: 1px 6px !important;
-      font-size: 10.5px !important;
-      background: #FFFFFF !important;
-      border: 1px solid #CBD5E1 !important;
-    }
-
-    /* 側欄精巧傳送門（雙欄緊湊晶片，不佔高） */
-    #nordic-sidebar .portal-bar {
-      background: transparent !important;
-      border: none !important;
-      border-top: 1px solid #EEF2F6 !important;
-      padding: 8px 0 4px !important;
-      display: flex !important;
-      flex-wrap: wrap !important;
-      align-items: center !important;
-      gap: 4px !important;
-      overflow: visible !important;
-    }
-    #nordic-sidebar .portal-bar > span {
-      width: 100%;
-      font-size: 10.5px !important;
-      font-weight: 700 !important;
-      color: #94A3B8 !important;
-      padding: 0 4px 2px !important;
-    }
-    #nordic-sidebar .portal-chip {
-      background: #F8FAFC !important;
-      color: #475569 !important;
-      border: 1px solid #E5E9F0 !important;
-      border-radius: 6px !important;
-      padding: 3px 7px !important;
-      font-size: 11px !important;
-      font-weight: 500;
-      min-height: 24px !important;
-    }
-    #nordic-sidebar .portal-chip:hover {
-      background: var(--primary-soft) !important;
-      border-color: #93B4D4 !important;
-      color: var(--primary) !important;
-      text-decoration: none !important;
-    }
-    #nordic-sidebar .portal-bar button:not(.portal-mobile-toggle) {
-      margin-left: auto !important;
-      background: #FFFFFF !important;
-      color: #64748B !important;
-      border: 1px solid var(--border) !important;
-      min-height: 24px !important;
-      padding: 1px 7px !important;
-      font-size: 10.5px !important;
-      border-radius: 6px !important;
-    }
-    #nordic-sidebar .portal-mobile-toggle { display: none !important; }
-
-    /* 側欄底部雲端狀態 */
-    .ns-footer {
-      margin-top: 6px;
-      padding-top: 8px;
-      border-top: 1px solid #EEF2F6;
-    }
-    .ns-footer .sync-pill {
-      width: 100%;
-      justify-content: flex-start;
-      background: #F8FAFC !important;
-      color: #334155 !important;
-      border: 1px solid var(--border) !important;
-      border-radius: 7px !important;
-      padding: 5px 9px !important;
-      font-size: 11.5px !important;
-      font-weight: 600;
-    }
-    .ns-footer .sync-pill.is-synced { background: #ECFDF5 !important; border-color: #A7F3D0 !important; color: #065F46 !important; }
-    .ns-footer .sync-pill.is-err { background: #FEF2F2 !important; border-color: #FECACA !important; color: #991B1B !important; }
-
-    /* ==================== 頂部單行極簡操作列 ==================== */
-    #nordic-main-col .topbar {
-      flex-shrink: 0;
-      background: #FFFFFF !important;
-      color: var(--text) !important;
-      border-bottom: 1px solid var(--border) !important;
-      padding: 8px 16px !important;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    .topbar .brand {
-      color: var(--text) !important;
-      display: flex;
-      align-items: center;
-      gap: 9px;
-    }
-    .nt-greet-title {
-      font-size: 15.5px;
-      font-weight: 800;
-      color: var(--text);
-      line-height: 1.2;
-    }
-    .nt-greet-sub {
-      font-size: 11.5px;
-      color: var(--muted);
-    }
-    .nt-mobile-menu-btn {
-      display: none !important;
-      min-height: 34px !important;
-      padding: 4px 10px !important;
-    }
-    .topbar .top-actions { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
-    #global-search {
-      background: #F8FAFC !important;
-      color: var(--text) !important;
-      border: 1px solid #DCE3EC !important;
-      border-radius: 8px !important;
-      padding: 5px 10px !important;
-      width: 195px !important;
-      min-height: 32px;
-      font-size: 12.5px;
-    }
-    #global-search:focus {
-      outline: none;
-      background: #FFFFFF !important;
-      border-color: var(--primary) !important;
-      box-shadow: 0 0 0 2px rgba(30, 58, 95, 0.12);
-    }
-    .topbar button {
-      background: #FFFFFF !important;
-      color: #334155 !important;
-      border: 1px solid #DCE3EC !important;
-      min-height: 32px !important;
-      padding: 4px 10px !important;
-      font-size: 12px !important;
-      border-radius: 7px !important;
-    }
-    .topbar button:hover { background: #F8FAFC !important; border-color: #CBD5E1 !important; }
-    .topbar button.btn-primary, .btn-primary {
-      background: var(--primary) !important;
-      color: #FFFFFF !important;
-      border-color: var(--primary) !important;
-    }
-    .topbar button.btn-primary:hover, .btn-primary:hover { background: var(--primary-hover) !important; }
-    .topbar button.btn-cal-active {
-      background: var(--cal-sand) !important;
-      color: #78350F !important;
-      border-color: #D6C7A9 !important;
-    }
-    .topbar button.queue-badge { background: #DC2626 !important; color: #FFFFFF !important; border-color: #B91C1C !important; }
-    .btn-success { background: #059669 !important; color: #FFFFFF !important; border-color: #059669 !important; }
-    .btn-success:hover { background: #047857 !important; }
-    .btn-danger { background: #FFFFFF !important; color: #DC2626 !important; border: 1px solid #FECACA !important; }
-    .btn-danger:hover { background: #FEF2F2 !important; }
-    #btn-fit-mode { display: none !important; }
-
-    /* ==================== 頂部超薄雙列狀態帶（38px KPI 橫條 ＋ 40px 維運橫條 ＝ 共 84px，零斷行！） ==================== */
-    .nordic-top-ribbon {
-      flex-shrink: 0;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      margin-bottom: 10px;
-    }
-    .nordic-top-ribbon .kpi-grid {
-      display: grid !important;
-      grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-      gap: 8px !important;
-      margin-bottom: 0 !important;
-    }
-    .nordic-top-ribbon .kpi-card {
-      background: #FFFFFF !important;
-      border: 1px solid var(--border) !important;
-      border-radius: 8px !important;
-      padding: 6px 12px !important;
-      box-shadow: var(--shadow) !important;
-      min-height: 36px;
-      min-width: 0;
-    }
-    .nordic-top-ribbon .kpi-card > div {
-      width: 100%;
-      display: flex !important;
-      align-items: center !important;
-      justify-content: space-between !important;
-      gap: 8px;
-      min-width: 0;
-    }
-    .nordic-top-ribbon .kpi-card > span { display: none !important; }
-    .nordic-top-ribbon .kpi-label {
-      font-size: 12px !important;
-      color: #475569 !important;
-      font-weight: 600 !important;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .nordic-top-ribbon .kpi-val {
-      font-size: 18px !important;
-      font-weight: 800 !important;
-      line-height: 1 !important;
-      margin-top: 0 !important;
-      flex-shrink: 0;
-    }
-    .kpi-card.kpi-red { border-left: 3px solid var(--red) !important; }
-    .kpi-card.kpi-amber { border-left: 3px solid var(--amber) !important; }
-    .kpi-card.kpi-blue { border-left: 3px solid var(--primary) !important; }
-    .kpi-card.kpi-green { border-left: 3px solid var(--green) !important; }
-
-    .nordic-top-ribbon .ops-strip {
-      display: grid !important;
-      grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-      gap: 8px !important;
-      margin-bottom: 0 !important;
-    }
-    .nordic-top-ribbon .ops-mini-card {
-      background: #FFFFFF !important;
-      border: 1px solid var(--border) !important;
-      border-radius: 8px !important;
-      padding: 6px 10px !important;
-      box-shadow: var(--shadow) !important;
-      font-size: 12px !important;
-      min-height: 38px;
-      min-width: 0;
-      overflow: hidden;
-      display: flex !important;
-      align-items: center !important;
-      justify-content: space-between !important;
-      gap: 6px !important;
-    }
-    .nordic-top-ribbon .ops-mini-card > div:first-child {
-      display: flex;
-      align-items: baseline;
-      gap: 6px;
-      flex: 1 1 auto;
-      min-width: 0;
-      overflow: hidden;
-    }
-    .nordic-top-ribbon .ops-mini-card > div:first-child > div:first-child {
-      font-size: 11.5px !important;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      min-width: 0;
-      flex: 0 1 auto;
-    }
-    .nordic-top-ribbon .ops-mini-card > div:first-child > div:nth-child(2) {
-      white-space: nowrap;
-      flex-shrink: 0;
-      font-size: 12.5px !important;
-    }
-    .nordic-top-ribbon .ops-mini-card .item-meta { display: none !important; }
-    .nordic-top-ribbon .ops-mini-card button,
-    .nordic-top-ribbon .ops-mini-card .tag {
-      font-size: 11px !important;
-      padding: 2px 8px !important;
-      min-height: 24px !important;
-      flex-shrink: 0;
-      white-space: nowrap;
-    }
-    .ops-mini-card.warn-red { border-left: 3px solid var(--red) !important; background: #FFFCFC !important; }
-    .ops-mini-card.warn-amber { border-left: 3px solid var(--amber) !important; background: #FFFDF8 !important; }
-    .ops-mini-card.warn-ok { border-left: 3px solid var(--green) !important; }
-
-    /* ==================== 主面板樣式 ==================== */
-    .panel {
-      background: #FFFFFF !important;
-      border: 1px solid var(--border) !important;
-      border-radius: var(--radius) !important;
-      box-shadow: var(--shadow) !important;
-      overflow: hidden;
-    }
-    .panel-hd {
-      background: #FFFFFF !important;
-      border-bottom: 1px solid #EEF2F6 !important;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-    .panel-hd h3 {
-      margin: 0;
-      font-size: 13.5px !important;
-      font-weight: 700 !important;
-      color: var(--text) !important;
-    }
-
-    /* ==================== 全工作卡片背景工作進度條（漸層柔和 ＋ 3px 進度底線 ＋ 實白按鈕） ==================== */
-    .card-prog-bg {
-      position: relative !important;
-      overflow: hidden !important;
-      background: #FFFFFF !important;
-      border: 1px solid #E5E9F0 !important;
-      border-radius: 9px !important;
-      isolation: isolate;
-      transition: transform 0.14s ease, box-shadow 0.14s ease, border-color 0.14s ease;
-    }
-    .card-prog-bg:hover {
-      border-color: #CBD5E1 !important;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06) !important;
-      transform: translateY(-1px);
-    }
-    .card-prog-bg::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      width: var(--prog-pct, 0%);
-      background: linear-gradient(90deg, var(--prog-bg-start, rgba(37, 99, 235, 0.05)) 0%, var(--prog-bg-end, rgba(37, 99, 235, 0.13)) 100%) !important;
-      border-right: var(--prog-edge, 1px solid rgba(30, 58, 95, 0.16)) !important;
-      z-index: -1;
-      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s ease;
-      pointer-events: none;
-    }
-    .card-prog-bg::after {
-      content: "";
-      position: absolute;
-      left: 0;
-      bottom: 0;
-      height: 3px !important;
-      width: var(--prog-pct, 0%);
-      background: var(--prog-bar, #1E3A5F) !important;
-      z-index: 1;
-      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-      pointer-events: none;
-    }
-    .card-prog-bg.prog-edge-none::before { border-right: none !important; }
-
-    .tone-red {
-      border-left: 3.5px solid #DC2626 !important;
-      --prog-bg-start: rgba(220, 38, 38, 0.05);
-      --prog-bg-end: rgba(220, 38, 38, 0.14);
-      --prog-bar: #DC2626;
-      --prog-edge: 1px solid rgba(220, 38, 38, 0.22);
-    }
-    .tone-amber {
-      border-left: 3.5px solid #D97706 !important;
-      --prog-bg-start: rgba(217, 119, 6, 0.06);
-      --prog-bg-end: rgba(217, 119, 6, 0.15);
-      --prog-bar: #D97706;
-      --prog-edge: 1px solid rgba(217, 119, 6, 0.24);
-    }
-    .tone-blue {
-      border-left: 3.5px solid #1E3A5F !important;
-      --prog-bg-start: rgba(30, 58, 95, 0.05);
-      --prog-bg-end: rgba(37, 99, 235, 0.12);
-      --prog-bar: #1E3A5F;
-      --prog-edge: 1px solid rgba(30, 58, 95, 0.18);
-    }
-    .tone-green {
-      border-left: 3.5px solid #059669 !important;
-      --prog-bg-start: rgba(5, 150, 105, 0.05);
-      --prog-bg-end: rgba(5, 150, 105, 0.14);
-      --prog-bar: #059669;
-      --prog-edge: 1px solid rgba(5, 150, 105, 0.22);
-    }
-
-    .card-prog-bg button:not(.btn-primary):not(.btn-success):not(.btn-danger),
-    .card-prog-bg a.btn-xs {
-      background: rgba(255, 255, 255, 0.96) !important;
-      border: 1px solid #DCE3EC !important;
-      color: #334155 !important;
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-    }
-    .card-prog-bg button:not(.btn-primary):not(.btn-success):not(.btn-danger):hover,
-    .card-prog-bg a.btn-xs:hover {
-      background: #FFFFFF !important;
-      border-color: #94A3B8 !important;
-    }
-
-    .alert-item, .routine-item, .memo-item {
-      padding: 9px 11px !important;
-      margin-bottom: 8px !important;
-      border-radius: 9px !important;
-      font-size: 12.5px !important;
-    }
-    .item-meta { font-size: 11.5px !important; color: var(--muted) !important; margin-top: 2px; }
-    .prog-pill {
-      background: rgba(255, 255, 255, 0.94) !important;
-      border: 1px solid #DCE3EC !important;
-      color: #1E293B !important;
-      font-family: "IBM Plex Mono", monospace;
-      font-size: 11px !important;
-      font-weight: 700 !important;
-      padding: 1px 7px !important;
-      border-radius: 999px !important;
-    }
-
-    .tag { border-radius: 5px !important; padding: 1px 6px !important; font-size: 11px !important; font-weight: 600 !important; }
-    .tag-red { background: #FEE2E2 !important; color: #B91C1C !important; }
-    .tag-amber { background: #FEF3C7 !important; color: #B45309 !important; }
-    .tag-green { background: #DCFCE7 !important; color: #047857 !important; }
-    .tag-blue { background: #EFF4F9 !important; color: #1E3A5F !important; }
-    .tag-gray { background: #F1F5F9 !important; color: #475569 !important; }
-
-    /* 分段控制器（待辦卡片 ↔ 時間軸 ＋ 狀態篩選） */
-    .nordic-seg {
-      display: inline-flex;
-      background: #F1F5F9;
-      padding: 2px;
-      border-radius: 7px;
-      gap: 2px;
-      border: 1px solid #E2E8F0;
-    }
-    .nordic-seg button {
-      min-height: 24px !important;
-      padding: 2px 8px !important;
-      font-size: 11.5px !important;
-      font-weight: 600 !important;
-      border: none !important;
-      background: transparent !important;
-      color: #64748B !important;
-      border-radius: 5px !important;
-      box-shadow: none !important;
-    }
-    .nordic-seg button.active {
-      background: #FFFFFF !important;
-      color: var(--primary) !important;
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08) !important;
-    }
-
-    .rtn-inline-steps { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
-    .rtn-step-chip {
-      display: inline-flex; align-items: center; gap: 5px;
-      background: rgba(255, 255, 255, 0.94); border: 1px solid #DCE3EC;
-      border-radius: 6px; padding: 3px 7px; font-size: 11.5px; color: #334155; cursor: pointer;
-    }
-    .rtn-step-chip.done { color: #94A3B8; text-decoration: line-through; }
-    .rtn-step-chip input { accent-color: var(--primary); }
-
-    /* 8 號時間軸視圖 */
-    .tl-group-lbl {
-      font-size: 11px; font-weight: 700; color: var(--muted);
-      margin: 8px 0 6px; display: flex; align-items: center; gap: 8px;
-    }
-    .tl-group-lbl:first-child { margin-top: 0; }
-    .tl-group-lbl::after { content: ""; flex: 1; height: 1px; background: #E5E9F0; }
-    .tl-row {
-      display: grid;
-      grid-template-columns: 84px 1fr auto;
-      gap: 10px;
-      align-items: center;
-      padding: 8px 11px !important;
-      margin-bottom: 7px !important;
-      cursor: pointer;
-    }
-    .tl-date-anchor {
-      text-align: center;
-      border-right: 2px solid #CBD5E1;
-      padding-right: 8px;
-      white-space: nowrap;
-    }
-    .tone-red .tl-date-anchor { border-right-color: #DC2626; }
-    .tone-amber .tl-date-anchor { border-right-color: #D97706; }
-    .tone-blue .tl-date-anchor { border-right-color: #1E3A5F; }
-    .tone-green .tl-date-anchor { border-right-color: #059669; }
-    .tl-date-md { font-size: 14px; font-weight: 800; color: var(--text); line-height: 1.15; }
-    .tl-date-sub { font-size: 10.5px; color: var(--muted); margin-top: 1px; }
-    .tl-body { min-width: 0; }
-    .tl-title { font-size: 12.5px; font-weight: 700; color: var(--text); margin-top: 2px; line-height: 1.35; }
-
-    /* 右欄漸進揭露 Memo 快填 */
-    .memo-quick {
-      background: #F8FAFC !important;
-      border: 1px solid var(--border) !important;
-      border-radius: 9px !important;
-      padding: 8px !important;
-      margin-bottom: 8px !important;
-      gap: 6px !important;
-    }
-    .memo-quick-top { display: flex; flex-direction: column; gap: 6px; }
-    .memo-quick-bar { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-    .memo-quick input[type="text"] {
-      width: 100%; border: 1px solid #DCE3EC !important; background: #FFFFFF !important;
-      border-radius: 7px !important; padding: 6px 9px !important; font-size: 12.5px !important;
-    }
-    .memo-quick-extra { display: flex; flex-direction: column; gap: 5px; padding-top: 6px; border-top: 1px dashed #DCE3EC; }
-    .memo-quick-extra.collapsed { display: none !important; }
-    .memo-date-chips { display: flex; gap: 4px; flex-wrap: wrap; }
-    .memo-date-chip {
-      min-height: 22px !important; padding: 1px 7px !important; font-size: 10.5px !important;
-      border-radius: 99px !important; background: #FFFFFF !important; border: 1px solid #DCE3EC !important; color: #475569 !important;
-    }
-    .memo-item.done { opacity: 0.72; }
-
-    /* 表格與彈窗 */
-    th { background: #F8FAFC !important; color: #475569 !important; font-size: 12px; border-bottom: 1px solid var(--border) !important; }
-    td { border-bottom-color: #EEF2F6 !important; }
-    tr:hover td { background: #F8FAFC !important; }
-    .modal { border-radius: 14px !important; border: 1px solid var(--border) !important; box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22) !important; }
-    .modal-hd, .modal-ft { background: #F8FAFC !important; }
-
-    #nordic-drawer-backdrop { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.42); z-index: 75; }
-    #nordic-drawer-backdrop.open { display: block; }
-
-    /* 較窄桌機 (1024~1240px) 頂部狀態條兩排微調 */
-    @media (max-width: 1240px) and (min-width: 1024px) {
-      .nordic-top-ribbon { grid-template-columns: 1fr; gap: 6px; }
-    }
-
-    /* 手機與平板響應式 (< 1024px) */
-    @media (max-width: 1023px) {
-      #app-shell { grid-template-columns: 1fr !important; }
-      #nordic-sidebar {
-        position: fixed; left: 0; top: 0; bottom: 0; width: 272px;
-        transform: translateX(-105%); transition: transform 0.22s ease;
-        box-shadow: 8px 0 30px rgba(15, 23, 42, 0.16);
+    @layer themes {
+      #nordic-sidebar #nordic-side-calendar.collapsed,
+      #nordic-memo-extra.collapsed,
+      #btn-fit-mode {
+        display: none;
       }
-      #nordic-sidebar.mobile-open { transform: translateX(0); }
-      .nt-mobile-menu-btn { display: inline-flex !important; }
-      .container { padding: 12px 12px 36px !important; }
-      .nordic-top-ribbon { grid-template-columns: 1fr; }
-      .nordic-top-ribbon .kpi-grid { grid-template-columns: repeat(2, 1fr) !important; }
-      .nordic-top-ribbon .ops-strip { grid-template-columns: 1fr !important; }
-      .dash-grid { grid-template-columns: 1fr !important; }
     }
 
     @media print {
       html.nordic-one-screen, body.nordic-one-screen, body.nordic-one-screen #app-shell,
       body.nordic-one-screen #nordic-main-col, body.nordic-one-screen #main-view {
-        height: auto !important; overflow: visible !important; display: block !important;
+        height: auto; overflow: visible; display: block;
       }
-      #nordic-sidebar, #nordic-drawer-backdrop { display: none !important; }
-      .card-prog-bg::before, .card-prog-bg::after { display: none !important; }
+      #nordic-sidebar, #nordic-drawer-backdrop { display: none; }
+      .card-prog-bg::before, .card-prog-bg::after { display: none; }
     }
   `;
   document.head.appendChild(st);
@@ -4464,7 +4444,8 @@ enhanceDashboardCardsVisual();
       utilities: '水電費監控',
       'safety-wall': '校園法定安檢牆',
       'venue-board': '場地與教室看板',
-      'asset-inv': '設備與耗材庫存'
+      'asset-inv': '設備與耗材庫存',
+      handbook: '採購SOP與雙曆節奏'
     };
 
     const brand = document.querySelector('.topbar .brand');
@@ -4590,11 +4571,11 @@ enhanceDashboardCardsVisual();
 
     const actionBtn = it.kind === 'routine'
       ? (it.raw.linked_template_id
-          ? `<button type="button" class="btn-xs btn-primary" style="min-height:26px!important;padding:2px 8px" onclick="event.stopPropagation();openProjectWizard('${esc(it.raw.linked_template_id)}','${esc(it.title)}')">套模板</button>`
-          : `<button type="button" class="btn-xs btn-success" style="min-height:26px!important;padding:2px 8px" onclick="event.stopPropagation();markRoutineDone('${esc(it.id)}','${esc(it.sch.cycle)}')">✓ 辦結</button>`)
+          ? `<button type="button" class="btn-xs btn-primary nordic-inline-btn" onclick="event.stopPropagation();openProjectWizard('${esc(it.raw.linked_template_id)}','${esc(it.title)}')">套模板</button>`
+          : `<button type="button" class="btn-xs btn-success nordic-inline-btn" onclick="event.stopPropagation();markRoutineDone('${esc(it.id)}','${esc(it.sch.cycle)}')">✓ 辦結</button>`)
       : it.kind === 'project'
-        ? `<button type="button" class="btn-xs" style="min-height:26px!important;padding:2px 8px" onclick="event.stopPropagation();openProjectDetail('${esc(it.id)}')">進控管</button>`
-        : `<button type="button" class="btn-xs" style="min-height:26px!important;padding:2px 8px" onclick="event.stopPropagation();convertMemoToProject('${esc(it.id)}')">轉採購</button>`;
+        ? `<button type="button" class="btn-xs nordic-inline-btn" onclick="event.stopPropagation();openProjectDetail('${esc(it.id)}')">進控管</button>`
+        : `<button type="button" class="btn-xs nordic-inline-btn" onclick="event.stopPropagation();convertMemoToProject('${esc(it.id)}')">轉採購</button>`;
 
     return `
       <div class="tl-row card-prog-bg tone-${it.tone} ${edgeCls}"
@@ -4697,7 +4678,7 @@ enhanceDashboardCardsVisual();
                 ).join('')}
               </div>
             `}
-            <button type="button" class="btn-xs" style="min-height:26px!important;padding:2px 7px" onclick="switchTab('routines')">管理</button>
+            <button type="button" class="btn-xs nordic-inline-btn" style="padding:2px 7px" onclick="switchTab('routines')">管理</button>
           </div>
         `;
       }
@@ -4793,11 +4774,11 @@ enhanceDashboardCardsVisual();
                   </div>
                   ${inlineStepsHtml}
                   <div style="display:flex;gap:5px;margin-top:7px;flex-wrap:wrap;align-items:center;padding-top:6px;border-top:1px solid rgba(15, 23, 42, 0.06)">
-                    <button type="button" class="btn-xs btn-success" style="min-height:27px!important;padding:2px 8px" onclick="event.stopPropagation();markRoutineDone('${esc(r.routine_id)}','${esc(sch.cycle)}')">✓ 辦結</button>
-                    <button type="button" class="btn-xs" style="min-height:27px!important;padding:2px 8px" onclick="event.stopPropagation();openRoutineDetailModal('${esc(r.routine_id)}')">檢視細節</button>
-                    ${r.portal_url ? `<a class="btn-xs" style="min-height:27px!important;padding:2px 8px" href="${esc(r.portal_url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">網站 ↗</a>` : ''}
-                    ${r.linked_template_id ? `<button type="button" class="btn-xs btn-primary" style="min-height:27px!important;padding:2px 8px;margin-left:auto" onclick="event.stopPropagation();openProjectWizard('${esc(r.linked_template_id)}','${esc(r.title)}')">套模板</button>` : ''}
-                    ${(!r.linked_template_id && canQuickBuy && typeof openRoutineQuickPurchase === 'function') ? `<button type="button" class="btn-xs btn-primary" style="min-height:27px!important;padding:2px 8px;margin-left:auto" onclick="event.stopPropagation();openRoutineQuickPurchase('${esc(r.routine_id)}')">開單</button>` : ''}
+                    <button type="button" class="btn-xs btn-success nordic-inline-btn" onclick="event.stopPropagation();markRoutineDone('${esc(r.routine_id)}','${esc(sch.cycle)}')">✓ 辦結</button>
+                    <button type="button" class="btn-xs nordic-inline-btn" onclick="event.stopPropagation();openRoutineDetailModal('${esc(r.routine_id)}')">檢視細節</button>
+                    ${r.portal_url ? `<a class="btn-xs nordic-inline-btn" href="${esc(r.portal_url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">網站 ↗</a>` : ''}
+                    ${r.linked_template_id ? `<button type="button" class="btn-xs btn-primary nordic-inline-btn" style="margin-left:auto" onclick="event.stopPropagation();openProjectWizard('${esc(r.linked_template_id)}','${esc(r.title)}')">套模板</button>` : ''}
+                    ${(!r.linked_template_id && canQuickBuy && typeof openRoutineQuickPurchase === 'function') ? `<button type="button" class="btn-xs btn-primary nordic-inline-btn" style="margin-left:auto" onclick="event.stopPropagation();openRoutineQuickPurchase('${esc(r.routine_id)}')">開單</button>` : ''}
                   </div>
                 </div>
               `;
@@ -4831,13 +4812,14 @@ enhanceDashboardCardsVisual();
         const toggleBtn = document.createElement('button');
         toggleBtn.id = 'nordic-memo-toggle-btn';
         toggleBtn.type = 'button';
-        toggleBtn.className = 'btn-xs';
-        toggleBtn.style.cssText = 'min-height:26px!important;white-space:nowrap;padding:2px 8px;font-size:11.5px';
+        toggleBtn.className = 'btn-xs nordic-inline-btn';
+        toggleBtn.style.cssText = 'white-space:nowrap;font-size:12px';
         toggleBtn.textContent = prefs.memoExpanded ? '收合選項' : '＋ 期限／分類';
         toggleBtn.onclick = () => window.toggleNordicMemoExtra();
         bar.appendChild(toggleBtn);
         if (addBtn) {
-          addBtn.style.cssText = 'min-height:26px!important;white-space:nowrap;padding:2px 12px;font-size:11.5px';
+          addBtn.classList.add('nordic-inline-btn');
+          addBtn.style.cssText = 'white-space:nowrap;padding:2px 12px;font-size:12px';
           addBtn.textContent = '＋ 記錄';
           bar.appendChild(addBtn);
         }
@@ -4890,7 +4872,7 @@ enhanceDashboardCardsVisual();
   }
 
   // --------------------------------------------------------------------------
-  // 7. 掛載生命週期、視窗尺寸監聽與模組健康登記
+  // 7. 掛載生命週期、視窗尺寸監聽與模組健康登記（無 renderCurrentView 覆寫）
   // --------------------------------------------------------------------------
   if (window.GA_REGISTRY && typeof window.GA_REGISTRY.registerModule === 'function') {
     window.GA_REGISTRY.registerModule('theme-nordic-agenda.js', 'v2.0', '北歐極簡焦點 × 8號行事曆 × 一屏全覽免捲動 × 全卡片進度底色');
@@ -4912,23 +4894,27 @@ enhanceDashboardCardsVisual();
     enhanceNordicChrome();
   };
 
+  const TAB_ALIASES = {
+    statutory: 'statutory-proc',
+    venues: 'venue-board',
+    assets: 'asset-inv',
+    safety: 'safety-wall',
+    gantt: 'annual-gantt'
+  };
   const _prevSwitchTab_nordic = switchTab;
   switchTab = function(tab) {
+    const normTab = TAB_ALIASES[tab] || tab;
     closeMobileSidebar();
-    _prevSwitchTab_nordic(tab);
+    _prevSwitchTab_nordic(normTab);
   };
 
-  const _prevRenderView_nordic = renderCurrentView;
-  renderCurrentView = function() {
-    _prevRenderView_nordic();
+  window._gaSyncNordicShell = function() {
     enhanceNordicChrome();
     enhanceNordicWarRoom();
   };
 
   window.addEventListener('resize', syncOneScreenLock);
-
   enhanceNordicChrome();
-  enhanceNordicWarRoom();
 })();
 
 
@@ -4936,14 +4922,6 @@ enhanceDashboardCardsVisual();
 /**
  * ============================================================================
  * 學校總務行政助理 — 3 套精選視覺主題切換器 (layout-theme-switcher.js v2.0)
- * 依 /grill-me 定案：
- * 1. 移除 4 種版面結構切換，固定「上層 6 指標＋下層 5:4:3 三欄」
- * 2. 只保留 3 套主題：
- *    - sand  ：07 暖沙雙層黃金艙（預設）
- *    - civic ：09 政務高對比（投影／高清晰）
- *    - dark  ：深色模式（夜間護眼／戰情大螢幕）
- * 3. 第一次開啟依系統深/淺色自動決定；手動切換記於 localStorage
- * 4. 頂列放一顆輕巧切換按鈕，點一下循環切換（不另開大彈窗）
  * ============================================================================
  */
 (function initThemeSwitcherV2() {
@@ -4987,7 +4965,7 @@ enhanceDashboardCardsVisual();
     }
   }
 
-  // 注入主題補充樣式（@layer themes）
+  // 注入主題補充樣式（@layer themes，零 !important）
   if (!document.getElementById('layout-theme-switcher-style')) {
     const st = document.createElement('style');
     st.id = 'layout-theme-switcher-style';
@@ -5021,48 +4999,48 @@ enhanceDashboardCardsVisual();
           box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
         }
         html[data-theme="civic"] #nordic-sidebar {
-          background: #E2E8F0 !important;
-          border-right-color: #94A3B8 !important;
+          background: #E2E8F0;
+          border-right-color: #94A3B8;
         }
 
         /* 深色模式：補齊側欄、頂列、卡片與輸入框深色表面 */
         html[data-theme="dark"] body { background: var(--bg-canvas); color: var(--text-primary); }
         html[data-theme="dark"] #nordic-sidebar {
-          background: #181B22 !important;
-          border-right: 1px solid #2E3442 !important;
+          background: #181B22;
+          border-right: 1px solid #2E3442;
         }
         html[data-theme="dark"] #nordic-main-col > .topbar {
-          background: #181B22 !important;
-          border-bottom: 1px solid #2E3442 !important;
+          background: #181B22;
+          border-bottom: 1px solid #2E3442;
         }
         html[data-theme="dark"] .panel,
         html[data-theme="dark"] .kpi-card,
         html[data-theme="dark"] .ops-mini-card,
         html[data-theme="dark"] .sp-pane,
         html[data-theme="dark"] .sp-card {
-          background: var(--bg-surface) !important;
-          border-color: var(--border-subtle) !important;
-          color: var(--text-primary) !important;
+          background: var(--bg-surface);
+          border-color: var(--border-subtle);
+          color: var(--text-primary);
         }
-        html[data-theme="dark"] #nordic-sidebar .nav-tab { color: #CBD5E1 !important; }
-        html[data-theme="dark"] #nordic-sidebar .nav-tab:hover { background: #252A36 !important; color: #F8FAFC !important; }
+        html[data-theme="dark"] #nordic-sidebar .nav-tab { color: #CBD5E1; }
+        html[data-theme="dark"] #nordic-sidebar .nav-tab:hover { background: #252A36; color: #F8FAFC; }
         html[data-theme="dark"] #nordic-sidebar .nav-tab.active {
-          background: var(--brand-primary) !important;
-          color: #111318 !important;
-          font-weight: 800 !important;
+          background: var(--brand-primary);
+          color: #111318;
+          font-weight: 800;
         }
         html[data-theme="dark"] .ns-school-name,
         html[data-theme="dark"] .nt-greet-title {
-          color: #F8FAFC !important;
+          color: #F8FAFC;
         }
         html[data-theme="dark"] .ns-sub,
         html[data-theme="dark"] .nt-greet-sub {
-          color: #9CA3AF !important;
+          color: #9CA3AF;
         }
         html[data-theme="dark"] #nordic-side-calendar {
-          background: #1D212A !important;
-          border-color: #2E3442 !important;
-          color: #E5E7EB !important;
+          background: #1D212A;
+          border-color: #2E3442;
+          color: #E5E7EB;
         }
         html[data-theme="dark"] #nordic-side-calendar * {
           color: inherit;
@@ -5070,9 +5048,9 @@ enhanceDashboardCardsVisual();
         html[data-theme="dark"] input,
         html[data-theme="dark"] select,
         html[data-theme="dark"] textarea {
-          background: #111318 !important;
-          color: #F3F4F6 !important;
-          border-color: #3E4658 !important;
+          background: #111318;
+          color: #F3F4F6;
+          border-color: #3E4658;
         }
       }
     `;
@@ -5161,7 +5139,13 @@ enhanceDashboardCardsVisual();
     rtnBucket: 'SOON',    // SOON | DAYS30 | RENEWAL | ALL | INACTIVE
     rtnSelectedId: '',
     solarActiveId: '',
+    utilSubTab: 'MONITOR', // MONITOR | CARBON
     ganttTrackFilter: 'TENDER' // TENDER | MICRO | ALL
+  };
+
+  window.spvSetUtilSubTab = function(tab) {
+    spvState.utilSubTab = (tab === 'CARBON') ? 'CARBON' : 'MONITOR';
+    renderCurrentView();
   };
 
   window.spvDismissPreset = async function(presetId, label = '範本提示') {
@@ -5750,6 +5734,31 @@ enhanceDashboardCardsVisual();
       || /^1[12]-/.test(String(r.due_rule || ''));
   }
 
+  function getBatchRenewalHotCluster() {
+    const active = (appData?.tables?.Annual_Routines || [])
+      .filter(r => r && r.is_active !== false && !r.is_deleted && isRenewalRoutine(r))
+      .map(r => ({ r, sch: typeof computeRoutineSchedule === 'function' ? computeRoutineSchedule(r) : null }))
+      .filter(x => x.sch && /^\d{4}-\d{2}-\d{2}$/.test(String(x.sch.dueDate || '')));
+    const byYm = new Map();
+    active.forEach(item => {
+      const ym = String(item.sch.dueDate).slice(0, 7);
+      if (!byYm.has(ym)) byYm.set(ym, []);
+      byYm.get(ym).push(item);
+    });
+    const hotBuckets = Array.from(byYm.entries())
+      .filter(([, items]) => items.length >= 3)
+      .sort(([ymA], [ymB]) => ymA.localeCompare(ymB));
+    if (!hotBuckets.length) return null;
+    const tdyYm = (typeof todayStr === 'function' ? todayStr() : new Date().toISOString().slice(0, 10)).slice(0, 7);
+    const chosen = hotBuckets.find(([ym]) => ym >= tdyYm) || hotBuckets[0];
+    const [ym, items] = chosen;
+    const [y, m] = ym.split('-').map(Number);
+    return { ym, rocYm: `${y - 1911}年${m}月`, month: m, items };
+  }
+
+  window.GA_V2 = window.GA_V2 || {};
+  window.GA_V2.getBatchRenewalHotCluster = getBatchRenewalHotCluster;
+
   window.openBatchRenewalModal = function() {
     const nextRocYear = new Date().getFullYear() - 1911 + 1;
     const candidates = (appData.tables.Annual_Routines || [])
@@ -5773,6 +5782,15 @@ enhanceDashboardCardsVisual();
             <option value="TENDER">🏛️ 上網招標案（15～150萬公開取得／公開招標）</option>
           </select>
         </div>
+        <div class="field full">
+          <label>分期履約與核銷期數（maint_periods）</label>
+          <select id="brw-periods">
+            <option value="4" selected>每季保養／請款（4 期）</option>
+            <option value="12">每月保養／請款（12 期）</option>
+            <option value="6">每雙月保養／請款（6 期）</option>
+            <option value="2">每學期／半年（2 期）</option>
+          </select>
+        </div>
       </div>
       <div style="max-height:300px;overflow-y:auto;border:1px solid var(--border-subtle,#E7DFD3);border-radius:10px;padding:8px;display:flex;flex-direction:column;gap:6px">
         ${candidates.length ? candidates.map(({ r, sch }) => `
@@ -5794,16 +5812,27 @@ enhanceDashboardCardsVisual();
   window.executeBatchRenewal = async function() {
     const targetFy = Number(document.getElementById('brw-year')?.value) || (new Date().getFullYear() - 1911 + 1);
     const track = document.getElementById('brw-track')?.value || 'MICRO';
+    const periodsRaw = parseInt(document.getElementById('brw-periods')?.value || '4', 10);
+    const maintPeriods = Math.max(1, Math.min(36, Number.isFinite(periodsRaw) ? periodsRaw : 4));
     const isTender = track === 'TENDER';
     const adYear = targetFy + 1911;
     const checkedIds = [...document.querySelectorAll('.brw-chk:checked')].map(el => el.value);
     if (!checkedIds.length) return toast('請至少勾選 1 項續約業務');
 
-    let pSeq = 0;
+    const fyPrefix = String(targetFy).padStart(3, '0');
+    const xpPrefix = `XP${fyPrefix}02`;
+    let smlSeq = 0;
+    let xpSeq = 0;
     (appData.tables.Projects || []).forEach(p => {
-      const m = String(p.project_id || '').match(/(\d+)$/);
-      if (m) pSeq = Math.max(pSeq, parseInt(m[1], 10));
+      const idStr = String(p.project_id || '').trim().toUpperCase();
+      const smlMatch = idStr.match(new RegExp(`^SML-${targetFy}-(\\d+)$`));
+      if (smlMatch) smlSeq = Math.max(smlSeq, parseInt(smlMatch[1], 10));
+      if (idStr.startsWith(xpPrefix)) {
+        const tail = parseInt(idStr.slice(xpPrefix.length), 10);
+        if (!Number.isNaN(tail)) xpSeq = Math.max(xpSeq, tail);
+      }
     });
+
     let tSeq = 0;
     (appData.tables.Project_Tasks || []).forEach(t => {
       const m = String(t.task_id || '').match(/(\d+)$/);
@@ -5816,14 +5845,16 @@ enhanceDashboardCardsVisual();
     const pmVal = isTender ? '公開取得報價單或企劃書' : '逕行採購';
     const awVal = isTender ? '最低標' : '逕洽';
 
-    checkedIds.forEach((rid, idx) => {
+    checkedIds.forEach(rid => {
       const r = (appData.tables.Annual_Routines || []).find(x => x.routine_id === rid);
       if (!r) return;
       const cleanBase = r.title.replace(/^\d{2,3}\s*年度?/, '').replace(/^下年度\s*/, '').replace(/續約|重新招標|招標作業/g, '').trim() || r.title;
       const projName = `${targetFy}年度${cleanBase}`;
       if ((appData.tables.Projects || []).some(p => p.project_name === projName && p.status !== '廢標撤案')) return;
 
-      const pid = `PRJ-${String(pSeq + idx + 1).padStart(4, '0')}`;
+      const pid = isTender
+        ? `${xpPrefix}${String(++xpSeq).padStart(2, '0')}`
+        : `SML-${targetFy}-${String(++smlSeq).padStart(3, '0')}`;
       const startDate = `${adYear}-01-01`;
       const endDate = `${adYear}-12-31`;
       const projRec = {
@@ -5840,7 +5871,7 @@ enhanceDashboardCardsVisual();
         start_date: startDate,
         orig_end_date: endDate,
         status: '籌備中',
-        flags_json: JSON.stringify({ is_maintenance: true, maint_periods: 4, from_routine_id: rid, proc_track: track }),
+        flags_json: JSON.stringify({ is_maintenance: true, maint_periods: maintPeriods, from_routine_id: rid, proc_track: track }),
         updated_at: nowStr(),
         is_deleted: false
       };
@@ -5848,7 +5879,7 @@ enhanceDashboardCardsVisual();
       upsertLocal('Projects', projRec, 'project_id');
 
       const builtStages = typeof buildStandardStages === 'function'
-        ? buildStandardStages({ type: '勞務', tier: tierVal, startDate, endDate, flags: { is_maintenance: true, maint_periods: 4 } })
+        ? buildStandardStages({ type: '勞務', tier: tierVal, awardMethod: awVal, startDate, endDate, flags: { is_maintenance: true, maint_periods: maintPeriods } })
         : [];
       builtStages.forEach(st => {
         tSeq++;
@@ -5879,7 +5910,7 @@ enhanceDashboardCardsVisual();
         { table: 'Project_Tasks', records: newTasks }
       ]
     });
-    toast(`🎉 已建立 ${newProjects.length} 件 ${targetFy} 年度${isTender ? '上網招標案' : '小額分期契約'}草稿！`);
+    toast(`🎉 已建立 ${newProjects.length} 件 ${targetFy} 年度${isTender ? '上網招標案' : '小額分期契約'}（各 ${maintPeriods} 期）！`);
   };
 
   function renderSplitRoutinesHTML() {
@@ -5895,6 +5926,7 @@ enhanceDashboardCardsVisual();
       .map(r => ({ ...r, sch: computeRoutineSchedule(r) }));
 
     const renewalList = all.filter(isRenewalRoutine);
+    const hotCluster = getBatchRenewalHotCluster();
     let shown = all;
     if (spvState.rtnBucket === 'SOON') shown = all.filter(r => r.sch.diffDays <= 14 || r.sch.isVisible);
     else if (spvState.rtnBucket === 'DAYS30') shown = all.filter(r => r.sch.diffDays >= 0 && r.sch.diffDays <= 30);
@@ -5936,6 +5968,13 @@ enhanceDashboardCardsVisual();
             <button type="button" class="btn-sm btn-primary" onclick="openRoutineModal('')">＋ 新增例行事務</button>
           </div>
         </div>
+
+        ${hotCluster ? `
+          <div id="spv-batch-renewal-banner" class="gate-banner amber" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 14px;border-radius:10px;flex:0 0 auto">
+            <span style="font-size:14px;font-weight:700">⚡ <strong>年末續約批次開案提示：</strong>偵測到 <strong>${h(hotCluster.rocYm)}</strong> 共有 <strong>${hotCluster.items.length} 件</strong>例行維護／委外續約即將到期，建議一鍵沿用檢核清單預開次年度案件。</span>
+            <button type="button" class="btn-sm btn-primary" onclick="openBatchRenewalModal()">⚡ 立即批次開案 (${hotCluster.items.length} 件) →</button>
+          </div>
+        ` : ''}
 
         ${spvState.rtnMode === 'MATRIX' ? `
           <section class="panel ga-pane">
@@ -6247,17 +6286,41 @@ enhanceDashboardCardsVisual();
   }
 
   // ==========================================================================
-  // 5. 水電費監控：單列濃縮工具條 ＋ 左 55% 同期對照圖與錶號 × 右 45% 帳單異常表
+  // 5. 水電費監控：單列濃縮工具條 ＋ 預算監控 / 🌿 碳盤查・四省子分頁切換
   // ==========================================================================
-  // 升級 SVG 圖表字級至 >= 12px 確保高清晰閱讀
-  if (typeof buildUtilitiesMonthlySVG === 'function') {
-    const _origBuildUtilSVG = buildUtilitiesMonthlySVG;
-    buildUtilitiesMonthlySVG = function(adYear, allBills, meterIdSet) {
-      return _origBuildUtilSVG(adYear, allBills, meterIdSet)
-        .replace(/font-size="9\.5"/g, 'font-size="12"')
-        .replace(/font-size="10\.5"/g, 'font-size="12.5"')
-        .replace(/font-size="11\.5"/g, 'font-size="13.5"');
-    };
+  function fmtRocYmStr(ym) {
+    const m = String(ym || '').match(/^(\d{4})-(\d{2})$/);
+    return m ? `${Number(m[1]) - 1911}/${m[2]}` : String(ym || '-');
+  }
+
+  function renderSplitMeterStatusCardHTML(m, allBills) {
+    const bills = allBills.filter(b => b.meter_id === m.meter_id).sort((a, b) => String(b.billing_ym).localeCompare(String(a.billing_ym)));
+    const latest = bills[0];
+    const ev = latest ? evaluateUtilityBill(latest, m, allBills) : null;
+    const lowDemOpt = typeof checkLowDemandOptimization === 'function' ? checkLowDemandOptimization(m, allBills) : false;
+    const cls = ev?.level === 'red' ? 'red' : (ev?.level === 'amber' ? 'amber' : (lowDemOpt ? 'blue' : ''));
+    return `
+      <div class="meter-card ${cls}">
+        <div class="item-row">
+          <div style="cursor:pointer" onclick="opsUtilMeterFilter='${h(m.meter_id)}';renderCurrentView()">
+            <span class="tag ${m.utility_type === '電費' ? 'tag-amber' : 'tag-blue'}">${h(m.utility_type)}</span>
+            <strong style="margin-left:4px">${h(m.meter_label)}</strong>
+          </div>
+          <div style="display:flex;gap:4px">
+            <button type="button" class="btn-xs btn-primary" onclick="openUtilityBillModal('${h(m.meter_id)}')">＋帳單</button>
+            <button type="button" class="btn-xs" onclick="openUtilityMeterModal('${h(m.meter_id)}')">✎</button>
+          </div>
+        </div>
+        <div class="item-meta" style="margin-top:4px">
+          錶號：<code>${h(m.meter_no)}</code> ｜ 專款：${h(m.budget_category || '-')}
+          ${m.utility_type === '電費' && m.contract_kw ? `｜契約容量：<strong>${m.contract_kw} kW</strong>` : ''}
+        </div>
+        <div class="item-meta num-mono" style="margin-top:4px">
+          ${latest ? `最新 (${h(fmtRocYmStr(latest.billing_ym))})：${fmtMoney(latest.bill_amount)} ／ ${latest.usage_units} 度 <span class="tag ${ev.level === 'red' ? 'tag-red' : ev.level === 'amber' ? 'tag-amber' : 'tag-green'}">${h(ev.alertText)}</span>` : '尚未登錄任何帳單'}
+        </div>
+        ${lowDemOpt ? '<div class="item-meta" style="color:var(--primary);font-weight:700;margin-top:4px">💡 連續多期需量低於 60%，可評估調降契約容量省基本電費</div>' : ''}
+      </div>
+    `;
   }
 
   function renderSplitUtilitiesHTML() {
@@ -6277,35 +6340,16 @@ enhanceDashboardCardsVisual();
     const yearSpent = yearBills.reduce((s, b) => s + (Number(b.bill_amount) || 0), 0);
     const totalBudget = filteredMeters.reduce((s, m) => s + (Number(m.annual_budget) || 0), 0);
     const budgetPct = totalBudget > 0 ? Math.round((yearSpent / totalBudget) * 100) : 0;
+    const hasCarbonMod = Boolean(window.GA_UTIL_REPORT && typeof window.GA_UTIL_REPORT.renderCarbonTabHTML === 'function');
+    const isCarbonTab = spvState.utilSubTab === 'CARBON' && hasCarbonMod;
 
-    return `
-      <div class="ga-split-shell">
-        <div class="vb-top-bar">
-          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-            <span style="font-size:18px;font-weight:800;color:var(--brand-primary,#7C4A21)">⚡ 水電費預算與異常監控</span>
-            <button type="button" class="btn-xs" onclick="opsUtilYear--;renderCurrentView()">◀</button>
-            <strong class="num-mono" style="font-size:15px">${opsUtilYear} 年度</strong>
-            <button type="button" class="btn-xs" onclick="opsUtilYear++;renderCurrentView()">▶</button>
-            <div class="sp-tabs">
-              ${[['all', '全部'], ['電費', '⚡ 電費'], ['水費', '💧 水費']].map(([v, lbl]) => `
-                <button type="button" class="sp-tab ${opsUtilTypeFilter === v ? 'active' : ''}" onclick="opsUtilTypeFilter='${v}';opsUtilMeterFilter='all';renderCurrentView()">${lbl}</button>
-              `).join('')}
-            </div>
-            <select aria-label="篩選錶號" onchange="opsUtilMeterFilter=this.value;renderCurrentView()" style="padding:5px 8px;border-radius:8px;border:1px solid var(--border-strong,#D6CBB9);font-size:14px;font-weight:700">
-              <option value="all" ${opsUtilMeterFilter === 'all' ? 'selected' : ''}>全部錶號 (${filteredMeters.length})</option>
-              ${filteredMeters.map(m => `<option value="${h(m.meter_id)}" ${opsUtilMeterFilter === m.meter_id ? 'selected' : ''}>${h(m.meter_label)} (${h(m.meter_no)})</option>`).join('')}
-            </select>
-          </div>
-
-          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
-            <span class="tag ${budgetPct >= 95 ? 'tag-red' : budgetPct >= 80 ? 'tag-amber' : 'tag-green'} num-mono">累計 ${fmtMoney(yearSpent)}${totalBudget ? ` / 預算 ${budgetPct}%` : ''}</span>
-            ${typeof openSyncExternalElecModal === 'function' ? `<button type="button" class="btn-sm" onclick="openSyncExternalElecModal()">🔄 同步原電費表</button>` : ''}
-            <button type="button" class="btn-sm" onclick="openUtilityMeterModal('')">＋ 新增錶號</button>
-            <button type="button" class="btn-sm btn-primary" onclick="openUtilityBillModal('')">＋ 登錄帳單</button>
-            <button type="button" class="btn-sm" onclick="printUtilitiesPDF()">🖨️ 報表PDF</button>
-          </div>
-        </div>
-
+    const mainAreaHTML = isCarbonTab
+      ? `<div style="flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden">${window.GA_UTIL_REPORT.renderCarbonTabHTML(appData, {
+          rocYear: opsUtilYear,
+          typeFilter: opsUtilTypeFilter,
+          meterFilter: opsUtilMeterFilter
+        })}</div>`
+      : `
         <div class="ga-split-body" style="grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr)">
           <!-- 左欄：1~12 月同期走勢比較圖 ＋ 各錶號健康與契約需量卡 -->
           <section class="panel ga-pane">
@@ -6322,7 +6366,7 @@ enhanceDashboardCardsVisual();
                   ${buildUtilitiesMonthlySVG(adYear, allBills, targetIds)}
                 </div>
                 <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));gap:8px">
-                  ${filteredMeters.map(m => renderMeterStatusCardHTML(m, allBills).replace(/\b(20\d{2})-(\d{2})\b/g, (_, y, mm) => `${Number(y) - 1911}/${mm}`)).join('')}
+                  ${filteredMeters.map(m => renderSplitMeterStatusCardHTML(m, allBills)).join('')}
                 </div>
               ` : `<div class="empty-state">尚未建立水電錶主檔<br><button class="btn-sm btn-primary" style="margin-top:8px" onclick="seedDefaultSchoolMeters()">⚡ 一鍵建立 4 顆常用水電錶範本</button></div>`}
             </div>
@@ -6341,7 +6385,7 @@ enhanceDashboardCardsVisual();
                     ${yearBills.map(b => {
                       const ev = b._eval;
                       const m = b._meter || {};
-                      const rocYm = String(b.billing_ym || '').replace(/^(20\d{2})-(\d{2})$/, (_, y, mm) => `${Number(y) - 1911}/${mm}`);
+                      const rocYm = fmtRocYmStr(b.billing_ym);
                       const shortMeter = smart(m.meter_label || b.meter_id).cleanTitle.replace(/（連結.*?）/, '');
                       return `
                         <tr>
@@ -6371,6 +6415,42 @@ enhanceDashboardCardsVisual();
             </div>
           </section>
         </div>
+      `;
+
+    return `
+      <div class="ga-split-shell">
+        <div class="vb-top-bar">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <span style="font-size:18px;font-weight:800;color:var(--brand-primary,#7C4A21)">⚡ 水電費預算與碳盤查監控</span>
+            <div class="sp-tabs" role="tablist" aria-label="水電監控與碳盤查切換">
+              <button type="button" id="spv-util-tab-monitor" class="sp-tab ${!isCarbonTab ? 'active' : ''}" onclick="spvSetUtilSubTab('MONITOR')">⚡ 預算監控</button>
+              <button type="button" id="spv-util-tab-carbon" class="sp-tab ${isCarbonTab ? 'active' : ''}" onclick="spvSetUtilSubTab('CARBON')">🌿 碳盤查／四省</button>
+            </div>
+            <button type="button" class="btn-xs" onclick="opsUtilYear--;renderCurrentView()">◀</button>
+            <strong class="num-mono" style="font-size:15px">${opsUtilYear} 年度</strong>
+            <button type="button" class="btn-xs" onclick="opsUtilYear++;renderCurrentView()">▶</button>
+            ${!isCarbonTab ? `
+              <div class="sp-tabs">
+                ${[['all', '全部'], ['電費', '⚡ 電費'], ['水費', '💧 水費']].map(([v, lbl]) => `
+                  <button type="button" class="sp-tab ${opsUtilTypeFilter === v ? 'active' : ''}" onclick="opsUtilTypeFilter='${v}';opsUtilMeterFilter='all';renderCurrentView()">${lbl}</button>
+                `).join('')}
+              </div>
+              <select aria-label="篩選錶號" onchange="opsUtilMeterFilter=this.value;renderCurrentView()" style="padding:5px 8px;border-radius:8px;border:1px solid var(--border-strong,#D6CBB9);font-size:14px;font-weight:700">
+                <option value="all" ${opsUtilMeterFilter === 'all' ? 'selected' : ''}>全部錶號 (${filteredMeters.length})</option>
+                ${filteredMeters.map(m => `<option value="${h(m.meter_id)}" ${opsUtilMeterFilter === m.meter_id ? 'selected' : ''}>${h(m.meter_label)} (${h(m.meter_no)})</option>`).join('')}
+              </select>
+            ` : ''}
+          </div>
+
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+            <span class="tag ${budgetPct >= 95 ? 'tag-red' : budgetPct >= 80 ? 'tag-amber' : 'tag-green'} num-mono">累計 ${fmtMoney(yearSpent)}${totalBudget ? ` / 預算 ${budgetPct}%` : ''}</span>
+            ${typeof openSyncExternalElecModal === 'function' ? `<button type="button" class="btn-sm" onclick="openSyncExternalElecModal()">🔄 同步原電費表</button>` : ''}
+            <button type="button" class="btn-sm" onclick="openUtilityMeterModal('')">＋ 新增錶號</button>
+            <button type="button" class="btn-sm btn-primary" onclick="openUtilityBillModal('')">＋ 登錄帳單</button>
+            <button type="button" class="btn-sm" onclick="printUtilitiesPDF()">🖨️ 報表PDF</button>
+          </div>
+        </div>
+        ${mainAreaHTML}
       </div>
     `;
   }
@@ -6387,47 +6467,81 @@ enhanceDashboardCardsVisual();
   };
 
   // 確保甘特圖與模板頁亦包覆於 100dvh 零外層捲動容器內，並支援甘特圖「上網招標 vs 小額契約」一鍵分流
-  if (typeof renderAnnualGanttHTML === 'function') {
-    const _origGantt = renderAnnualGanttHTML;
-    renderAnnualGanttHTML = function() {
-      const origProjs = (appData.tables && appData.tables.Projects) || [];
-      const tenderList = origProjs.filter(p => window.GA_CORE.isFormalTenderProject(p));
-      const microList = origProjs.filter(p => window.GA_CORE.isMicroPurchaseProject(p));
-      let bodyHTML = '';
+  const _baseRenderAnnualGantt = typeof renderAnnualGanttHTML === 'function' ? renderAnnualGanttHTML : null;
+  function renderSplitAnnualGanttHTML() {
+    const origProjs = (appData.tables && appData.tables.Projects) || [];
+    const tenderList = origProjs.filter(p => window.GA_CORE.isFormalTenderProject(p));
+    const microList = origProjs.filter(p => window.GA_CORE.isMicroPurchaseProject(p));
+    const shownList = spvState.ganttTrackFilter === 'TENDER'
+      ? tenderList
+      : spvState.ganttTrackFilter === 'MICRO'
+      ? microList
+      : origProjs;
+
+    let bodyHTML = '';
+    const ganttFn = typeof window.renderGanttTimelinePanelHTML === 'function'
+      ? window.renderGanttTimelinePanelHTML
+      : (_baseRenderAnnualGantt || null);
+    if (ganttFn) {
       try {
-        if (spvState.ganttTrackFilter === 'TENDER') appData.tables.Projects = tenderList;
-        else if (spvState.ganttTrackFilter === 'MICRO') appData.tables.Projects = microList;
-        bodyHTML = _origGantt();
+        if (appData.tables) appData.tables.Projects = shownList;
+        bodyHTML = ganttFn();
       } finally {
         if (appData.tables) appData.tables.Projects = origProjs;
       }
-      return `
-        <div class="ga-split-shell">
-          <div class="vb-top-bar">
-            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
-              <span style="font-size:18px;font-weight:800;color:var(--brand-primary,#7C4A21)">📅 全校跨案甘特圖排程</span>
-              <div class="sp-tabs">
-                <button type="button" class="sp-tab ${spvState.ganttTrackFilter === 'TENDER' ? 'active' : ''}" onclick="spvSetGanttTrack('TENDER')">🏛️ 只看上網招標案 (${tenderList.length})</button>
-                <button type="button" class="sp-tab ${spvState.ganttTrackFilter === 'MICRO' ? 'active' : ''}" onclick="spvSetGanttTrack('MICRO')">🔧 只看小額契約 (${microList.length})</button>
-                <button type="button" class="sp-tab ${spvState.ganttTrackFilter === 'ALL' ? 'active' : ''}" onclick="spvSetGanttTrack('ALL')">📚 全部顯示 (${origProjs.length})</button>
-              </div>
+    }
+
+    return `
+      <div class="ga-split-shell">
+        <div class="vb-top-bar">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+            <span style="font-size:18px;font-weight:800;color:var(--brand-primary,#7C4A21)">📅 全校跨案甘特圖排程</span>
+            <div class="sp-tabs">
+              <button type="button" class="sp-tab ${spvState.ganttTrackFilter === 'TENDER' ? 'active' : ''}" onclick="spvSetGanttTrack('TENDER')">🏛️ 只看上網招標案 (${tenderList.length})</button>
+              <button type="button" class="sp-tab ${spvState.ganttTrackFilter === 'MICRO' ? 'active' : ''}" onclick="spvSetGanttTrack('MICRO')">🔧 只看小額契約 (${microList.length})</button>
+              <button type="button" class="sp-tab ${spvState.ganttTrackFilter === 'ALL' ? 'active' : ''}" onclick="spvSetGanttTrack('ALL')">📚 全部顯示 (${origProjs.length})</button>
             </div>
-            <button type="button" class="btn-sm" onclick="switchTab('projects')">← 返回標案工作台</button>
           </div>
-          <div class="panel ga-pane"><div class="ga-pane-scroll" style="padding:12px">${bodyHTML}</div></div>
+          <button type="button" class="btn-sm" onclick="switchTab('projects')">← 返回標案工作台</button>
         </div>
-      `;
-    };
+        <div class="panel ga-pane"><div class="ga-pane-scroll" style="padding:12px">${bodyHTML}</div></div>
+      </div>
+    `;
   }
-  if (typeof renderTemplatesHTML === 'function') {
-    const _origTpl = renderTemplatesHTML;
-    renderTemplatesHTML = function() {
-      return `<div class="ga-split-shell"><div class="panel ga-pane"><div class="ga-pane-scroll" style="padding:12px">${_origTpl()}</div></div></div>`;
-    };
+  renderAnnualGanttHTML = renderSplitAnnualGanttHTML;
+
+  const _baseRenderTemplates = typeof renderTemplatesHTML === 'function' ? renderTemplatesHTML : null;
+  function renderSplitTemplatesHTML() {
+    const inner = _baseRenderTemplates ? _baseRenderTemplates() : '<div class="empty-state">尚無模板</div>';
+    return `<div class="ga-split-shell"><div class="panel ga-pane"><div class="ga-pane-scroll" style="padding:12px">${inner}</div></div></div>`;
+  }
+  renderTemplatesHTML = renderSplitTemplatesHTML;
+
+  if (typeof window.GA_CORE.registerModule === 'function') {
+    window.GA_CORE.registerModule({
+      id: 'solar', title: '太陽能租賃', navGroup: 'energy', version: 'v2.1',
+      renderView: el => { el.innerHTML = renderSplitSolarHTML(); }
+    });
+    window.GA_CORE.registerModule({
+      id: 'utilities', title: '水電費監控', navGroup: 'energy', version: 'v2.1',
+      renderView: el => { el.innerHTML = renderSplitUtilitiesHTML(); }
+    });
+    window.GA_CORE.registerModule({
+      id: 'routines', title: '例行與續約', navGroup: 'ops', version: 'v2.1',
+      renderView: el => { el.innerHTML = renderSplitRoutinesHTML(); }
+    });
+    window.GA_CORE.registerModule({
+      id: 'annual-gantt', title: '全校甘特圖', navGroup: 'procurement', version: 'v2.1',
+      renderView: el => { el.innerHTML = renderSplitAnnualGanttHTML(); }
+    });
+    window.GA_CORE.registerModule({
+      id: 'templates', title: '標案模板', navGroup: 'procurement', version: 'v2.1',
+      renderView: el => { el.innerHTML = renderSplitTemplatesHTML(); }
+    });
   }
 
   if (window.GA_REGISTRY && typeof window.GA_REGISTRY.registerModule === 'function') {
-    window.GA_REGISTRY.registerModule('split-pane-views.js', 'v2.1', '全業務子分頁 100dvh 左右雙欄工作台升級（招標與小額分流＋卡片刪除復原）');
+    window.GA_REGISTRY.registerModule('split-pane-views.js', 'v2.1', '全業務子分頁 100dvh 左右雙欄工作台升級（招標與小額分流＋卡片刪除復原＋碳盤查分頁）');
   }
 })();
 
@@ -6449,6 +6563,23 @@ enhanceDashboardCardsVisual();
 (function initWarmSandWarRoomShell() {
   if (!window.GA_CORE) return;
 
+  window.GA_V2 = window.GA_V2 || {};
+  if (!window.GA_V2.domainRules || window.GA_V2.domainRules.__isFallback) {
+    if (typeof fetch === 'function') {
+      fetch('./data/ga-domain-rules.json', { cache: 'no-cache' })
+        .then(res => (res && res.ok ? res.text() : ''))
+        .then(txt => {
+          if (!txt) return;
+          const parsed = JSON.parse(String(txt).replace(/^\uFEFF/, ''));
+          if (parsed && Array.isArray(parsed.monthly_rhythm) && (!window.GA_V2.domainRules || window.GA_V2.domainRules.__isFallback)) {
+            window.GA_V2.domainRules = parsed;
+            if (typeof enhanceTopbar === 'function') enhanceTopbar();
+          }
+        })
+        .catch(() => {});
+    }
+  }
+
   const h = s => (typeof esc === 'function' ? esc(s) : String(s ?? ''));
   const roc = (ymd, opts) => window.GA_CORE.formatRocDate(ymd, opts);
   const smart = raw => window.GA_CORE.formatSmartTitle(raw);
@@ -6462,7 +6593,7 @@ enhanceDashboardCardsVisual();
   };
 
   // --------------------------------------------------------------------------
-  // 1. 注入「07 暖沙雙層黃金艙 × 05 特大高清晰字級」Design Tokens 與佈局樣式
+  // 1. 注入「07 暖沙雙層黃金艙 × 05 特大高清晰字級」Design Tokens 與佈局樣式（零 !important）
   // --------------------------------------------------------------------------
   let styleEl = document.getElementById('ui-declutter-style');
   if (!styleEl) {
@@ -6471,997 +6602,1012 @@ enhanceDashboardCardsVisual();
     document.head.appendChild(styleEl);
   }
   styleEl.textContent = `
-    :root:not([data-theme="dark"]):not([data-theme="civic"]):not([data-theme="campus-3d"]) {
-      --bg-canvas: #FBF8F3;
-      --bg-topbar: #F5EFE6;
-      --bg-surface: #FFFFFF;
-      --bg-subtle: #FAF6F0;
-      --border-subtle: #E7DFD3;
-      --border-strong: #D6CBB9;
-      --text-primary: #1C1917;
-      --text-secondary: #44403C;
-      --text-muted: #57534E;
-      --brand-primary: #7C4A21;
-      --brand-accent: #0D9488;
-      --brand-soft: #F5EDE3;
-      --status-danger: #DC2626;
-      --status-warn: #B45309;
-      --status-ok: #047857;
-    }
-
-    :root {
-      --fs-xs: 12.5px;
-      --fs-sm: 14px;
-      --fs-base: 16px;
-      --fs-lg: 18px;
-      --fs-kpi: 27px;
-
-      /* 相容舊元件變數動態映射至當前主題 */
-      --bg: var(--bg-canvas);
-      --surface: var(--bg-surface);
-      --surface-alt: var(--bg-subtle);
-      --border: var(--border-subtle);
-      --text: var(--text-primary);
-      --muted: var(--text-muted);
-      --primary: var(--brand-primary);
-    }
-
-    @media (min-width: 1280px) {
-      #nordic-main-col > .topbar {
-        flex-wrap: nowrap !important;
-        gap: 8px !important;
+    @layer tokens {
+      :root:not([data-theme="dark"]):not([data-theme="civic"]):not([data-theme="campus-3d"]) {
+        --bg-canvas: #FBF8F3;
+        --bg-topbar: #F5EFE6;
+        --bg-surface: #FFFFFF;
+        --bg-subtle: #FAF6F0;
+        --border-subtle: #E7DFD3;
+        --border-strong: #D6CBB9;
+        --text-primary: #1C1917;
+        --text-secondary: #44403C;
+        --text-muted: #57534E;
+        --brand-primary: #7C4A21;
+        --brand-accent: #0D9488;
+        --brand-soft: #F5EDE3;
+        --status-danger: #DC2626;
+        --status-warn: #B45309;
+        --status-ok: #047857;
       }
-      #nordic-main-col > .topbar .top-actions {
-        flex-wrap: nowrap !important;
-        gap: 6px !important;
+
+      :root {
+        --fs-xs: 12.5px;
+        --fs-sm: 14px;
+        --fs-base: 16px;
+        --fs-lg: 18px;
+        --fs-kpi: 27px;
+
+        /* 相容舊元件變數動態映射至當前主題 */
+        --bg: var(--bg-canvas);
+        --surface: var(--bg-surface);
+        --surface-alt: var(--bg-subtle);
+        --border: var(--border-subtle);
+        --text: var(--text-primary);
+        --muted: var(--text-muted);
+        --primary: var(--brand-primary);
+      }
+
+      @media (max-width: 1460px), (max-height: 760px) {
+        :root {
+          --fs-xs: 12px;
+          --fs-sm: 13px;
+          --fs-base: 15px;
+          --fs-lg: 16.5px;
+          --fs-kpi: 23px;
+        }
+      }
+    }
+
+    @layer layout {
+      html body {
+        background: var(--bg-canvas);
+        color: var(--text-primary);
+        font-size: var(--fs-sm);
+      }
+
+      @media (min-width: 1280px) {
+        #nordic-main-col > .topbar {
+          flex-wrap: nowrap;
+          gap: 8px;
+        }
+        #nordic-main-col > .topbar .top-actions {
+          flex-wrap: nowrap;
+          gap: 6px;
+          min-width: 0;
+        }
+        #nordic-main-col > .topbar #global-search {
+          width: clamp(120px, 12.5vw, 188px);
+          min-width: 112px;
+        }
+      }
+
+      @media (min-width: 1024px) {
+        #nordic-sidebar {
+          z-index: 260;
+        }
+        html body.nordic-sidebar-collapsed #app-shell {
+          grid-template-columns: 60px minmax(0, 1fr);
+        }
+        html body.nordic-sidebar-collapsed #nordic-sidebar {
+          width: 60px;
+          min-width: 60px;
+          padding: 10px 6px;
+          opacity: 1;
+          pointer-events: auto;
+          overflow: visible;
+        }
+        html body.nordic-sidebar-collapsed #nordic-sidebar #nordic-side-top,
+        html body.nordic-sidebar-collapsed #nordic-sidebar .nav-tabs-wrap,
+        html body.nordic-sidebar-collapsed #nordic-sidebar .nav-tabs {
+          overflow: visible;
+        }
+        html body.nordic-sidebar-collapsed #nordic-sidebar .ns-brand {
+          justify-content: center;
+          padding: 4px 0;
+        }
+        html body.nordic-sidebar-collapsed #nordic-sidebar .ga-rail-wrap {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 6px;
+          margin-top: 6px;
+        }
+      }
+
+      .ga-rail-wrap { display: none; }
+      .ga-rail-group {
+        position: relative;
+        width: 44px;
+        display: flex;
+        justify-content: center;
+      }
+      .ga-rail-btn {
+        width: 42px;
+        height: 40px;
+        border-radius: 10px;
+        border: 1px solid transparent;
+        background: transparent;
+        color: var(--text-secondary, #44403C);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+      }
+      .ga-rail-btn:hover,
+      .ga-rail-group.is-active .ga-rail-btn {
+        background: var(--brand-soft, #F5EDE3);
+        color: var(--brand-primary, #7C4A21);
+        border-color: var(--border-strong, #D6CBB9);
+      }
+      .ga-rail-flyout {
+        display: none;
+        position: absolute;
+        left: 48px;
+        top: 0;
+        min-width: 184px;
+        background: var(--bg-surface, #FFFFFF);
+        border: 1px solid var(--border-strong, #D6CBB9);
+        border-radius: 12px;
+        box-shadow: var(--shadow-float, 0 10px 28px rgba(28,25,23,0.14));
+        padding: 8px;
+        z-index: 9500;
+        flex-direction: column;
+        gap: 3px;
+      }
+      .ga-rail-group:hover .ga-rail-flyout,
+      .ga-rail-group:focus-within .ga-rail-flyout {
+        display: flex;
+      }
+      .ga-rail-flyout-title {
+        font-size: 12px;
+        font-weight: 800;
+        color: var(--text-muted, #57534E);
+        padding: 4px 8px 6px;
+        border-bottom: 1px solid var(--border-subtle, #E7DFD3);
+        margin-bottom: 2px;
+      }
+      #nordic-main-col > .topbar {
+        position: relative;
+        z-index: 200;
+        overflow: visible;
+      }
+
+      /* 側邊欄四分組標題與矮視窗保護 */
+      .ga-nav-group-btn {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: transparent;
+        border: none;
+        font-size: 12px;
+        font-weight: 800;
+        color: var(--text-muted, #78716C);
+        padding: 7px 10px 3px;
+        letter-spacing: 0.03em;
+        cursor: pointer;
+        text-align: left;
+      }
+      .ga-nav-group-btn:hover { color: var(--brand-primary, #7C4A21); }
+      .ga-nav-group-items { display: flex; flex-direction: column; gap: 2px; }
+      #nordic-sidebar .nav-tab {
+        font-size: 14px;
+        padding: 6px 10px;
+        min-height: 34px;
+      }
+      @media (max-height: 820px) {
+        .ga-nav-group-btn { padding: 4px 10px 2px; }
+        #nordic-sidebar .nav-tab { padding: 4px 10px; min-height: 30px; font-size: 13.5px; }
+      }
+
+      /* 一屏鎖定容器（嚴格限定 >=1024px 且高度 >=600px 時鎖定 100dvh 零外層捲動） */
+      @media (min-width: 1024px) and (min-height: 600px) {
+        html.nordic-one-screen, body.nordic-one-screen {
+          height: 100dvh;
+          max-height: 100dvh;
+          overflow: hidden;
+        }
+        body.nordic-one-screen #app-shell {
+          height: 100dvh;
+          max-height: 100dvh;
+          overflow: hidden;
+        }
+        body.nordic-one-screen #nordic-main-col {
+          height: 100dvh;
+          max-height: 100dvh;
+          display: flex;
+          flex-direction: column;
+          overflow: hidden;
+          min-width: 0;
+        }
+        body.nordic-one-screen #main-view {
+          flex: 1 1 auto;
+          min-height: 0;
+          width: 100%;
+          max-width: 100%;
+          overflow: hidden;
+          padding: 12px 16px;
+          box-sizing: border-box;
+          display: flex;
+          flex-direction: column;
+        }
+      }
+      @media (min-width: 1024px) and (min-height: 600px) and (max-height: 700px) {
+        body.nordic-one-screen #main-view { padding: 8px 12px; }
+      }
+
+      /* 超矮視窗保護退場 (vh < 600px) — 遵循 UI_DESIGN_RULES.md §1.1 */
+      @media (max-height: 599px) {
+        html, body, html.nordic-one-screen, body.nordic-one-screen,
+        body.nordic-one-screen #app-shell, body.nordic-one-screen #nordic-main-col,
+        body.nordic-one-screen #main-view, #ga-war-room, .ga-split-shell {
+          height: auto;
+          max-height: none;
+          overflow-y: auto;
+        }
+        body { overflow-x: hidden; }
+      }
+    }
+
+    @layer components {
+      .num-mono { font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; }
+
+      /* 全站字級保底 >= 12px 與按鈕不換行鐵律 */
+      html body button, html body .btn-sm, html body .btn-xs {
+        white-space: nowrap;
+        font-size: var(--fs-sm);
+      }
+      html body .btn-xs { font-size: var(--fs-xs); padding: 4px 9px; }
+      html body .tag,
+      html body .item-meta,
+      html body .ns-sub,
+      html body #sync-status,
+      html body #sync-text,
+      html body .nb-date,
+      html body #nb-roc-date,
+      html body #today-roc,
+      html body .ncal-title,
+      html body .ncal-nav button,
+      html body .ncal-weekdays span,
+      html body .ncal-day,
+      html body .ncal-filter-bar,
+      html body #nordic-sidebar #portal-bar,
+      html body #nordic-sidebar #portal-bar > span,
+      html body #nordic-sidebar #portal-bar .portal-chip,
+      html body #nordic-sidebar #portal-bar button,
+      html body .portal-chip,
+      html body .gt-name .gt-meta,
+      html body .gt-today-tag,
+      html body .gt-cell,
+      html body .gt-cell.gt-load,
+      html body .prog-pill,
+      html body .tab-cnt-badge,
+      html body .badge-beta,
+      html body .badge-soon,
+      html body .field label,
+      html body .msh-chip {
+        font-size: var(--fs-xs);
+      }
+
+      /* 消除窄欄單行 ellipsis 截斷違規 */
+      html body .ns-school-name {
+        white-space: normal;
+        overflow: hidden;
+        text-overflow: clip;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        font-size: 14px;
+        line-height: 1.3;
+      }
+
+      /* 節氣膠囊與搜尋框不裁切 */
+      html body .ga-season-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 4px 11px;
+        border-radius: 999px;
+        background: #FEF3C7;
+        border: 1px solid #F59E0B;
+        color: #92400E;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      html body #global-search {
+        width: 186px;
+        min-width: 145px;
+        background: #FFFFFF;
+        color: #1C1917;
+        border: 1px solid var(--border-strong);
+        border-radius: 8px;
+        padding: 6px 10px;
+        font-size: 13.5px;
+      }
+
+      /* 全站雙欄表單防溢出鐵律 */
+      html body .form-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         min-width: 0;
       }
-      #nordic-main-col > .topbar #global-search {
-        width: clamp(120px, 12.5vw, 188px) !important;
-        min-width: 112px !important;
+      html body .form-grid > .field { min-width: 0; }
+      html body .form-grid > .field.full { grid-column: 1 / -1; }
+      html body .form-grid input,
+      html body .form-grid select,
+      html body .form-grid textarea {
+        max-width: 100%;
+        box-sizing: border-box;
       }
-    }
+      html body .form-grid > .field > input,
+      html body .form-grid > .field > select,
+      html body .form-grid > .field > textarea {
+        min-width: 0;
+        width: 100%;
+      }
 
-    @media (max-width: 1460px), (max-height: 760px) {
-      :root {
-        --fs-xs: 12px;
-        --fs-sm: 13px;
-        --fs-base: 15px;
-        --fs-lg: 16.5px;
-        --fs-kpi: 23px;
-      }
-    }
-
-    .ud-hide { display: none !important; }
-    .num-mono { font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; }
-
-    /* 全站字級保底 >= 12px 與按鈕不換行鐵律 */
-    html body {
-      background: var(--bg-canvas) !important;
-      color: var(--text-primary) !important;
-      font-size: var(--fs-sm);
-    }
-    html body button, html body .btn-sm, html body .btn-xs {
-      white-space: nowrap;
-      font-size: var(--fs-sm);
-    }
-    html body .btn-xs { font-size: var(--fs-xs) !important; padding: 4px 9px; }
-    html body .tag,
-    html body .item-meta,
-    html body .ns-sub,
-    html body #sync-status,
-    html body #sync-text,
-    html body .nb-date,
-    html body #nb-roc-date,
-    html body #today-roc,
-    html body .ncal-title,
-    html body .ncal-nav button,
-    html body .ncal-weekdays span,
-    html body .ncal-day,
-    html body .ncal-filter-bar,
-    html body #nordic-sidebar #portal-bar,
-    html body #nordic-sidebar #portal-bar > span,
-    html body #nordic-sidebar #portal-bar .portal-chip,
-    html body #nordic-sidebar #portal-bar button,
-    html body .portal-chip,
-    html body .gt-name .gt-meta,
-    html body .gt-today-tag,
-    html body .gt-cell,
-    html body .gt-cell.gt-load,
-    html body .prog-pill,
-    html body .tab-cnt-badge,
-    html body .badge-beta,
-    html body .badge-soon,
-    html body .field label,
-    html body .msh-chip {
-      font-size: var(--fs-xs) !important;
-    }
-
-    /* 消除窄欄單行 ellipsis 截斷違規 */
-    html body .ns-school-name {
-      white-space: normal !important;
-      overflow: hidden !important;
-      text-overflow: clip !important;
-      display: -webkit-box !important;
-      -webkit-line-clamp: 2 !important;
-      -webkit-box-orient: vertical !important;
-      font-size: 14px !important;
-      line-height: 1.3 !important;
-    }
-
-    /* 暖沙主題覆寫側邊欄與頂部列 */
-    body:not([data-nordic-theme="obsidian"]) #nordic-sidebar {
-      background: #F4EDE2 !important;
-      border-right: 1px solid var(--border-strong) !important;
-      width: 224px !important;
-    }
-    @media (min-width: 1024px) {
-      #nordic-sidebar {
-        z-index: 260 !important;
-      }
-      body.nordic-sidebar-collapsed #app-shell {
-        grid-template-columns: 60px minmax(0, 1fr) !important;
-      }
-      body.nordic-sidebar-collapsed #nordic-sidebar {
-        width: 60px !important;
-        min-width: 60px !important;
-        padding: 10px 6px !important;
-        opacity: 1 !important;
-        pointer-events: auto !important;
-        overflow: visible !important;
-      }
-      body.nordic-sidebar-collapsed #nordic-sidebar #nordic-side-top,
-      body.nordic-sidebar-collapsed #nordic-sidebar .nav-tabs-wrap,
-      body.nordic-sidebar-collapsed #nordic-sidebar .nav-tabs {
-        overflow: visible !important;
-      }
-      body.nordic-sidebar-collapsed #nordic-sidebar .ns-brand-text,
-      body.nordic-sidebar-collapsed #nordic-sidebar .ns-collapse-btn,
-      body.nordic-sidebar-collapsed #nordic-sidebar #nordic-side-calendar,
-      body.nordic-sidebar-collapsed #nordic-sidebar #portal-bar,
-      body.nordic-sidebar-collapsed #nordic-sidebar .ns-footer {
-        display: none !important;
-      }
-      body.nordic-sidebar-collapsed #nordic-sidebar .ns-brand {
-        justify-content: center !important;
-        padding: 4px 0 !important;
-      }
-      body.nordic-sidebar-collapsed #nordic-sidebar .ga-nav-group-btn,
-      body.nordic-sidebar-collapsed #nordic-sidebar .ga-nav-group-items,
-      body.nordic-sidebar-collapsed #nordic-sidebar .nav-tab-ext {
-        display: none !important;
-      }
-      body.nordic-sidebar-collapsed #nordic-sidebar .ga-rail-wrap {
-        display: flex !important;
+      /* ---------------- 戰情總覽：07 暖沙雙層黃金艙 ---------------- */
+      #ga-war-room {
+        display: flex;
         flex-direction: column;
+        gap: 12px;
+        height: 100%;
+        min-height: 0;
+        overflow: hidden;
+      }
+      @media (max-height: 700px) { #ga-war-room { gap: 8px; } }
+
+      .ga-top-tiles {
+        display: grid;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        gap: 10px;
+        flex: 0 0 auto;
+      }
+      .ga-tile {
+        position: relative;
+        background: var(--bg-surface);
+        border: 1px solid var(--border-subtle);
+        border-top: 4px solid var(--brand-accent);
+        border-radius: 12px;
+        padding: 10px 12px;
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        min-width: 0;
+        flex-shrink: 0;
+        overflow: clip;
+        transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
+      }
+      @media (max-height: 700px) { .ga-tile { padding: 7px 10px; gap: 2px; } }
+      .ga-tile:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 6px 16px rgba(124, 74, 33, 0.09);
+        border-color: var(--brand-primary);
+      }
+      .ga-tile.tone-red { border-top-color: var(--status-danger); }
+      .ga-tile.tone-amber { border-top-color: #D97706; }
+      .ga-tile.tone-teal { border-top-color: var(--brand-accent); }
+      .ga-tile.tone-walnut { border-top-color: var(--brand-primary); }
+
+      html body .ga-card-dismiss {
+        width: 22px;
+        height: 22px;
+        min-height: 22px;
+        padding: 0;
+        border-radius: 6px;
+        border: 1px solid var(--border-subtle);
+        background: #FFFFFF;
+        color: #78716C;
+        font-size: var(--fs-xs);
+        font-weight: 800;
+        line-height: 1;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        opacity: 0.65;
+        flex-shrink: 0;
+        transition: opacity 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+      }
+      .ga-tile > .ga-card-dismiss {
+        position: absolute;
+        top: 5px;
+        right: 5px;
+        z-index: 2;
+        opacity: 0;
+        pointer-events: none;
+        box-shadow: 0 2px 6px rgba(28, 25, 23, 0.12);
+      }
+      .ga-tile:hover > .ga-card-dismiss,
+      .ga-tile:focus-within > .ga-card-dismiss {
+        opacity: 1;
+        pointer-events: auto;
+      }
+      html body .ga-card-dismiss:hover {
+        opacity: 1;
+        color: #DC2626;
+        border-color: #FCA5A5;
+      }
+
+      .ga-tile-hd {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 4px;
+        font-size: 13.5px;
+        font-weight: 800;
+        color: var(--text-secondary);
+        white-space: nowrap;
+        min-width: 0;
+      }
+      @media (max-width: 1460px) { .ga-tile-hd { font-size: 13px; } }
+      html body .ga-tile-hd > .tag {
+        padding: 2px 6px;
+        flex-shrink: 0;
+      }
+      .ga-tile-kpi {
+        font-size: var(--fs-kpi);
+        font-weight: 900;
+        line-height: 1.1;
+        color: var(--text-primary);
+        white-space: nowrap;
+      }
+      .ga-tile-kpi small {
+        font-size: 12.5px;
+        font-weight: 700;
+        color: var(--text-muted);
+        margin-left: 3px;
+      }
+      .ga-tile-sub {
+        font-size: var(--fs-xs);
+        color: var(--text-muted);
+        line-height: 1.3;
+        display: -webkit-box;
+        -webkit-line-clamp: 1;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+
+      /* 下層 5 : 4 : 3 黃金比例三欄 */
+      .ga-deck-grid {
+        flex: 1 1 auto;
+        min-height: 0;
+        display: grid;
+        grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) minmax(0, 3fr);
+        gap: 12px;
+        overflow: hidden;
+      }
+      .ga-col-panel {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-subtle);
+        border-radius: 14px;
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        min-width: 0;
+        overflow: hidden;
+        box-shadow: 0 2px 8px rgba(28, 25, 23, 0.03);
+      }
+      .ga-col-hd {
+        padding: 9px 12px;
+        background: var(--bg-subtle);
+        border-bottom: 1px solid var(--border-subtle);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 6px;
+        flex-wrap: wrap;
+        flex: 0 0 auto;
+      }
+      @media (max-height: 700px) { .ga-col-hd { padding: 6px 10px; } }
+      .ga-col-hd h3 {
+        margin: 0;
+        font-size: var(--fs-lg);
+        font-weight: 800;
+        color: var(--text-primary);
+        white-space: nowrap;
+      }
+      .ga-col-hd .sp-tabs { gap: 4px; }
+      html body .ga-col-hd .sp-tab {
+        padding: 3px 9px;
+        font-size: var(--fs-xs);
+      }
+      .ga-col-bd {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        overflow-x: hidden;
+        padding: 8px 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+      }
+      @media (max-height: 700px) { .ga-col-bd { padding: 6px 10px; gap: 5px; } }
+      .ga-col-ft {
+        padding: 7px 12px;
+        border-top: 1px solid var(--border-subtle);
+        background: var(--bg-subtle);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        flex: 0 0 auto;
+      }
+
+      /* 緊急佇列列卡片（16px 特大字） */
+      .ga-alert-card {
+        padding: 9px 11px;
+        border: 1px solid var(--border-subtle);
+        border-left: 4px solid var(--brand-accent);
+        border-radius: 10px;
+        background: var(--bg-surface);
+        cursor: pointer;
+        min-width: 0;
+        flex-shrink: 0;
+        overflow: clip;
+        transition: background 0.12s ease, border-color 0.12s ease;
+      }
+      @media (max-height: 700px) { .ga-alert-card { padding: 5px 9px; } }
+      .ga-alert-card:hover { background: var(--bg-subtle); border-color: var(--border-strong); }
+      .ga-alert-card.lv-red { border-left-color: var(--status-danger); background: color-mix(in srgb, var(--status-danger) 5%, var(--bg-surface)); }
+      .ga-alert-card.lv-amber { border-left-color: #D97706; }
+
+      .ga-alert-title {
+        font-size: var(--fs-base);
+        font-weight: 800;
+        color: var(--text-primary);
+        line-height: 1.32;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+      .ga-alert-hint {
+        font-size: var(--fs-sm);
+        color: var(--text-secondary);
+        margin-top: 3px;
+        display: -webkit-box;
+        -webkit-line-clamp: 1;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+
+      /* ---------------- 通用一屏雙欄子頁面元件 ---------------- */
+      .ga-split-shell {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        height: 100%;
+        min-height: 0;
+        width: 100%;
+        overflow: hidden;
+      }
+      .ga-split-body {
+        flex: 1 1 auto;
+        min-height: 0;
+        display: grid;
+        gap: 12px;
+        overflow: hidden;
+      }
+      html body .panel.ga-pane {
+        height: 100%;
+        min-height: 0;
+        min-width: 0;
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        background: var(--bg-surface);
+        border: 1px solid var(--border-subtle);
+        border-radius: 12px;
+      }
+      .ga-pane > .panel-hd {
+        padding: 10px 14px;
+        background: var(--bg-subtle);
+        border-bottom: 1px solid var(--border-subtle);
+        flex: 0 0 auto;
+      }
+      .ga-pane > .panel-hd h3 { font-size: var(--fs-lg); margin: 0; }
+      .ga-pane-scroll {
+        flex: 1 1 auto;
+        min-height: 0;
+        min-width: 0;
+        overflow-y: auto;
+        overflow-x: auto;
+      }
+
+      /* 小額綠優採 & 場地卡片網格 */
+      .sp-top-deck {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+        flex: 0 0 auto;
+      }
+      .sp-gauge-card {
+        background: var(--bg-surface);
+        border: 1px solid var(--border-subtle);
+        border-top: 4px solid var(--brand-accent);
+        border-radius: 12px;
+        padding: 9px 13px;
+        min-width: 0;
+        flex-shrink: 0;
+        overflow: clip;
+      }
+      .sp-gauge-card.tone-red { border-top-color: var(--status-danger); }
+      .sp-gauge-card.tone-amber { border-top-color: #D97706; }
+      .sp-gauge-card.tone-green { border-top-color: var(--brand-accent); }
+      .sp-gauge-hd { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 800; color: var(--text-secondary); min-width: 0; }
+      .sp-gauge-hd > .tag { flex-shrink: 0; }
+      .sp-gauge-val { font-size: 24px; font-weight: 900; color: var(--text-primary); margin: 2px 0; }
+      .sp-gauge-val small { font-size: 12.5px; font-weight: 600; color: var(--text-muted); }
+      .sp-gauge-sub { font-size: 13px; color: var(--text-secondary); }
+
+      .sp-filter-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        padding: 7px 12px;
+        background: var(--bg-surface, #FFFFFF);
+        border-top: 1px solid var(--border-subtle);
+        border-bottom: 1px solid var(--border-subtle);
+        flex-wrap: wrap;
+        flex: 0 0 auto;
+      }
+      .sp-tabs { display: inline-flex; gap: 5px; flex-wrap: wrap; }
+      html body .sp-tab {
+        padding: 5px 11px;
+        border-radius: 999px;
+        border: 1px solid var(--border-strong);
+        background: var(--bg-subtle);
+        color: var(--text-secondary);
+        font-size: 13.5px;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      html body .sp-tab.active {
+        background: var(--brand-primary);
+        border-color: var(--brand-primary);
+        color: #FFFFFF;
+      }
+      .sp-pager { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; }
+      .sp-table th, .sp-table td { padding: 8px 7px; font-size: 13.5px; }
+      .sp-sim-box {
+        padding: 9px 12px;
+        border-radius: 10px;
+        background: var(--bg-subtle);
+        border: 1px dashed var(--border-strong);
+        font-size: 13.5px;
+        line-height: 1.45;
+      }
+      .sp-sim-box.is-danger { background: #FEF2F2; border: 1px solid #FCA5A5; color: #991B1B; }
+      .sp-sim-box.is-ok { background: #ECFDF5; border: 1px solid #6EE7B7; color: #065F46; }
+
+      /* 場地教室卡片看板 & 安檢牆 */
+      .vb-top-bar, .spv-proj-header, .spv-subtab-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+        padding: 8px 14px;
+        background: var(--bg-surface, #FFFFFF);
+        border: 1px solid var(--border-subtle);
+        border-radius: 12px;
+        flex: 0 0 auto;
+      }
+      .vb-card-grid {
+        flex: 1 1 auto;
+        min-height: 0;
+        padding: 10px 12px;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-auto-rows: max-content;
+        gap: 10px;
+        overflow-y: auto;
+        align-content: start;
+      }
+      .saf-card-grid {
+        flex: 1 1 auto;
+        min-height: 0;
+        padding: 10px 12px;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-auto-rows: max-content;
+        gap: 10px;
+        overflow-y: auto;
+        align-content: start;
+      }
+      @media (max-height: 700px) {
+        .saf-card-grid { padding: 8px 10px; gap: 7px; }
+      }
+      .saf-cert-card {
+        border: 1px solid var(--border-subtle);
+        border-left: 5px solid #0D9488;
+        border-radius: 12px;
+        padding: 10px 13px;
+        background: #FFFFFF;
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        min-width: 0;
+        overflow: clip;
+        transition: border-color 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+      }
+      @media (max-height: 700px) {
+        .saf-cert-card { padding: 6px 10px; gap: 3px; }
+      }
+      .saf-cert-card:hover {
+        border-color: var(--border-strong);
+        box-shadow: 0 4px 12px rgba(28, 25, 23, 0.06);
+      }
+      .saf-cert-card.tone-teal { border-left-color: #0D9488; background: #FFFFFF; }
+      .saf-cert-card.tone-amber { border-left-color: #D97706; background: #FFFDF7; }
+      .saf-cert-card.tone-red { border-left-color: #DC2626; background: #FFFDFD; }
+      .saf-cert-card.tone-gray { border-left-color: #A8A29E; background: #FCFBF9; }
+      .saf-cert-card.is-selected {
+        outline: 2px solid var(--brand-primary);
+        background: #FFFBF4;
+        box-shadow: 0 6px 16px rgba(124, 74, 33, 0.13);
+      }
+      .saf-card-r1 {
+        display: flex;
+        justify-content: space-between;
         align-items: center;
         gap: 6px;
-        margin-top: 6px;
+        min-width: 0;
+      }
+      .saf-card-title {
+        font-size: var(--fs-base);
+        font-weight: 800;
+        color: var(--text-primary);
+        line-height: 1.3;
+        min-width: 0;
+        flex: 1 1 auto;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      @media (max-width: 1420px) {
+        .saf-card-title { font-size: 14px; }
+      }
+      .saf-card-r2 {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+      }
+      html body .saf-law-pill {
+        font-size: var(--fs-xs);
+        font-weight: 800;
+        color: var(--brand-primary);
+        background: var(--brand-soft);
+        padding: 2px 8px;
+        border-radius: 6px;
+        white-space: nowrap;
+        flex-shrink: 0;
+      }
+      .saf-cycle-text {
+        font-size: 13px;
+        color: var(--text-secondary);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        min-width: 0;
+      }
+      html body .saf-card-r3 {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        padding: 4px 9px;
+        border-radius: 7px;
+        background: var(--bg-subtle);
+        font-size: var(--fs-xs);
+        color: var(--text-secondary);
+        min-width: 0;
+      }
+      .saf-card-r4 {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        border-top: 1px dashed var(--border-subtle);
+        padding-top: 5px;
+        margin-top: auto;
+        font-size: 13px;
+        color: var(--text-secondary);
+        white-space: nowrap;
+      }
+
+      .vb-space-card {
+        border: 1px solid var(--border-subtle);
+        border-top: 4px solid #10B981;
+        border-radius: 12px;
+        padding: 10px 11px;
+        background: #FFFFFF;
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        min-width: 0;
+        overflow: clip;
+        transition: border-color 0.12s ease, box-shadow 0.12s ease;
+      }
+      .vb-space-card.state-booked { border-top-color: #0284C7; background: #F8FCFF; }
+      .vb-space-card.state-locked { border-top-color: #D97706; background: #FFFDF7; }
+      .vb-space-card.is-selected { outline: 2px solid var(--brand-primary); box-shadow: 0 4px 14px rgba(124, 74, 33, 0.12); }
+      .vb-card-top { display: flex; justify-content: space-between; align-items: center; gap: 4px; min-width: 0; }
+      .vb-floor-pill { font-size: 12px; font-weight: 800; color: var(--brand-primary); background: var(--brand-soft); padding: 2px 6px; border-radius: 6px; white-space: nowrap; flex-shrink: 0; }
+      .vb-card-title { font-size: var(--fs-base); font-weight: 800; color: var(--text-primary); }
+      .vb-slot-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+      .vb-slot-pill { text-align: center; font-size: 12px; font-weight: 700; padding: 2px 4px; border-radius: 6px; white-space: nowrap; }
+      .vb-slot-pill.free { background: #ECFDF5; color: #047857; }
+      .vb-slot-pill.busy { background: #DBEAFE; color: #1D4ED8; }
+      .vb-card-summary {
+        font-size: 13px;
+        color: var(--text-secondary);
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        min-height: 34px;
+      }
+      .vb-card-foot { display: flex; justify-content: space-between; align-items: center; gap: 6px; border-top: 1px dashed var(--border-subtle); padding-top: 5px; }
+      .vb-3d-link { font-size: 12.5px; font-weight: 800; color: var(--brand-primary); text-decoration: none; white-space: nowrap; }
+      .vb-3d-link:hover { text-decoration: underline; }
+
+      /* 標案雙欄階段樹與 16px 檢核列 */
+      .spv-list-card {
+        padding: 10px 12px;
+        border: 1px solid var(--border-subtle);
+        border-radius: 10px;
+        background: var(--bg-surface, #FFFFFF);
+        cursor: pointer;
+        min-width: 0;
+        flex-shrink: 0;
+        overflow: clip;
+      }
+      .spv-list-card:hover { background: var(--bg-subtle); }
+      .spv-list-card.is-selected { border-color: var(--brand-primary); background: var(--brand-soft); }
+      html body .spv-stage-node {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        width: 100%;
+        min-width: 0;
+        padding: 8px 9px;
+        margin-bottom: 5px;
+        border-radius: 10px;
+        border: 1px solid transparent;
+        background: transparent;
+        white-space: normal;
+        cursor: pointer;
+        box-sizing: border-box;
+      }
+      html body .spv-stage-node:hover { background: var(--bg-subtle); }
+      html body .spv-stage-node.is-active {
+        background: var(--brand-soft);
+        border-color: var(--brand-primary);
+      }
+      .spv-stage-dot {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        color: #FFF;
+        font-size: 12.5px;
+        font-weight: 800;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+      .spv-stage-title {
+        font-size: 14px;
+        font-weight: 800;
+        color: var(--text-primary);
+        line-height: 1.3;
+        white-space: normal;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+      }
+      .spv-stage-meta {
+        display: flex;
+        justify-content: space-between;
+        gap: 6px;
+        font-size: 12.5px;
+        color: var(--text-muted);
+        margin-top: 2px;
+        white-space: nowrap;
+      }
+
+      .spv-chk-row {
+        display: grid;
+        grid-template-columns: 24px minmax(0, 1fr) 168px 134px 30px;
+        gap: 8px;
+        align-items: center;
+        padding: 10px 8px;
+        border-bottom: 1px solid var(--border-subtle);
+      }
+      .spv-chk-text { font-size: var(--fs-base); font-weight: 600; color: var(--text-primary); line-height: 1.45; }
+      .spv-chk-row.is-done .spv-chk-text { color: var(--text-muted); text-decoration: line-through; font-weight: 500; }
+      .spv-chk-row input[type="text"], .spv-chk-row input[type="date"] {
+        padding: 6px 8px;
+        border: 1px solid var(--border-strong);
+        border-radius: 7px;
+        font-size: 13.5px;
+        width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+      }
+
+      /* 下拉選單 */
+      #ud-menu {
+        position: fixed; z-index: 9998; min-width: 235px;
+        background: #FFFFFF; color: #1C1917; border: 1px solid var(--border-strong);
+        border-radius: 12px; box-shadow: 0 14px 36px rgba(28, 25, 23, 0.18);
+        padding: 6px; display: none; font-size: 14px;
+      }
+      #ud-menu.open { display: block; }
+      html body #ud-menu .ud-item {
+        display: flex; align-items: center; justify-content: flex-start; gap: 10px; width: 100%; text-align: left;
+        background: transparent; border: none; padding: 9px 10px;
+        border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 700;
+      }
+      html body #ud-menu .ud-item:hover { background: var(--brand-soft); }
+
+      /* 平板與手機響應式退場 */
+      @media (max-width: 1023px) {
+        .ga-top-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        html body .ga-deck-grid, html body .ga-split-body, html body .sp-top-deck { grid-template-columns: 1fr; }
+        .vb-card-grid, .saf-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        #ga-war-room, .ga-split-shell { height: auto; overflow: visible; }
+        .spv-chk-row { grid-template-columns: 24px 1fr; }
+      }
+      @media (max-width: 640px) {
+        html body .vb-card-grid, html body .saf-card-grid { grid-template-columns: 1fr; }
       }
     }
-    .ga-rail-wrap { display: none; }
-    .ga-rail-group {
-      position: relative;
-      width: 44px;
-      display: flex;
-      justify-content: center;
-    }
-    .ga-rail-btn {
-      width: 42px;
-      height: 40px;
-      border-radius: 10px;
-      border: 1px solid transparent;
-      background: transparent;
-      color: var(--text-secondary, #44403C);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-    }
-    .ga-rail-btn:hover,
-    .ga-rail-group.is-active .ga-rail-btn {
-      background: var(--brand-soft, #F5EDE3);
-      color: var(--brand-primary, #7C4A21);
-      border-color: var(--border-strong, #D6CBB9);
-    }
-    .ga-rail-flyout {
-      display: none;
-      position: absolute;
-      left: 48px;
-      top: 0;
-      min-width: 184px;
-      background: var(--bg-surface, #FFFFFF);
-      border: 1px solid var(--border-strong, #D6CBB9);
-      border-radius: 12px;
-      box-shadow: var(--shadow-float, 0 10px 28px rgba(28,25,23,0.14));
-      padding: 8px;
-      z-index: 9500;
-      flex-direction: column;
-      gap: 3px;
-    }
-    .ga-rail-group:hover .ga-rail-flyout,
-    .ga-rail-group:focus-within .ga-rail-flyout {
-      display: flex;
-    }
-    .ga-rail-flyout-title {
-      font-size: 12px;
-      font-weight: 800;
-      color: var(--text-muted, #57534E);
-      padding: 4px 8px 6px;
-      border-bottom: 1px solid var(--border-subtle, #E7DFD3);
-      margin-bottom: 2px;
-    }
-    #nordic-main-col > .topbar {
-      position: relative !important;
-      z-index: 200 !important;
-      overflow: visible !important;
-    }
-    body:not([data-nordic-theme="obsidian"]) #nordic-main-col > .topbar {
-      background: var(--bg-topbar) !important;
-      border-bottom: 1px solid var(--border-strong) !important;
-      min-height: 50px !important;
-      padding: 6px 16px !important;
-    }
-    body:not([data-nordic-theme="obsidian"]) .ns-logo {
-      background: var(--brand-primary) !important;
-      color: #FFF !important;
-    }
-    body:not([data-nordic-theme="obsidian"]) #nordic-sidebar .nav-tab.active {
-      background: var(--brand-primary) !important;
-      color: #FFFFFF !important;
-      font-weight: 800 !important;
-    }
-    body:not([data-nordic-theme="obsidian"]) .btn-primary {
-      background: var(--brand-primary) !important;
-      border-color: var(--brand-primary) !important;
-      color: #FFFFFF !important;
-    }
 
-    /* 側邊欄四分組標題（可點擊展開／收合）與矮視窗保護 */
-    .ga-nav-group-btn {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: transparent;
-      border: none;
-      font-size: 12px !important;
-      font-weight: 800;
-      color: var(--text-muted, #78716C);
-      padding: 7px 10px 3px;
-      letter-spacing: 0.03em;
-      cursor: pointer;
-      text-align: left;
-    }
-    .ga-nav-group-btn:hover { color: var(--brand-primary, #7C4A21); }
-    .ga-nav-group-items { display: flex; flex-direction: column; gap: 2px; }
-    .ga-nav-group-items.is-collapsed { display: none !important; }
-    #nordic-sidebar .nav-tab {
-      font-size: 14px !important;
-      padding: 6px 10px !important;
-      min-height: 34px !important;
-    }
-    @media (max-height: 820px) {
-      .ga-nav-group-btn { padding: 4px 10px 2px; }
-      #nordic-sidebar .nav-tab { padding: 4px 10px !important; min-height: 30px !important; font-size: 13.5px !important; }
-      html body #nordic-sidebar #portal-bar, html body #portal-bar { display: none !important; }
-    }
-
-    /* 一屏鎖定容器（>=1024px 且高度 >=600px 時全站零外層捲動） */
-    html.nordic-one-screen, body.nordic-one-screen {
-      height: 100dvh !important;
-      max-height: 100dvh !important;
-      overflow: hidden !important;
-    }
-    body.nordic-one-screen #app-shell {
-      height: 100dvh !important;
-      max-height: 100dvh !important;
-      overflow: hidden !important;
-    }
-    body.nordic-one-screen #nordic-main-col {
-      height: 100dvh !important;
-      max-height: 100dvh !important;
-      display: flex !important;
-      flex-direction: column !important;
-      overflow: hidden !important;
-      min-width: 0 !important;
-    }
-    body.nordic-one-screen #main-view {
-      flex: 1 1 auto !important;
-      min-height: 0 !important;
-      width: 100% !important;
-      max-width: 100% !important;
-      overflow: hidden !important;
-      padding: 12px 16px !important;
-      box-sizing: border-box !important;
-      display: flex !important;
-      flex-direction: column !important;
-    }
-    @media (max-height: 700px) {
-      body.nordic-one-screen #main-view { padding: 8px 12px !important; }
-    }
-
-    /* 節氣膠囊與搜尋框不裁切 */
-    .ga-season-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 4px 11px;
-      border-radius: 999px;
-      background: #FEF3C7;
-      border: 1px solid #F59E0B;
-      color: #92400E;
-      font-size: 13px !important;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    #global-search {
-      width: 186px !important;
-      min-width: 145px !important;
-      background: #FFFFFF !important;
-      color: #1C1917 !important;
-      border: 1px solid var(--border-strong) !important;
-      border-radius: 8px !important;
-      padding: 6px 10px !important;
-      font-size: 13.5px !important;
-    }
-
-    /* 全站雙欄表單防溢出鐵律：覆寫 repeat(2, 1fr) 預設 min-width:auto 造成的水平撐破 */
-    html body .form-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-      min-width: 0 !important;
-    }
-    html body .form-grid > .field { min-width: 0 !important; }
-    html body .form-grid > .field.full { grid-column: 1 / -1 !important; }
-    html body .form-grid input,
-    html body .form-grid select,
-    html body .form-grid textarea {
-      max-width: 100% !important;
-      box-sizing: border-box !important;
-    }
-    html body .form-grid > .field > input,
-    html body .form-grid > .field > select,
-    html body .form-grid > .field > textarea {
-      min-width: 0 !important;
-      width: 100% !important;
-    }
-
-    /* ---------------- 戰情總覽：07 暖沙雙層黃金艙 ---------------- */
-    #ga-war-room {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      height: 100%;
-      min-height: 0;
-      overflow: hidden;
-    }
-    @media (max-height: 700px) { #ga-war-room { gap: 8px; } }
-
-    .ga-top-tiles {
-      display: grid;
-      grid-template-columns: repeat(6, minmax(0, 1fr));
-      gap: 10px;
-      flex: 0 0 auto;
-    }
-    .ga-tile {
-      position: relative;
-      background: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      border-top: 4px solid var(--brand-accent);
-      border-radius: 12px;
-      padding: 10px 12px;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      min-width: 0;
-      flex-shrink: 0;
-      overflow: clip;
-      transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
-    }
-    @media (max-height: 700px) { .ga-tile { padding: 7px 10px; gap: 2px; } }
-    .ga-tile:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 6px 16px rgba(124, 74, 33, 0.09);
-      border-color: var(--brand-primary);
-    }
-    .ga-tile.tone-red { border-top-color: var(--status-danger); }
-    .ga-tile.tone-amber { border-top-color: #D97706; }
-    .ga-tile.tone-teal { border-top-color: var(--brand-accent); }
-    .ga-tile.tone-walnut { border-top-color: var(--brand-primary); }
-
-    .ga-card-dismiss {
-      width: 22px;
-      height: 22px;
-      padding: 0 !important;
-      border-radius: 6px;
-      border: 1px solid var(--border-subtle) !important;
-      background: #FFFFFF !important;
-      color: #78716C !important;
-      font-size: var(--fs-xs) !important;
-      font-weight: 800;
-      line-height: 1;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      opacity: 0.65;
-      flex-shrink: 0;
-      transition: opacity 0.12s ease, color 0.12s ease, border-color 0.12s ease;
-    }
-    .ga-tile > .ga-card-dismiss {
-      position: absolute;
-      top: 5px;
-      right: 5px;
-      z-index: 2;
-      opacity: 0;
-      pointer-events: none;
-      box-shadow: 0 2px 6px rgba(28, 25, 23, 0.12);
-    }
-    .ga-tile:hover > .ga-card-dismiss,
-    .ga-tile:focus-within > .ga-card-dismiss {
-      opacity: 1;
-      pointer-events: auto;
-    }
-    .ga-card-dismiss:hover {
-      opacity: 1;
-      color: #DC2626 !important;
-      border-color: #FCA5A5 !important;
-    }
-
-    .ga-tile-hd {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 4px;
-      font-size: 13.5px;
-      font-weight: 800;
-      color: var(--text-secondary);
-      white-space: nowrap;
-      min-width: 0;
-    }
-    @media (max-width: 1460px) { .ga-tile-hd { font-size: 13px; } }
-    .ga-tile-hd > .tag {
-      padding: 2px 6px !important;
-      flex-shrink: 0;
-    }
-    .ga-tile-kpi {
-      font-size: var(--fs-kpi);
-      font-weight: 900;
-      line-height: 1.1;
-      color: var(--text-primary);
-      white-space: nowrap;
-    }
-    .ga-tile-kpi small {
-      font-size: 12.5px;
-      font-weight: 700;
-      color: var(--text-muted);
-      margin-left: 3px;
-    }
-    .ga-tile-sub {
-      font-size: var(--fs-xs);
-      color: var(--text-muted);
-      line-height: 1.3;
-      display: -webkit-box;
-      -webkit-line-clamp: 1;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-
-    /* 下層 5 : 4 : 3 黃金比例三欄 */
-    .ga-deck-grid {
-      flex: 1 1 auto;
-      min-height: 0;
-      display: grid;
-      grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) minmax(0, 3fr);
-      gap: 12px;
-      overflow: hidden;
-    }
-    .ga-col-panel {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      border-radius: 14px;
-      display: flex;
-      flex-direction: column;
-      min-height: 0;
-      min-width: 0;
-      overflow: hidden;
-      box-shadow: 0 2px 8px rgba(28, 25, 23, 0.03);
-    }
-    .ga-col-hd {
-      padding: 9px 12px;
-      background: var(--bg-subtle);
-      border-bottom: 1px solid var(--border-subtle);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
-      flex-wrap: wrap;
-      flex: 0 0 auto;
-    }
-    @media (max-height: 700px) { .ga-col-hd { padding: 6px 10px; } }
-    .ga-col-hd h3 {
-      margin: 0;
-      font-size: var(--fs-lg);
-      font-weight: 800;
-      color: var(--text-primary);
-      white-space: nowrap;
-    }
-    .ga-col-hd .sp-tabs { gap: 4px; }
-    .ga-col-hd .sp-tab {
-      padding: 3px 9px !important;
-      font-size: var(--fs-xs) !important;
-    }
-    .ga-col-bd {
-      flex: 1 1 auto;
-      min-height: 0;
-      overflow-y: auto;
-      overflow-x: hidden;
-      padding: 8px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-    }
-    @media (max-height: 700px) { .ga-col-bd { padding: 6px 10px; gap: 5px; } }
-    .ga-col-ft {
-      padding: 7px 12px;
-      border-top: 1px solid var(--border-subtle);
-      background: var(--bg-subtle);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex: 0 0 auto;
-    }
-
-    /* 緊急佇列列卡片（16px 特大字） */
-    .ga-alert-card {
-      padding: 9px 11px;
-      border: 1px solid var(--border-subtle);
-      border-left: 4px solid var(--brand-accent);
-      border-radius: 10px;
-      background: var(--bg-surface);
-      cursor: pointer;
-      min-width: 0;
-      flex-shrink: 0;
-      overflow: clip;
-      transition: background 0.12s ease, border-color 0.12s ease;
-    }
-    @media (max-height: 700px) { .ga-alert-card { padding: 5px 9px; } }
-    .ga-alert-card:hover { background: var(--bg-subtle); border-color: var(--border-strong); }
-    .ga-alert-card.lv-red { border-left-color: var(--status-danger); background: color-mix(in srgb, var(--status-danger) 5%, var(--bg-surface)); }
-    .ga-alert-card.lv-amber { border-left-color: #D97706; }
-
-    .ga-alert-title {
-      font-size: var(--fs-base);
-      font-weight: 800;
-      color: var(--text-primary);
-      line-height: 1.32;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-    .ga-alert-hint {
-      font-size: var(--fs-sm);
-      color: var(--text-secondary);
-      margin-top: 3px;
-      display: -webkit-box;
-      -webkit-line-clamp: 1;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-
-    /* ---------------- 通用一屏雙欄子頁面元件 ---------------- */
-    .ga-split-shell {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      height: 100%;
-      min-height: 0;
-      width: 100%;
-      overflow: hidden;
-    }
-    .ga-split-body {
-      flex: 1 1 auto;
-      min-height: 0;
-      display: grid;
-      gap: 12px;
-      overflow: hidden;
-    }
-    .ga-pane {
-      height: 100%;
-      min-height: 0;
-      min-width: 0;
-      margin: 0 !important;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      background: var(--bg-surface);
-      border: 1px solid var(--border-subtle) !important;
-      border-radius: 12px !important;
-    }
-    .ga-pane > .panel-hd {
-      padding: 10px 14px;
-      background: var(--bg-subtle);
-      border-bottom: 1px solid var(--border-subtle);
-      flex: 0 0 auto;
-    }
-    .ga-pane > .panel-hd h3 { font-size: var(--fs-lg); margin: 0; }
-    .ga-pane-scroll {
-      flex: 1 1 auto;
-      min-height: 0;
-      min-width: 0;
-      overflow-y: auto;
-      overflow-x: auto;
-    }
-
-    /* 小額綠優採 & 場地卡片網格 */
-    .sp-top-deck {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 10px;
-      flex: 0 0 auto;
-    }
-    .sp-gauge-card {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      border-top: 4px solid var(--brand-accent);
-      border-radius: 12px;
-      padding: 9px 13px;
-      min-width: 0;
-      flex-shrink: 0;
-      overflow: clip;
-    }
-    .sp-gauge-card.tone-red { border-top-color: var(--status-danger); }
-    .sp-gauge-card.tone-amber { border-top-color: #D97706; }
-    .sp-gauge-card.tone-green { border-top-color: var(--brand-accent); }
-    .sp-gauge-hd { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 800; color: var(--text-secondary); min-width: 0; }
-    .sp-gauge-hd > .tag { flex-shrink: 0; }
-    .sp-gauge-val { font-size: 24px; font-weight: 900; color: var(--text-primary); margin: 2px 0; }
-    .sp-gauge-val small { font-size: 12.5px; font-weight: 600; color: var(--text-muted); }
-    .sp-gauge-sub { font-size: 13px; color: var(--text-secondary); }
-
-    .sp-filter-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      padding: 7px 12px;
-      background: #FFFFFF;
-      border-top: 1px solid var(--border-subtle);
-      border-bottom: 1px solid var(--border-subtle);
-      flex-wrap: wrap;
-      flex: 0 0 auto;
-    }
-    .sp-tabs { display: inline-flex; gap: 5px; flex-wrap: wrap; }
-    .sp-tab {
-      padding: 5px 11px !important;
-      border-radius: 999px !important;
-      border: 1px solid var(--border-strong) !important;
-      background: var(--bg-subtle) !important;
-      color: var(--text-secondary) !important;
-      font-size: 13.5px !important;
-      font-weight: 700 !important;
-      cursor: pointer;
-    }
-    .sp-tab.active {
-      background: var(--brand-primary) !important;
-      border-color: var(--brand-primary) !important;
-      color: #FFFFFF !important;
-    }
-    .sp-pager { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; }
-    .sp-table th, .sp-table td { padding: 8px 7px; font-size: 13.5px; }
-    .sp-sim-box {
-      padding: 9px 12px;
-      border-radius: 10px;
-      background: var(--bg-subtle);
-      border: 1px dashed var(--border-strong);
-      font-size: 13.5px;
-      line-height: 1.45;
-    }
-    .sp-sim-box.is-danger { background: #FEF2F2; border: 1px solid #FCA5A5; color: #991B1B; }
-    .sp-sim-box.is-ok { background: #ECFDF5; border: 1px solid #6EE7B7; color: #065F46; }
-
-    /* 場地教室卡片看板 & 安檢牆 */
-    .vb-top-bar, .spv-proj-header, .spv-subtab-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      padding: 8px 14px;
-      background: #FFFFFF;
-      border: 1px solid var(--border-subtle);
-      border-radius: 12px;
-      flex: 0 0 auto;
-    }
-    .vb-card-grid {
-      flex: 1 1 auto;
-      min-height: 0;
-      padding: 10px 12px;
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      grid-auto-rows: max-content;
-      gap: 10px;
-      overflow-y: auto;
-      align-content: start;
-    }
-    .saf-card-grid {
-      flex: 1 1 auto;
-      min-height: 0;
-      padding: 10px 12px;
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      grid-auto-rows: max-content;
-      gap: 10px;
-      overflow-y: auto;
-      align-content: start;
-    }
-    @media (max-height: 700px) {
-      .saf-card-grid { padding: 8px 10px; gap: 7px; }
-    }
-    .saf-cert-card {
-      border: 1px solid var(--border-subtle);
-      border-left: 5px solid #0D9488;
-      border-radius: 12px;
-      padding: 10px 13px;
-      background: #FFFFFF;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      min-width: 0;
-      overflow: clip;
-      transition: border-color 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
-    }
-    @media (max-height: 700px) {
-      .saf-cert-card { padding: 6px 10px; gap: 3px; }
-    }
-    .saf-cert-card:hover {
-      border-color: var(--border-strong);
-      box-shadow: 0 4px 12px rgba(28, 25, 23, 0.06);
-    }
-    .saf-cert-card.tone-teal { border-left-color: #0D9488; background: #FFFFFF; }
-    .saf-cert-card.tone-amber { border-left-color: #D97706; background: #FFFDF7; }
-    .saf-cert-card.tone-red { border-left-color: #DC2626; background: #FFFDFD; }
-    .saf-cert-card.tone-gray { border-left-color: #A8A29E; background: #FCFBF9; }
-    .saf-cert-card.is-selected {
-      outline: 2px solid var(--brand-primary);
-      background: #FFFBF4;
-      box-shadow: 0 6px 16px rgba(124, 74, 33, 0.13);
-    }
-    .saf-card-r1 {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-      min-width: 0;
-    }
-    .saf-card-title {
-      font-size: var(--fs-base);
-      font-weight: 800;
-      color: var(--text-primary);
-      line-height: 1.3;
-      min-width: 0;
-      flex: 1 1 auto;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    @media (max-width: 1420px) {
-      .saf-card-title { font-size: 14px; }
-    }
-    .saf-card-r2 {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      min-width: 0;
-    }
-    .saf-law-pill {
-      font-size: var(--fs-xs) !important;
-      font-weight: 800;
-      color: var(--brand-primary);
-      background: var(--brand-soft);
-      padding: 2px 8px;
-      border-radius: 6px;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-    .saf-cycle-text {
-      font-size: 13px;
-      color: var(--text-secondary);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      min-width: 0;
-    }
-    .saf-card-r3 {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      padding: 4px 9px;
-      border-radius: 7px;
-      background: var(--bg-subtle);
-      font-size: var(--fs-xs) !important;
-      color: var(--text-secondary);
-      min-width: 0;
-    }
-    .saf-card-r4 {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      border-top: 1px dashed var(--border-subtle);
-      padding-top: 5px;
-      margin-top: auto;
-      font-size: 13px;
-      color: var(--text-secondary);
-      white-space: nowrap;
-    }
-
-    .vb-space-card {
-      border: 1px solid var(--border-subtle);
-      border-top: 4px solid #10B981;
-      border-radius: 12px;
-      padding: 10px 11px;
-      background: #FFFFFF;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      min-width: 0;
-      overflow: clip;
-      transition: border-color 0.12s ease, box-shadow 0.12s ease;
-    }
-    .vb-space-card.state-booked { border-top-color: #0284C7; background: #F8FCFF; }
-    .vb-space-card.state-locked { border-top-color: #D97706; background: #FFFDF7; }
-    .vb-space-card.is-selected { outline: 2px solid var(--brand-primary); box-shadow: 0 4px 14px rgba(124, 74, 33, 0.12); }
-    .vb-card-top { display: flex; justify-content: space-between; align-items: center; gap: 4px; min-width: 0; }
-    .vb-floor-pill { font-size: 12px; font-weight: 800; color: var(--brand-primary); background: var(--brand-soft); padding: 2px 6px; border-radius: 6px; white-space: nowrap; flex-shrink: 0; }
-    .vb-card-title { font-size: var(--fs-base); font-weight: 800; color: var(--text-primary); }
-    .vb-slot-strip { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
-    .vb-slot-pill { text-align: center; font-size: 12px; font-weight: 700; padding: 2px 4px; border-radius: 6px; white-space: nowrap; }
-    .vb-slot-pill.free { background: #ECFDF5; color: #047857; }
-    .vb-slot-pill.busy { background: #DBEAFE; color: #1D4ED8; }
-    .vb-card-summary {
-      font-size: 13px;
-      color: var(--text-secondary);
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-      min-height: 34px;
-    }
-    .vb-card-foot { display: flex; justify-content: space-between; align-items: center; gap: 6px; border-top: 1px dashed var(--border-subtle); padding-top: 5px; }
-    .vb-3d-link { font-size: 12.5px; font-weight: 800; color: var(--brand-primary); text-decoration: none; white-space: nowrap; }
-    .vb-3d-link:hover { text-decoration: underline; }
-
-    /* 標案雙欄階段樹與 16px 檢核列 */
-    .spv-list-card {
-      padding: 10px 12px;
-      border: 1px solid var(--border-subtle);
-      border-radius: 10px;
-      background: #FFFFFF;
-      cursor: pointer;
-      min-width: 0;
-      flex-shrink: 0;
-      overflow: clip;
-    }
-    .spv-list-card:hover { background: var(--bg-subtle); }
-    .spv-list-card.is-selected { border-color: var(--brand-primary); background: var(--brand-soft); }
-    .spv-stage-node {
-      display: flex !important;
-      align-items: center;
-      gap: 9px;
-      width: 100%;
-      min-width: 0;
-      padding: 8px 9px !important;
-      margin-bottom: 5px;
-      border-radius: 10px !important;
-      border: 1px solid transparent !important;
-      background: transparent !important;
-      white-space: normal !important;
-      cursor: pointer;
-      box-sizing: border-box;
-    }
-    .spv-stage-node:hover { background: var(--bg-subtle) !important; }
-    .spv-stage-node.is-active {
-      background: var(--brand-soft) !important;
-      border-color: var(--brand-primary) !important;
-    }
-    .spv-stage-dot {
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      color: #FFF;
-      font-size: 12.5px;
-      font-weight: 800;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-    .spv-stage-title {
-      font-size: 14px;
-      font-weight: 800;
-      color: var(--text-primary);
-      line-height: 1.3;
-      white-space: normal !important;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-    .spv-stage-meta {
-      display: flex;
-      justify-content: space-between;
-      gap: 6px;
-      font-size: 12.5px;
-      color: var(--text-muted);
-      margin-top: 2px;
-      white-space: nowrap !important;
-    }
-
-    .spv-chk-row {
-      display: grid;
-      grid-template-columns: 24px minmax(0, 1fr) 168px 134px 30px;
-      gap: 8px;
-      align-items: center;
-      padding: 10px 8px;
-      border-bottom: 1px solid var(--border-subtle);
-    }
-    .spv-chk-text { font-size: var(--fs-base); font-weight: 600; color: var(--text-primary); line-height: 1.45; }
-    .spv-chk-row.is-done .spv-chk-text { color: var(--text-muted); text-decoration: line-through; font-weight: 500; }
-    .spv-chk-row input[type="text"], .spv-chk-row input[type="date"] {
-      padding: 6px 8px;
-      border: 1px solid var(--border-strong);
-      border-radius: 7px;
-      font-size: 13.5px;
-      width: 100%;
-      min-width: 0;
-      box-sizing: border-box;
-    }
-
-    /* 下拉選單 */
-    #ud-menu {
-      position: fixed; z-index: 9998; min-width: 235px;
-      background: #FFFFFF; color: #1C1917; border: 1px solid var(--border-strong);
-      border-radius: 12px; box-shadow: 0 14px 36px rgba(28, 25, 23, 0.18);
-      padding: 6px; display: none; font-size: 14px;
-    }
-    #ud-menu.open { display: block; }
-    #ud-menu .ud-item {
-      display: flex !important; align-items: center; gap: 10px; width: 100%; text-align: left;
-      background: transparent !important; border: none !important; padding: 9px 10px !important;
-      border-radius: 8px; cursor: pointer; font-size: 14px !important; font-weight: 700;
-    }
-    #ud-menu .ud-item:hover { background: var(--brand-soft) !important; }
-
-    /* 超矮視窗保護退場 (vh < 600px) — 遵循 UI_DESIGN_RULES.md §1.1 */
-    @media (max-height: 599px) {
-      html, body, html.nordic-one-screen, body.nordic-one-screen,
-      body.nordic-one-screen #app-shell, body.nordic-one-screen #nordic-main-col,
-      body.nordic-one-screen #main-view, #ga-war-room, .ga-split-shell {
-        height: auto !important;
-        max-height: none !important;
-        overflow-y: auto !important;
+    @layer themes {
+      html body .ud-hide,
+      #nordic-sidebar .ga-nav-group-items.is-collapsed,
+      html body.nordic-sidebar-collapsed #nordic-sidebar .ns-brand-text,
+      html body.nordic-sidebar-collapsed #nordic-sidebar .ns-collapse-btn,
+      html body.nordic-sidebar-collapsed #nordic-sidebar #nordic-side-calendar,
+      html body.nordic-sidebar-collapsed #nordic-sidebar #portal-bar,
+      html body.nordic-sidebar-collapsed #nordic-sidebar .ns-footer,
+      html body.nordic-sidebar-collapsed #nordic-sidebar .ga-nav-group-btn,
+      html body.nordic-sidebar-collapsed #nordic-sidebar .ga-nav-group-items,
+      html body.nordic-sidebar-collapsed #nordic-sidebar .nav-tab-ext {
+        display: none;
       }
-      body { overflow-x: hidden !important; }
-    }
+      @media (max-height: 820px) {
+        html body #nordic-sidebar #portal-bar, html body #portal-bar { display: none; }
+      }
 
-    /* 平板與手機響應式退場 */
-    @media (max-width: 1023px) {
-      .ga-top-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .ga-deck-grid, .ga-split-body, .sp-top-deck { grid-template-columns: 1fr !important; }
-      .vb-card-grid, .saf-card-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      #ga-war-room, .ga-split-shell { height: auto; overflow: visible; }
-      .spv-chk-row { grid-template-columns: 24px 1fr; }
-    }
-    @media (max-width: 640px) {
-      .vb-card-grid, .saf-card-grid { grid-template-columns: 1fr !important; }
+      /* 07 暖沙主題專區（不干擾 civic 與 dark 主題） */
+      html:not([data-theme="dark"]):not([data-theme="civic"]) #nordic-sidebar {
+        background: #F4EDE2;
+        border-right: 1px solid var(--border-strong);
+        width: 224px;
+      }
+      html:not([data-theme="dark"]):not([data-theme="civic"]) #nordic-main-col > .topbar {
+        background: var(--bg-topbar);
+        border-bottom: 1px solid var(--border-strong);
+        min-height: 50px;
+        padding: 6px 16px;
+      }
+      html:not([data-theme="dark"]):not([data-theme="civic"]) .ns-logo {
+        background: var(--brand-primary);
+        color: #FFFFFF;
+      }
+      html:not([data-theme="dark"]):not([data-theme="civic"]) #nordic-sidebar .nav-tab.active {
+        background: var(--brand-primary);
+        color: #FFFFFF;
+        font-weight: 800;
+      }
+      html:not([data-theme="dark"]):not([data-theme="civic"]) .btn-primary {
+        background: var(--brand-primary);
+        border-color: var(--brand-primary);
+        color: #FFFFFF;
+      }
     }
   `;
 
@@ -7513,11 +7659,12 @@ enhanceDashboardCardsVisual();
     { key: 'statutory-proc', label: '🧾 小額與綠優採' },
     { key: 'templates', label: '🗂️ 標案模板' },
     { key: 'routines', label: '🔁 例行與續約' },
-    { key: 'solar', label: '☀️ 太陽能租賃' },
-    { key: 'utilities', label: '⚡ 水電費監控' },
-    { key: 'safety-wall', label: '🛡️ 法定安檢牆' },
     { key: 'venue-board', label: '🏟️ 場地與教室' },
     { key: 'asset-inv', label: '📦 設備與耗材' },
+    { key: 'safety-wall', label: '🛡️ 法定安檢牆' },
+    { key: 'handbook', label: '📚 SOP採購手冊' },
+    { key: 'utilities', label: '⚡ 水電費監控' },
+    { key: 'solar', label: '☀️ 太陽能租賃' },
     { key: 'campus-3d', label: '🏫 3D 校舍雙生外部連結' }
   ];
 
@@ -7706,6 +7853,72 @@ enhanceDashboardCardsVisual();
     window.gaUpdateAccPreview(acc.closeDate);
   };
 
+  // ---------------- 雙曆制「當月總務節奏與重點引導」彈窗 ----------------
+  window.openSeasonRhythmModal = function() {
+    const season = window.GA_CORE.getSchoolSeasonHint();
+    const acc = season.acc || window.GA_CORE.getAccountingCloseInfo();
+    const m = season.month || (new Date().getMonth() + 1);
+    const rules = window.GA_V2?.domainRules || {};
+    const rhythmList = Array.isArray(rules.monthly_rhythm) ? rules.monthly_rhythm : [];
+    const mr = season.monthRhythm || rhythmList.find(x => Number(x.month) === m) || null;
+    const nextMr = season.nextMonthRhythm || rhythmList.find(x => Number(x.month) === (m === 12 ? 1 : m + 1)) || null;
+    const modMeta = {
+      projects: { tab: 'projects', label: '🏛️ 招標採購履約' },
+      statutory: { tab: 'statutory-proc', label: '🧾 小額與綠優採' },
+      venues: { tab: 'venue-board', label: '🏟️ 場地與教室' },
+      assets: { tab: 'asset-inv', label: '📦 設備與耗材' },
+      utilities: { tab: 'utilities', label: '⚡ 水電費監控' },
+      solar: { tab: 'solar', label: '☀️ 太陽能租賃' },
+      handbook: { tab: 'handbook', label: '📚 SOP採購手冊' }
+    };
+
+    openModal(`📅 ${m} 月雙曆制總務節奏引導`, `
+      <div class="gate-banner amber" style="margin-bottom:12px;font-size:14px">
+        <div style="font-weight:800;font-size:15.5px;margin-bottom:4px">${h(mr?.capsule || `${season.icon} ${season.text}`)}</div>
+        <div>當期業務主軸：<strong>${h(mr?.theme || '學校總務常態維運與年度整備')}</strong></div>
+      </div>
+
+      ${mr && Array.isArray(mr.focus) && mr.focus.length ? `
+        <div style="margin-bottom:12px">
+          <div style="font-size:14px;font-weight:800;color:var(--brand-primary);margin-bottom:6px">✅ 本月總務處 3 項核心重點</div>
+          <div style="display:flex;flex-direction:column;gap:6px">
+            ${mr.focus.map((f, idx) => `
+              <div style="padding:8px 11px;border:1px solid var(--border-subtle);border-radius:8px;background:#fff;font-size:14px;line-height:1.45">
+                <strong>${idx + 1}.</strong> ${h(f)}
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      ` : ''}
+
+      ${mr && Array.isArray(mr.modules) && mr.modules.length ? `
+        <div style="margin-bottom:12px">
+          <div style="font-size:13.5px;font-weight:800;color:var(--text-secondary);margin-bottom:6px">🚀 本月關聯作業模組快速直達</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            ${mr.modules.map(mk => {
+              const mm = modMeta[mk] || { tab: 'handbook', label: mk };
+              return `<button type="button" class="btn-sm btn-primary" onclick="closeModal();switchTab('${h(mm.tab)}')">${h(mm.label)} →</button>`;
+            }).join('')}
+          </div>
+        </div>
+      ` : ''}
+
+      ${nextMr ? `
+        <div style="padding:9px 12px;border-radius:8px;background:var(--bg-subtle);border:1px dashed var(--border-strong);font-size:13.5px;margin-bottom:10px">
+          🔮 <strong>下月預告（${h(nextMr.month)} 月）：</strong>${h(nextMr.theme)} — ${h((nextMr.focus || [])[0] || '')}
+        </div>
+      ` : ''}
+
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--border-subtle);border-radius:8px;background:#FFFDF7;font-size:13.5px;flex-wrap:wrap">
+        <span>🏦 本年度會計關帳日：<strong class="num-mono">民國 ${h(acc.rocWithWeekday)}</strong>（${acc.daysLeft >= 0 ? `倒數 ${acc.daysLeft} 天` : '結報收尾期'}）</span>
+        <button type="button" class="btn-xs" onclick="openAccountingCloseModal()">✎ 修改年度會計關帳日</button>
+      </div>
+    `, `
+      <button type="button" style="margin-right:auto" onclick="closeModal();if(window.GA_V2?.handbook?.setTab)window.GA_V2.handbook.setTab('radar');switchTab('handbook')">📅 開啟完整年度節奏雷達</button>
+      <button type="button" class="btn-primary" onclick="closeModal()">關閉</button>
+    `);
+  };
+
   window.gaSaveAccountingClose = async function() {
     const rocRaw = (document.getElementById('ga-acc-roc')?.value || '').trim();
     const ymdRaw = (document.getElementById('ga-acc-ymd')?.value || '').trim();
@@ -7760,6 +7973,8 @@ enhanceDashboardCardsVisual();
     }
     else if (act === 'doc-copilot' && typeof openDocCopilotModal === 'function') openDocCopilotModal();
     else if (act === 'batch-renewal' && typeof openBatchRenewalModal === 'function') openBatchRenewalModal();
+    else if (act === 'handover-pack' && window.GA_V2?.handover?.openHandoverModal) window.GA_V2.handover.openHandoverModal();
+    else if (act === 'principal-brief' && window.GA_V2?.handover?.openPrincipalBriefModal) window.GA_V2.handover.openPrincipalBriefModal();
     else if (act === 'accounting-close') window.openAccountingCloseModal();
     else if (act === 'customize-cards') window.openCustomizeCardsModal();
     else if (act === 'settings' && typeof openSettingsModal === 'function') openSettingsModal();
@@ -7787,6 +8002,8 @@ enhanceDashboardCardsVisual();
     const acc = window.GA_CORE.getAccountingCloseInfo();
     openMenu(ev.currentTarget, `
       <div style="padding:8px 10px;border-bottom:1px solid #E7DFD3;font-size:13px;color:#57534E;font-weight:700">雲端狀態：${h(syncTxt)}</div>
+      <button type="button" class="ud-item" onclick="udMenuAction('handover-pack', event)">📦 產製職務交接清冊</button>
+      <button type="button" class="ud-item" onclick="udMenuAction('principal-brief', event)">👔 校長／主管一頁簡報</button>
       <button type="button" class="ud-item" onclick="udMenuAction('accounting-close', event)">🏦 設定年度會計關帳日（${h(acc.rocShort)}）</button>
       <button type="button" class="ud-item" onclick="udMenuAction('customize-cards', event)">🎛️ 自訂卡片與隱藏不用模組</button>
       <button type="button" class="ud-item" onclick="udMenuAction('settings', event)">🔌 雲端試算表連線與備份</button>
@@ -7829,7 +8046,8 @@ enhanceDashboardCardsVisual();
         { tab: 'routines', icon: 'repeat', label: '例行與續約' },
         { tab: 'venue-board', icon: 'map', label: '場地與教室' },
         { tab: 'asset-inv', icon: 'wrench', label: '設備與耗材' },
-        { tab: 'safety-wall', icon: 'shield', label: '法定安檢牆' }
+        { tab: 'safety-wall', icon: 'shield', label: '法定安檢牆' },
+        { tab: 'handbook', icon: 'book', label: 'SOP採購手冊' }
       ]},
       { id: 'energy', group: '能源', icon: 'zap', collapsible: true, items: [
         { tab: 'utilities', icon: 'zap', label: '水電費監控' },
@@ -8007,7 +8225,7 @@ enhanceDashboardCardsVisual();
       searchInput.placeholder = '🔍 搜尋全站 (Ctrl+K)';
     }
 
-    // 學校雙曆制「總務節氣膠囊」（年底會計關帳期點擊可直接修改關帳日）
+    // 學校雙曆制「總務節氣膠囊」（串接 data/ga-domain-rules.json 1-12月節奏＋年底關帳倒數）
     const season = window.GA_CORE.getSchoolSeasonHint();
     let seasonBtn = document.getElementById('ga-season-pill');
     if (!seasonBtn) {
@@ -8018,14 +8236,8 @@ enhanceDashboardCardsVisual();
       actions.prepend(seasonBtn);
     }
     seasonBtn.textContent = `${season.icon} ${season.text}`;
-    seasonBtn.title = season.title || '點擊前往當季重點業務';
-    seasonBtn.onclick = () => {
-      if (season.actionType === 'accounting-close') {
-        window.openAccountingCloseModal();
-      } else {
-        switchTab(season.actionTab || 'routines');
-      }
-    };
+    seasonBtn.title = season.title || '點擊檢視本月雙曆節奏與重點引導';
+    seasonBtn.onclick = () => window.openSeasonRhythmModal();
 
     if (!document.getElementById('btn-ud-customize')) {
       const b = document.createElement('button');
@@ -8080,6 +8292,7 @@ enhanceDashboardCardsVisual();
         'safety-wall': '校園法定安檢牆',
         'venue-board': '場地與教室卡片看板',
         'asset-inv': '設備與耗材庫存',
+        handbook: 'SOP手冊・雙曆節奏與公文範本',
         'annual-gantt': '全校跨案甘特圖',
         templates: '標案模板庫'
       };
@@ -8113,7 +8326,7 @@ enhanceDashboardCardsVisual();
       selectSplitRoutine(a.routineId);
       return;
     }
-    const tabMap = { project: 'projects', routine: 'routines', solar: 'solar', util: 'utilities', 'statutory-proc': 'statutory-proc', 'safety-wall': 'safety-wall', 'venue-board': 'venue-board' };
+    const tabMap = { project: 'projects', routine: 'routines', solar: 'solar', util: 'utilities', 'statutory-proc': 'statutory-proc', 'safety-wall': 'safety-wall', 'venue-board': 'venue-board', handbook: 'handbook' };
     switchTab(tabMap[a.module] || 'dashboard');
   };
 
@@ -8251,12 +8464,15 @@ enhanceDashboardCardsVisual();
     if (dashState.projPage > projPages) dashState.projPage = projPages;
     const pagedProjs = trackProjs.slice((dashState.projPage - 1) * projPerPage, dashState.projPage * projPerPage);
 
-    // 右欄：抬頭交辦便利貼（保留 #memo-input / #memo-tag / #memo-prio 相容性，並補齊 ✕ 刪除與已完成檢視）
+    // 右欄：抬頭交辦便利貼（保留 #memo-input / #memo-tag / #memo-prio 相容性，並補齊 ✕ 刪除與年末續約提示）
     const allMemos = ((appData.tables && appData.tables.Quick_Memos) || [])
       .filter(m => !q || `${m.content} ${m.source_tag || ''}`.toLowerCase().includes(q));
     const openMemos = allMemos.filter(m => !m.is_done);
     const doneMemos = allMemos.filter(m => m.is_done);
     const shownMemos = dashState.showDoneMemos ? doneMemos : openMemos;
+    const hotCluster = typeof window.GA_V2?.getBatchRenewalHotCluster === 'function'
+      ? window.GA_V2.getBatchRenewalHotCluster()
+      : null;
 
     const uiPrefs = window.GA_CORE.getUiPrefs();
     const hiddenTiles = new Set(uiPrefs.hiddenTiles || []);
@@ -8410,7 +8626,7 @@ enhanceDashboardCardsVisual();
             </div>
           </section>
 
-          <!-- 右欄 (3/12)：抬頭交辦便利貼（支援 Enter 秒存、✕ 刪除與 8 秒復原） -->
+          <!-- 右欄 (3/12)：抬頭交辦便利貼（支援 Enter 秒存、✕ 刪除、8 秒復原與年末續約提示） -->
           <section class="ga-col-panel" aria-label="抬頭交辦便利貼">
             <div class="ga-col-hd">
               <h3>📌 抬頭交辦 (${openMemos.length})</h3>
@@ -8472,6 +8688,13 @@ enhanceDashboardCardsVisual();
                 </div>
               `}
             </div>
+
+            ${hotCluster ? `
+              <div id="ga-zone-c-renewal-banner" class="ga-col-ft" style="background:#FFFBEB;border-top-color:#F59E0B">
+                <span style="font-size:12.5px;font-weight:800;color:#92400E">⚡ ${h(hotCluster.rocYm)} 有 ${hotCluster.items.length} 件續約到期</span>
+                <button type="button" class="btn-xs btn-primary" onclick="openBatchRenewalModal()">批次續約精靈 →</button>
+              </div>
+            ` : ''}
           </section>
         </div>
       </div>
@@ -8482,7 +8705,7 @@ enhanceDashboardCardsVisual();
   renderDashboardHTML = renderWarRoomDashboardHTML;
 
   // --------------------------------------------------------------------------
-  // 5. 路由整合：全站雙欄左欄捲動保留 ＋ 選中卡片自動捲動對齊（零左右落差）
+  // 5. 單一統一視圖路由器：零遞迴覆寫鏈、零雙重渲染、左欄捲動保留
   // --------------------------------------------------------------------------
   const SCROLL_PANE_SEL = '.ga-pane-scroll, .ga-col-bd, .vb-card-grid, .saf-card-grid, .ga-md-scroll, .vb2-grid-scroll, .sp2-ledger-list, .ast-master-list';
 
@@ -8514,17 +8737,14 @@ enhanceDashboardCardsVisual();
 
   let _lastTabKey = '';
   let _lastItemKey = '';
-  const _prevRenderCurrentView = renderCurrentView;
-  renderCurrentView = function() {
+  renderCurrentView = function unifiedRenderCurrentView() {
     const tab = (typeof currentTab !== 'undefined' && currentTab) || 'dashboard';
     const projKey = (typeof selectedProjectId !== 'undefined' && selectedProjectId) ? selectedProjectId : '';
     const sameTab = (tab === _lastTabKey);
-    const sameItem = sameTab && (projKey === _lastProjKeyOrEmpty(projKey));
+    const sameItem = sameTab && (projKey === _lastItemKey);
     const main = document.getElementById('main-view');
 
-    function _lastProjKeyOrEmpty() { return _lastItemKey; }
-
-    // 同分頁切換左欄項目時，仍保留左欄捲動位置（idx === 0），不再因切換項目把左欄彈回頂端！
+    // 同分頁切換左欄項目時保留左欄捲動位置
     const savedScrolls = (main && sameTab)
       ? [...main.querySelectorAll(SCROLL_PANE_SEL)].map(el => el.scrollTop)
       : null;
@@ -8537,13 +8757,29 @@ enhanceDashboardCardsVisual();
       window.GA_CORE.runRenderHooks('before', tab);
     }
 
-    const regMod = window.GA_CORE.getModule(tab);
-    if (regMod && typeof regMod.renderView === 'function') {
-      _prevRenderCurrentView();
-      document.getElementById('ud-legacy-dash')?.remove();
-      if (main) regMod.renderView(main);
-    } else {
-      _prevRenderCurrentView();
+    if (main) {
+      const regMod = window.GA_CORE.getModule(tab);
+      if (regMod && typeof regMod.renderView === 'function') {
+        regMod.renderView(main);
+      } else if (tab === 'dashboard') {
+        main.innerHTML = renderWarRoomDashboardHTML();
+      } else if (tab === 'projects') {
+        main.innerHTML = projKey && typeof renderProjectDetailHTML === 'function'
+          ? renderProjectDetailHTML(projKey)
+          : (typeof renderProjectsListHTML === 'function' ? renderProjectsListHTML() : '');
+      } else if (tab === 'routines' && typeof renderRoutinesHTML === 'function') {
+        main.innerHTML = renderRoutinesHTML();
+      } else if (tab === 'solar' && typeof renderSolarViewHTML === 'function') {
+        main.innerHTML = renderSolarViewHTML();
+      } else if (tab === 'utilities' && typeof renderUtilitiesViewHTML === 'function') {
+        main.innerHTML = renderUtilitiesViewHTML();
+      } else if (tab === 'annual-gantt' && typeof renderAnnualGanttHTML === 'function') {
+        main.innerHTML = renderAnnualGanttHTML();
+      } else if (tab === 'templates' && typeof renderTemplatesHTML === 'function') {
+        main.innerHTML = renderTemplatesHTML();
+      } else if (typeof renderUpcomingHTML === 'function') {
+        main.innerHTML = renderUpcomingHTML();
+      }
       document.getElementById('ud-legacy-dash')?.remove();
     }
 
@@ -8556,6 +8792,7 @@ enhanceDashboardCardsVisual();
       });
     }
 
+    if (typeof window._gaSyncNordicShell === 'function') window._gaSyncNordicShell();
     syncSidebarNavGroups();
     enhanceTopbar();
     if (main) ensureActiveMasterItemVisible(main);
@@ -8632,6 +8869,8 @@ enhanceDashboardCardsVisual();
     window.GA_REGISTRY.registerModule('ui-declutter.js', 'v2.2', '07暖沙雙層黃金艙 × 05特大字級（全站13頁卡片邊界零溢出與表單防撐破）');
   }
 
-  renderCurrentView();
+  if (document.readyState !== 'loading' && !window.__gaBootRendered) {
+    renderCurrentView();
+  }
 })();
 

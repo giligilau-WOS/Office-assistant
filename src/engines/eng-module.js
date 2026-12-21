@@ -35,7 +35,7 @@
     @media print {
       .print-table { width:100%; border-collapse:collapse; font-size:10px; }
       .print-table th, .print-table td { border:1px solid #94a3b8; padding:4px 5px; text-align:left; vertical-align:top; }
-      .print-table th { background:#e2e8f0 !important; font-weight:700; text-align:center; }
+      #print-area table.print-table thead th, #print-area .print-table th, .print-table th { background:#e2e8f0; font-weight:700; text-align:center; }
       .print-table thead { display:table-header-group; }
       .print-table tr { page-break-inside:avoid; }
     }
@@ -188,116 +188,36 @@ function calcEngineeringSummary(projectId) {
 }
 
 // ----------------------------------------------------------------------------
-// 3. 覆寫標案詳情頁（動態展開工程專屬 6 頁籤）與基本資料編輯
+// 3. 升級標案基本資料編輯彈窗（補上四方聯絡人、決標日、空間代碼、初驗選項與法定死線推算）
 // ----------------------------------------------------------------------------
-const _origRenderProjectDetailHTML = renderProjectDetailHTML;
-renderProjectDetailHTML = function(projectId) {
-  const p = (appData.tables.Projects || []).find(x => x.project_id === projectId);
-  if (!p) { selectedProjectId = null; return renderProjectsListHTML(); }
+const ENG_SPATIAL_PRESETS = [
+  ['FAC-TRACK', 'FAC-TRACK（戶外運動場／跑道）'],
+  ['FAC-COURT', 'FAC-COURT（風雨球場／籃球場）'],
+  ['BLD-HALL', 'BLD-HALL（活動中心／禮堂／穿堂）'],
+  ['BLD-KITCHEN', 'BLD-KITCHEN（中央廚房／食育教室）'],
+  ['BLD-MAIN-RF', 'BLD-MAIN-RF（校舍屋頂防水／光電）'],
+  ['BLD-RESTROOM', 'BLD-RESTROOM（校舍廁所整修）'],
+  ['SP-MTG', 'SP-MTG（會議室）'],
+  ['SP-LIB', 'SP-LIB（圖書室）'],
+  ['SP-INFO', 'SP-INFO（資訊／電腦教室）'],
+  ['SP-SCI', 'SP-SCI（理化／專科實驗室）']
+];
 
-  const isEng = p.procurement_type === '工程' || p.engineering_category === '一般公共工程' || p.engineering_category === '公有建築物';
-  if (!isEng && !['checklist', 'gantt'].includes(selectedProjectSubtab)) {
-    selectedProjectSubtab = 'checklist';
-  }
-
-  const tasks = getProjectTasks(projectId);
-  const prog = calcProjectProgress(projectId);
-  const eng = calcEngineeringSummary(projectId);
-
-  let subContent = '';
-  if (selectedProjectSubtab === 'checklist') {
-    const matGateWarn = (isEng && eng.mats.length > 0 && eng.inspectedMats < eng.mats.length)
-      ? `<div class="gate-banner amber">🧱 <strong>材料品管防呆提醒：</strong>本案共有 ${eng.mats.length} 項送審材料，目前尚有 <strong>${eng.mats.length - eng.inspectedMats} 項</strong>尚未完成「進場檢驗合格」，辦理估驗計價與竣工驗收前請先至「材料送審」頁籤確認文件與報告齊備。</div>`
-      : '';
-    subContent = matGateWarn + renderProjectStagesHTML(p, tasks);
-  } else if (selectedProjectSubtab === 'materials') {
-    subContent = renderMaterialsTabHTML(p, eng);
-  } else if (selectedProjectSubtab === 'responsibilities') {
-    subContent = renderResponsibilitiesTabHTML(p, eng);
-  } else if (selectedProjectSubtab === 'changes') {
-    subContent = renderChangeOrdersTabHTML(p, eng);
-  } else if (selectedProjectSubtab === 'billings') {
-    subContent = renderBillingsTabHTML(p, eng);
-  } else {
-    subContent = renderProjectGanttPreviewHTML(p, tasks);
-  }
-
-  return `
-    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;flex-wrap:wrap;gap:8px">
-      <button class="btn-sm" onclick="selectedProjectId=null;renderCurrentView()">← 返回標案清單</button>
-      <div style="display:flex;gap:6px;flex-wrap:wrap">
-        <button class="btn-sm" onclick="openEditProjectModal('${esc(p.project_id)}')">✎ 編輯基本資料／監造設計</button>
-        <button class="btn-sm" onclick="openSaveAsTemplateModal('${esc(p.project_id)}')">🗂️ 存為年度模板</button>
-        <button class="btn-sm btn-primary" onclick="printSingleProjectPDF('${esc(p.project_id)}')">🖨️ 單案甘特圖 PDF</button>
-        <button class="btn-sm btn-danger" onclick="deleteProject('${esc(p.project_id)}')">🗑️ 刪除標案</button>
-      </div>
-    </div>
-
-    <div class="panel">
-      <div class="panel-bd">
-        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
-          <div style="flex:1;min-width:280px">
-            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:4px">
-              <span class="tag tag-gray">${esc(typeof formatProjectCaseNo === 'function' ? formatProjectCaseNo(p) : p.project_id)}</span>
-              <span class="tag tag-gray">${esc(p.procurement_type)}</span>
-              <span class="tag tag-gray">${esc(p.threshold_tier)}</span>
-              <span class="tag tag-gray">${esc(p.award_method)}</span>
-              ${isEng ? `<span class="tag tag-gray">附表二：${esc(p.engineering_category || '一般公共工程')}｜${esc(p.supervision_mode || '委外監造')}</span>` : ''}
-              ${typeof statusTagHTML === 'function' ? statusTagHTML(p) : `<span class="tag ${statusTagCls(p.status)}">${esc(p.status)}</span>`}
-            </div>
-            <h2 style="margin:4px 0 6px;font-size:20px">${esc(p.project_name)}</h2>
-            <div class="item-meta">
-              預算：<strong>${fmtMoney(p.budget_amount)}</strong>
-              ｜原決標：<strong>${p.award_amount ? fmtMoney(p.award_amount) : '未決標'}</strong>
-              ${isEng && eng.effectiveContract > 0 ? `｜現行有效契約：<strong style="color:${eng.isOverBudget?'var(--red)':'var(--primary)'}">${fmtMoney(eng.effectiveContract)}</strong>${eng.approvedNet!==0?`（變更 ${eng.approvedNet>0?'+':''}${eng.approvedNet.toLocaleString('zh-TW')}｜追加 ${eng.addRatioPct}%）`:''}` : ''}
-            </div>
-            <div class="item-meta">
-              承造／得標：<strong>${esc(p.vendor_name || '尚未決標')}</strong>
-              ${p.supervisor_contact ? `｜監造：${esc(p.supervisor_contact)}` : ''}
-              ${p.designer_contact ? `｜設計：${esc(p.designer_contact)}` : ''}
-            </div>
-            <div class="item-meta">
-              開工／履約：${esc(p.start_date || '-')} ~ 原訂 ${esc(p.orig_end_date || '-')}
-              ${isEng && eng.approvedDays !== 0 ? ` → <strong style="color:var(--primary)">修正完工 ${esc(eng.revisedEndDate)}（${eng.approvedDays>0?'+':''}${eng.approvedDays}天）</strong>` : ''}
-              ${p.grant_deadline ? `｜<span style="color:var(--red);font-weight:700">補助死線：${esc(p.grant_deadline)}</span>` : ''}
-              ${p.warranty_end_date ? `｜保固至：${esc(p.warranty_end_date)}` : ''}
-              ${p.drive_folder_url ? `｜<a href="${esc(p.drive_folder_url)}" target="_blank">📁 雲端資料夾</a>` : ''}
-            </div>
-          </div>
-          <div style="text-align:right;min-width:150px">
-            <div style="font-size:12px;color:var(--muted)">流程檢核完成率</div>
-            <div style="font-size:24px;font-weight:800;color:var(--primary)">${prog.pct}%</div>
-            <div class="item-meta">${prog.doneChecks} / ${prog.totalChecks} 項</div>
-            ${isEng && eng.effectiveContract > 0 ? `<div class="item-meta">計價執行：<strong>${eng.payExecPct}%</strong></div>` : ''}
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="eng-subtabs">
-      <button class="${selectedProjectSubtab === 'checklist' ? 'btn-primary' : ''}" onclick="selectedProjectSubtab='checklist';renderCurrentView()">✅ 流程階段與 Checklist</button>
-      ${isEng ? `
-        <button class="${selectedProjectSubtab === 'materials' ? 'btn-primary' : ''}" onclick="selectedProjectSubtab='materials';renderCurrentView()">🧱 材料送審管制 (${eng.approvedMats}/${eng.mats.length})</button>
-        <button class="${selectedProjectSubtab === 'responsibilities' ? 'btn-primary' : ''}" onclick="selectedProjectSubtab='responsibilities';renderCurrentView()">👥 附表二權責分工 (${eng.doneRespsCount}/${eng.activeRespsCount})</button>
-        <button class="${selectedProjectSubtab === 'changes' ? 'btn-primary' : ''}" onclick="selectedProjectSubtab='changes';renderCurrentView()">📐 變更設計與工期 (${eng.changes.length})</button>
-        <button class="${selectedProjectSubtab === 'billings' ? 'btn-primary' : ''}" onclick="selectedProjectSubtab='billings';renderCurrentView()">💰 分期估驗計價 (${eng.billings.length})</button>
-      ` : ''}
-      <button class="${selectedProjectSubtab === 'gantt' ? 'btn-primary' : ''}" onclick="selectedProjectSubtab='gantt';renderCurrentView()">📊 單案甘特圖預覽</button>
-    </div>
-
-    ${subContent}
-  `;
-};
-
-// 升級標案編輯彈窗（補上四方聯絡人、監造模式、附表二工程類別、保留款比例）
 openEditProjectModal = function(projectId) {
   const p = (appData.tables.Projects || []).find(x => x.project_id === projectId);
   if (!p) return;
+  const flg = parseJSON(p.flags_json, {});
+  const awardDate = p.award_date || flg.award_date || '';
+  const spatialCode = p.spatial_code || flg.spatial_code || '';
+  const hasPrelim = flg.has_prelim_acceptance !== undefined
+    ? Boolean(flg.has_prelim_acceptance)
+    : (p.has_prelim_acceptance !== undefined ? Boolean(p.has_prelim_acceptance) : (p.procurement_type === '工程' || p.threshold_tier === '公開(150萬以上)'));
+
   openModal('✎ 編輯標案基本資料、四方角色與關鍵日期', `
     <div class="form-grid">
       <div class="field full"><label>標案名稱</label><input id="ep-name" type="text" value="${esc(p.project_name)}"></div>
       <div class="field"><label>案件狀態</label>
-        <select id="ep-status">${['籌備中','招標中','履約中','驗收中','保固追蹤中','已結案','廢標撤案'].map(s=>`<option value="${s}" ${p.status===s?'selected':''}>${s}</option>`).join('')}</select>
+        <select id="ep-status">${['籌備中','招標中','施工中','履約中','驗收中','保固追蹤中','已結案','廢標撤案'].map(s=>`<option value="${s}" ${p.status===s?'selected':''}>${s}</option>`).join('')}</select>
       </div>
       <div class="field"><label>原決標金額（鎖定契約基準不覆蓋）</label><input id="ep-award" type="number" value="${esc(p.award_amount)}"></div>
       <div class="field"><label>預算金額（元）</label><input id="ep-budget" type="number" value="${esc(p.budget_amount)}"></div>
@@ -308,18 +228,31 @@ openEditProjectModal = function(projectId) {
       <div class="field"><label>監造模式（影響材料審查關卡）</label>
         <select id="ep-supmode">${['委外監造','自辦監造','不適用'].map(s=>`<option value="${s}" ${p.supervision_mode===s?'selected':''}>${s}</option>`).join('')}</select>
       </div>
+      <div class="field"><label>場地／3D 空間代碼（施工中自動鎖場）</label>
+        <input id="ep-spatial-code" type="text" list="ep-spatial-datalist" value="${esc(spatialCode)}" placeholder="例：FAC-TRACK、FAC-COURT、BLD-HALL">
+        <datalist id="ep-spatial-datalist">
+          ${ENG_SPATIAL_PRESETS.map(([code, lbl]) => `<option value="${esc(code)}">${esc(lbl)}</option>`).join('')}
+        </datalist>
+      </div>
+      <div class="field"><label>驗收程序（決定法定驗收死線算法）</label>
+        <select id="ep-has-prelim">
+          <option value="1" ${hasPrelim ? 'selected' : ''}>含初驗（竣工+7日確認 / +30日初驗 / +20日正式驗收）</option>
+          <option value="0" ${!hasPrelim ? 'selected' : ''}>無初驗（竣工+7日確認 / +30日直接正式驗收）</option>
+        </select>
+      </div>
       <div class="field"><label>承造人／得標廠商</label><input id="ep-vendor" type="text" value="${esc(p.vendor_name)}"></div>
       <div class="field"><label>廠商窗口與電話</label><input id="ep-vcontact" type="text" value="${esc(p.vendor_contact)}"></div>
       <div class="field"><label>設計人與聯絡方式</label><input id="ep-designer" type="text" value="${esc(p.designer_contact)}" placeholder="例：XX建築師事務所／王建築師"></div>
       <div class="field"><label>監造人與聯絡方式</label><input id="ep-supervisor" type="text" value="${esc(p.supervisor_contact)}" placeholder="例：XX技師事務所／林監造"></div>
+      <div class="field"><label>決標日期（§84 決標+30日刊登公告）</label><input id="ep-award-date" type="date" value="${esc(awardDate)}"></div>
       <div class="field"><label>開工／履約起日</label><input id="ep-start" type="date" value="${esc(p.start_date)}"></div>
       <div class="field"><label>原訂完工／迄日（鎖定基準）</label><input id="ep-end" type="date" value="${esc(p.orig_end_date)}"></div>
-      <div class="field"><label>實際竣工日</label><input id="ep-comp" type="date" value="${esc(p.actual_completion_date)}"></div>
-      <div class="field"><label>驗收合格日</label><input id="ep-acc" type="date" value="${esc(p.acceptance_date)}"></div>
+      <div class="field"><label>實際竣工日（自動推算 §92-94 死線）</label><input id="ep-comp" type="date" value="${esc(p.actual_completion_date)}"></div>
+      <div class="field"><label>驗收合格日（§101 證明書+15日）</label><input id="ep-acc" type="date" value="${esc(p.acceptance_date)}"></div>
       <div class="field"><label>保固年限（年）</label><input id="ep-wyr" type="number" value="${esc(p.warranty_years || 1)}"></div>
       <div class="field"><label>保固到期日（留空則由驗收日自動算）</label><input id="ep-wend" type="date" value="${esc(p.warranty_end_date)}"></div>
       <div class="field"><label>補助核銷死線</label><input id="ep-gdl" type="date" value="${esc(p.grant_deadline)}"></div>
-      <div class="field"><label>雲端資料夾網址（Google Drive）</label><input id="ep-drive" type="url" value="${esc(p.drive_folder_url)}"></div>
+      <div class="field full"><label>雲端資料夾網址（Google Drive）</label><input id="ep-drive" type="url" value="${esc(p.drive_folder_url)}"></div>
     </div>
   `, `
     <button onclick="closeModal()">取消</button>
@@ -330,9 +263,17 @@ openEditProjectModal = function(projectId) {
 saveEditProject = async function(projectId) {
   const p = (appData.tables.Projects || []).find(x => x.project_id === projectId);
   if (!p) return;
+  const prevName = p.project_name;
+  const prevFyMatch = String(prevName || '').match(/^(\d{3})\s*年度?/);
   p.project_name = document.getElementById('ep-name').value.trim() || p.project_name;
   const fyMatch = p.project_name.match(/^(\d{3})\s*年度?/);
   if (fyMatch) p.fiscal_year = Number(fyMatch[1]);
+  else if (prevFyMatch && Number(p.fiscal_year) === Number(prevFyMatch[1])) {
+    const startVal = document.getElementById('ep-start').value;
+    const startY = String(startVal || '').match(/^(\d{4})-/);
+    p.fiscal_year = startY ? (Number(startY[1]) - 1911) : '';
+  }
+
   p.status = document.getElementById('ep-status').value;
   p.award_amount = Number(document.getElementById('ep-award').value) || '';
   p.budget_amount = Number(document.getElementById('ep-budget').value) || 0;
@@ -344,6 +285,7 @@ saveEditProject = async function(projectId) {
   p.vendor_contact = document.getElementById('ep-vcontact').value.trim();
   p.designer_contact = document.getElementById('ep-designer').value.trim();
   p.supervisor_contact = document.getElementById('ep-supervisor').value.trim();
+  p.award_date = document.getElementById('ep-award-date')?.value || '';
   p.start_date = document.getElementById('ep-start').value;
   p.orig_end_date = document.getElementById('ep-end').value;
   p.actual_completion_date = document.getElementById('ep-comp').value;
@@ -358,12 +300,27 @@ saveEditProject = async function(projectId) {
   p.warranty_end_date = wEnd;
   p.grant_deadline = document.getElementById('ep-gdl').value;
   p.drive_folder_url = document.getElementById('ep-drive').value.trim();
+
+  const spatialCode = (document.getElementById('ep-spatial-code')?.value || '').trim().toUpperCase();
+  const hasPrelim = document.getElementById('ep-has-prelim')?.value !== '0';
+  const flg = parseJSON(p.flags_json, {});
+  flg.has_prelim_acceptance = hasPrelim;
+  if (p.award_date) flg.award_date = p.award_date;
+  else delete flg.award_date;
+  if (spatialCode) flg.spatial_code = spatialCode;
+  else delete flg.spatial_code;
+  p.spatial_code = spatialCode;
+  p.has_prelim_acceptance = hasPrelim;
+  p.flags_json = JSON.stringify(flg);
   p.updated_at = nowStr();
 
   closeModal();
+  if (window.GA_PROJECTS_V2 && typeof window.GA_PROJECTS_V2.applyStatutorySlaToTasks === 'function') {
+    await window.GA_PROJECTS_V2.applyStatutorySlaToTasks(projectId, { silent: true, noUndo: true });
+  }
   renderCurrentView();
   await pushToCloud({ action: 'upsert', table: 'Projects', record: p });
-  toast('✅ 已更新標案與工程角色設定');
+  toast('✅ 已更新標案資料、空間代碼與法定死線');
 };
 
 const _origDeleteProject = deleteProject;
@@ -1132,7 +1089,7 @@ function openChangeOrderModal(projectId, changeId = '') {
       <div class="field"><label>辦理狀態（切至「核定生效」才正式更新契約）</label>
         <select id="chg-status">${CHANGE_STAGES.map(s=>`<option value="${s}" ${(c.status||'現場會勘')===s?'selected':''}>${s}</option>`).join('')}</select>
       </div>
-      <div class="field"><label>核准文號</label><input id="chg-doc" type="text" value="${esc(c.approval_doc_no || '')}" placeholder="例：高市溪中總字第115..."></div>
+      <div class="field"><label>核准文號</label><input id="chg-doc" type="text" value="${esc(c.approval_doc_no || '')}" placeholder="例：校總字第115..."></div>
       <div class="field"><label>核定生效日</label><input id="chg-adate" type="date" value="${esc(c.approval_date || '')}"></div>
       <div class="field"><label>變更書圖／議價紀錄連結</label><input id="chg-url" type="url" value="${esc(c.drive_file_url || '')}"></div>
     </div>

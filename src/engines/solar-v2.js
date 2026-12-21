@@ -387,7 +387,8 @@ renderSolarViewHTML = function() {
 function renderSolarV2CardHTML(c, meterGroups) {
   const bond = getContractBondSummary(c.solar_id, c);
   const cmp = getContractComplianceSummary(c.solar_id, c);
-  const ratePct = (normFeedbackRate(c.feedback_rate) * 100).toFixed(2).replace(/\.00$/, '');
+  const rateRaw = (normFeedbackRate(c.feedback_rate) * 100).toFixed(2);
+  const ratePct = rateRaw.endsWith('.00') ? rateRaw.slice(0, -3) : rateRaw;
   const modeMap = { TIERED_BASE_RENT: '5%級距制', PURE_PERCENTAGE: '純比例制', MIN_GUARANTEE: '保底制' };
   const sharedCnt = c.taipower_meter_no ? (meterGroups[c.taipower_meter_no] || []).length : 0;
   const cls = (cmp.pub.level === 'red' || cmp.prop.level === 'red') ? 'red' : ((cmp.pub.level === 'amber' || cmp.prop.level === 'amber') ? 'amber' : 'ok');
@@ -430,7 +431,8 @@ function renderSolarContractDetailHTML(c) {
   const recs = appData.tables.Solar_Records.filter(r => r.solar_id === c.solar_id)
     .sort((a, b) => String(b.period_end || b.period_label).localeCompare(String(a.period_end || a.period_label)));
   const buildings = parseJSON(c.buildings_json, []);
-  const ratePct = (normFeedbackRate(c.feedback_rate) * 100).toFixed(2).replace(/\.00$/, '');
+  const rateRaw = (normFeedbackRate(c.feedback_rate) * 100).toFixed(2);
+  const ratePct = rateRaw.endsWith('.00') ? rateRaw.slice(0, -3) : rateRaw;
 
   const tabBody = solarV2DetailTab === 'billing' ? renderSolarDetailBillingTabHTML(c, recs)
     : solarV2DetailTab === 'bonds' ? renderSolarDetailBondsTabHTML(c, bond)
@@ -651,8 +653,8 @@ openSolarContractModal = function(solarId = '') {
     <details class="sol-acc" open>
       <summary><span>3. 共錶分攤與計費參數</span><small style="color:var(--muted)">電號分群／5%級距制／基準年租金</small></summary>
       <div class="sol-acc-bd"><div class="form-grid">
-        <div class="field"><label>台電電號（共錶分群鍵）</label><input id="sv2-meter" type="text" value="${esc(c.taipower_meter_no || '')}" placeholder="18-40-6486-03-1"></div>
-        <div class="field"><label>台電契約編號</label><input id="sv2-tpno" type="text" value="${esc(c.taipower_contract_no || '')}" placeholder="18-PV-105-0128"></div>
+        <div class="field"><label>台電電號（共錶分群鍵）</label><input id="sv2-meter" type="text" value="${esc(c.taipower_meter_no || '')}" placeholder="例：00-00-0000-00-0"></div>
+        <div class="field"><label>台電契約編號</label><input id="sv2-tpno" type="text" value="${esc(c.taipower_contract_no || '')}" placeholder="例：00-PV-000-0000"></div>
         <div class="field"><label>共錶併聯總容量（kWp）</label><input id="sv2-shared-kwp" type="number" step="0.01" value="${esc(c.shared_total_kwp || c.capacity_kwp || '')}" oninput="recalcSolarFormFields('ratio')"></div>
         <div class="field"><label>本約標租容量（kWp）*</label><input id="sv2-kwp" type="number" step="0.01" value="${esc(c.capacity_kwp || '')}" oninput="recalcSolarFormFields('both')"></div>
         <div class="field"><label>共錶分攤比例（%，預設自動算可手調）</label><input id="sv2-ratio" type="number" step="0.1" value="${esc(c.allocation_ratio || 100)}"></div>
@@ -1221,33 +1223,8 @@ function runSolarV2UnitTests() {
 }
 
 // ============================================================================
-// 7. 整合至 Chrome 起始頁摘要條 ＋ 全域預警雷達
+// 7. 全域預警雷達整合
 // ============================================================================
-const _prevRenderOpsDashStrip = renderOpsDashStripHTML;
-renderOpsDashStripHTML = function() {
-  ensureSolarV2Tables();
-  const baseHtml = _prevRenderOpsDashStrip();
-  const curRocY = new Date().getFullYear() - 1911;
-  const contracts = appData.tables.Solar_Contracts;
-  const active = contracts.filter(c => !['已屆滿', '已期滿', '已解約'].includes(c.status));
-  const totalKwp = active.reduce((s, c) => s + (Number(c.capacity_kwp) || 0), 0);
-  const bondBal = contracts.reduce((s, c) => s + getContractBondSummary(c.solar_id, c).balance, 0);
-  const sAlerts = buildSolarV2Alerts(), redCnt = sAlerts.filter(a => a.level === 'red').length;
-  const cls = redCnt > 0 ? 'warn-red' : (sAlerts.length > 0 ? 'warn-amber' : 'warn-ok');
-  let yrActual = 0;
-  appData.tables.Solar_Records.forEach(r => { if (getRecordRocYear(r) === curRocY && r.actual_feedback !== '') yrActual += Number(r.actual_feedback) || 0; });
-
-  const card = `<div class="ops-mini-card ${cls}" onclick="solarV2SelectedId=null;switchTab('solar')">
-    <div>
-      <div style="font-size:12px;color:var(--muted);font-weight:700">☀️ 太陽能（${active.length} 約）</div>
-      <div style="font-weight:800;font-size:15px;margin-top:2px">實收 ${fmtMoney(yrActual)} <small style="font-weight:500;color:var(--muted)">｜保金 ${fmtMoney(bondBal)}</small></div>
-      <div class="item-meta">${sAlerts.length ? `🚨 ${redCnt} 紅燈 ／ ${sAlerts.length - redCnt} 黃燈（保險／續租／催繳）` : '✓ 雙保險、保證函與對帳全數合規'}</div>
-    </div>
-    <span class="tag ${cls==='warn-red'?'tag-red':cls==='warn-amber'?'tag-amber':'tag-green'}">查看 →</span>
-  </div>`;
-  return baseHtml.replace(new RegExp('<div class="ops-mini-card[\\s\\S]*?進入面板 →</span>\\s*</div>'), card);
-};
-
 const _prevBuildAllAlertsSolarV2 = buildAllAlerts;
 buildAllAlerts = function() {
   const base = _prevBuildAllAlertsSolarV2().filter(a => !['太陽能保險續保', '太陽能履約保證函', '太陽能對帳'].includes(a.badge));

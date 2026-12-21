@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>溪埔國中 3D 校舍模型（測試建置中）</title>
+  <title>校園 3D 校舍模型（數位雙生）</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%230ea5e9'/><text x='16' y='22' text-anchor='middle' font-size='18' fill='white'>🏫</text></svg>" />
   <link rel="stylesheet" href="./tokens.css?v=1" />
   <script src="./ui-icons.js?v=1"></script>
@@ -13,7 +13,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     * { box-sizing: border-box; }
-    [hidden] { display: none !important; }
+    html body [hidden] { display: none; }
     html, body {
       margin: 0;
       padding: 0;
@@ -90,11 +90,12 @@
       transform: translateY(-1px);
     }
     .earth-btn:active { transform: scale(0.95); }
-    .pegman-active {
-      background: rgba(245, 158, 11, 0.94) !important;
-      border-color: #fef08a !important;
-      color: #0f172a !important;
-      box-shadow: 0 0 18px rgba(245, 158, 11, 0.65) !important;
+    #earth-pegman-btn.pegman-active,
+    .earth-btn.pegman-active {
+      background: rgba(245, 158, 11, 0.94);
+      border-color: #fef08a;
+      color: #0f172a;
+      box-shadow: 0 0 18px rgba(245, 158, 11, 0.65);
     }
     #minimap-canvas {
       cursor: crosshair;
@@ -132,7 +133,7 @@
   <!-- Loading Overlay -->
   <div id="loading-overlay" class="fixed inset-0 z-50 bg-slate-950 flex flex-col items-center justify-center gap-3 transition-opacity duration-500">
     <div class="w-11 h-11 rounded-full border-4 border-sky-400/30 border-t-sky-400 animate-spin"></div>
-    <div class="text-sm font-semibold text-sky-200 tracking-wide">正在建置高雄市大樹區溪埔國中 3D 校區模型…</div>
+    <div class="text-sm font-semibold text-sky-200 tracking-wide">正在建置校園 3D 校區數位雙生模型…</div>
     <div id="loading-error-box" class="hidden max-w-md mx-4 p-3 rounded-xl bg-rose-950/90 border border-rose-500/50 text-rose-200 text-xs"></div>
   </div>
 
@@ -175,8 +176,8 @@
     <div class="hidden md:flex glass-panel rounded-xl px-3 py-1.5 items-center gap-3 text-xs text-slate-300">
       <div>
         <div class="font-bold text-white leading-tight flex items-center gap-1.5">
-          <span>溪埔國中全校區 3D</span>
-          <span class="px-1.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-300 text-xs font-semibold">測試建置中</span>
+          <span id="campus-3d-brand-title">示範國民中學全校區 3D</span>
+          <span class="px-1.5 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/50 text-amber-300 text-xs font-semibold">數位雙生</span>
         </div>
         <div class="text-xs text-slate-400">主校舍・中央廚房・戶外設施</div>
       </div>
@@ -207,7 +208,7 @@
     <div class="glass-panel rounded-2xl px-3 py-2 pointer-events-auto flex flex-wrap items-center justify-center gap-2 max-w-[94vw]">
       <div class="flex items-center gap-1.5 pr-2 border-r border-slate-700/70">
         <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
-        <span id="sv-location-label" class="text-[12.5px] font-semibold text-white">溪埔國中</span>
+        <span id="sv-location-label" class="text-[12.5px] font-semibold text-white">示範國民中學</span>
         <span id="sv-heading" class="ml-1 px-1.5 py-0.5 rounded-md bg-slate-800/90 text-xs font-semibold text-amber-200">朝北 N</span>
       </div>
       <div class="flex items-center gap-1" id="sv-floor-group">
@@ -243,8 +244,8 @@
     <!-- Panel Header -->
     <div class="px-4 py-3 border-b border-slate-700/60 bg-slate-900/60 flex items-center justify-between">
       <div>
-        <h1 class="text-sm font-bold text-white leading-tight">高雄市大樹區溪埔國中</h1>
-        <p class="text-xs text-sky-300 mt-0.5">依 115 年校區配置圖</p>
+        <h1 id="campus-3d-panel-title" class="text-sm font-bold text-white leading-tight">示範國民中學</h1>
+        <p class="text-xs text-sky-300 mt-0.5">依校園空間配置圖建模</p>
       </div>
       <div class="flex items-center gap-1">
         <button id="btn-panel-toggle-all" type="button" class="px-2 py-1 rounded-lg text-xs font-semibold bg-slate-800/90 hover:bg-slate-700 text-sky-200 border border-slate-600/60 transition" title="全部展開或收合下方分區">▾ 全展</button>
@@ -392,7 +393,7 @@
           <div class="bg-slate-900/55 rounded-xl p-2.5 border border-slate-700/40 space-y-2">
             <div>
               <div class="flex justify-between text-xs mb-1">
-                <span class="text-slate-300">月份（北緯 22.7° 高雄太陽赤緯）</span>
+                <span class="text-slate-300">月份（太陽赤緯與仰角模擬）</span>
                 <span id="sun-month-label" class="font-mono text-amber-300 font-semibold">11月（21日）</span>
               </div>
               <input id="sun-month-slider" type="range" min="1" max="12" step="1" value="11" class="w-full accent-amber-400 cursor-pointer" />
@@ -642,7 +643,7 @@
                     </div>
                     <div class="flex gap-1">
                       <button id="btn-wra-live-kml" type="button" class="flex-1 py-1 px-1.5 rounded-lg bg-cyan-600/80 hover:bg-cyan-500 text-white font-semibold transition">🚨 查即時警戒(KML)</button>
-                      <a id="btn-wra-shp-download" href="https://opendata.wra.gov.tw/cloud/25766InundationProbabilityMaps/207-13.7z" target="_blank" rel="noopener" class="py-1 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-200 border border-slate-600/60 font-medium transition">⬇ 高雄潛勢圖</a>
+                      <a id="btn-wra-shp-download" href="https://opendata.wra.gov.tw/cloud/25766InundationProbabilityMaps/207-13.7z" target="_blank" rel="noopener" class="py-1 px-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-200 border border-slate-600/60 font-medium transition">⬇ 淹水潛勢圖</a>
                     </div>
                     <div class="flex items-center gap-1">
                       <label class="flex-1 py-1 px-2 rounded-lg bg-indigo-600/70 hover:bg-indigo-500 text-white text-center font-semibold cursor-pointer transition">
@@ -752,7 +753,7 @@
         <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-white ring-2 ring-sky-400"></span>目前位置</span>
       </div>
       <div class="px-2.5 py-1 bg-slate-950/85 border-t border-slate-800/80 text-xs font-mono text-slate-400 flex items-center justify-between gap-1">
-        <a id="earth-coords-text" href="https://www.google.com/maps/@22.71906,120.44350,120m/data=!3m1!1e3" target="_blank" rel="noopener" class="hover:text-sky-300 underline decoration-dotted" title="在 Google 地圖衛星圖開啟此位置">22.71906°N 120.44350°E</a>
+        <a id="earth-coords-text" href="#" target="_blank" rel="noopener" class="hover:text-sky-300 underline decoration-dotted" title="在 Google 地圖衛星圖開啟此位置">載入定位座標中…</a>
         <span id="earth-alt-text" class="text-sky-300">高度 42m</span>
       </div>
     </div>
@@ -802,6 +803,35 @@
     }
 
     try {
+      function readGaCacheSafe() {
+        try {
+          const raw = localStorage.getItem('ga_assistant_cache_v2');
+          return raw ? JSON.parse(raw) : null;
+        } catch {
+          return null;
+        }
+      }
+      function getGaSchoolName() {
+        const nm = String(readGaCacheSafe()?.schoolName || '').trim();
+        return nm || '示範國民中學';
+      }
+      function escHtml3d(s) {
+        return String(s == null ? '' : s)
+          .split('&').join('&amp;')
+          .split('<').join('&lt;')
+          .split('>').join('&gt;')
+          .split('"').join('&quot;')
+          .split("'").join('&#39;');
+      }
+      const gaSchoolName = getGaSchoolName();
+      document.title = `${gaSchoolName} 3D 校舍模型（數位雙生）`;
+      const _brandTitleEl = document.getElementById('campus-3d-brand-title');
+      if (_brandTitleEl) _brandTitleEl.textContent = `${gaSchoolName}全校區 3D`;
+      const _svLocEl = document.getElementById('sv-location-label');
+      if (_svLocEl) _svLocEl.textContent = gaSchoolName;
+      const _panelTitleEl = document.getElementById('campus-3d-panel-title');
+      if (_panelTitleEl) _panelTitleEl.textContent = gaSchoolName;
+
       // =========================================================================
       // 1. ARCHITECTURAL CONSTANTS & COORDINATE SYSTEM
       //    Raw X: West(0) -> East(82.7m) along Main Building Grid ①–⑪
@@ -818,7 +848,7 @@
       const ELEV = { GL: 0.0, F1: 1.20, F2: 5.00, F3: 8.80, RF: 12.60 };
       const FLOOR_H = 3.80;
 
-      // 校園配置（依 Google Maps 正射空拍圖、中央廚房配置圖與 Google 街景外圍實景照片校正，原點＝主校舍軸線①×D，+X 東、+Z 南）
+      // 校園配置（依正射底圖、中央廚房配置圖與街景配置校正，原點＝主校舍軸線①×D，+X 東、+Z 南）
       const PERIMETER_SEGS = [
         // 北側農園邊界：鍍鋅鐵絲網圍籬
         { a: [-51.5, -20.5], b: [-45.0, -20.5], style: 'wire_mesh' },
@@ -826,31 +856,31 @@
         { a: [-41.0, -14.5], b: [-10.0, -14.5], style: 'wire_mesh' },
         { a: [-10.0, -14.5], b: [45.0, -12.5], style: 'wire_mesh' },
         { a: [45.0, -12.5], b: [124.2, -9.8], style: 'wire_mesh' },
-        // 東北側（溪埔路北段）：斜格欄＋東北側停車場車道門（銀白斜交桁架雙推拉門）
+        // 東北側（校門大道北段）：斜格欄＋東北側停車場車道門（銀白斜交桁架雙推拉門）
         { a: [124.2, -9.8], b: [124.2, -7.2], style: 'diag_slat' },
         { a: [124.2, -7.2], b: [124.2, -1.6], style: 'gate_ne' },
-        // 東側（溪埔路中北段）：紅磚深灰方柱＋米黃直柵＋矮綠籬 ＋ 公布欄櫥窗
+        // 東側（校門大道中北段）：紅磚深灰方柱＋米黃直柵＋矮綠籬 ＋ 公布欄櫥窗
         { a: [124.2, -1.6], b: [123.6, 21.5], style: 'brick_slat', hedge: true },
         { a: [123.6, 21.5], b: [122.4, 25.0], style: 'bulletin', hedge: true },
         // 東大門北側警衛室雕塑牆（薄荷綠＋清水灰鋸齒尖峰與圓形浮雕＋警衛室櫃檯與教學卓越獎橫招）
         { a: [122.4, 25.0], b: [122.6, 40.8], style: 'guardhouse_east' },
-        // 東大門（溪埔路 1 號）：不鏽鋼電動伸縮大門＋前庭灰色連鎖磚廣場＋圓石車阻
+        // 東大門（校門大道 1 號）：不鏽鋼電動伸縮大門＋前庭灰色連鎖磚廣場＋圓石車阻
         { a: [122.6, 40.8], b: [122.9, 49.8], style: 'gate_main' },
-        // 大門南側校名牆（深咖啡紅磚斜坡牆＋金色「高雄市立溪埔國民中學」）＋ 公布欄櫥窗
+        // 大門南側校名牆（深咖啡紅磚斜坡牆＋金色校名牌）＋ 公布欄櫥窗
         { a: [122.9, 49.8], b: [123.0, 60.4], style: 'name_wall' },
         { a: [123.0, 60.4], b: [123.0, 64.2], style: 'bulletin', hedge: true },
-        // 東側（溪埔路南段）與東南轉角倒角（含外緣矮綠籬與轉角兩支石柱車阻）
+        // 東側（校門大道南段）與東南轉角倒角（含外緣矮綠籬與轉角兩支石柱車阻）
         { a: [123.0, 64.2], b: [122.6, 90.0], style: 'brick_slat', hedge: true },
         { a: [122.6, 90.0], b: [121.2, 94.0], style: 'brick_slat', hedge: true },
         { a: [121.2, 94.0], b: [118.0, 96.6], style: 'brick_slat', hedge: true },
         { a: [118.0, 96.6], b: [113.5, 97.6], style: 'brick_slat', hedge: true },
-        // 南側（溪埔路1巷1弄東段）：磚柱米黃直柵＋外緣綠籬
+        // 南側（南側巷道東段）：磚柱米黃直柵＋外緣綠籬
         { a: [113.5, 97.6], b: [80.0, 98.4], style: 'brick_slat', hedge: true },
         { a: [80.0, 98.4], b: [45.0, 98.7], style: 'brick_slat', hedge: true },
         { a: [45.0, 98.7], b: [18.6, 98.4], style: 'brick_slat', hedge: true },
         // 南側門（公用儲藏室東側）：紅磚廣場鋪面＋深咖啡磚柱＋米黃直柵雙開大門＋校名金字與布條
         { a: [18.6, 98.4], b: [10.8, 98.1], style: 'gate_south' },
-        // 南側（溪埔路1巷1弄西段）：依空拍圖實地路緣與圍牆線，完全繞行 17-2 公用儲藏室南側並沿道路接至西南廚房車道門
+        // 南側（南側巷道西段）：依空拍圖路緣與圍牆線，繞行 17-2 公用儲藏室南側並沿道路接至西南廚房車道門
         { a: [10.8, 98.1], b: [0.0, 97.0], style: 'brick_slat' },
         { a: [0.0, 97.0], b: [-12.0, 93.9], style: 'brick_slat' },
         { a: [-12.0, 93.9], b: [-36.0, 85.8], style: 'brick_slat' },
@@ -988,7 +1018,7 @@
       }
       applyNavigationStyle(true, true);
 
-      // Lighting (Kaohsiung Dashu Sun + Hemisphere Sky)
+      // Lighting (Daylight Sun + Hemisphere Sky)
       const hemiLight = new THREE.HemisphereLight(0xeef6ff, 0x5c6b57, 0.78);
       const ambientLight = new THREE.AmbientLight(0xffffff, 0.28);
       scene.add(ambientLight); // 讓騎樓、外廊天花不至全黑
@@ -1021,7 +1051,7 @@
         const angle = t * Math.PI;
         const elev = Math.sin(angle) * 76 + 10;
         const eastWest = Math.cos(angle) * 110;
-        const southOffset = 48; // Kaohsiung latitude ~22.7°N
+        const southOffset = 48; // Tropical/subtropical sun path offset
         sunLight.position.set(eastWest, elev, southOffset);
         const warmth = Math.sin(angle);
         sunLight.intensity = 0.65 + warmth * 0.98;
@@ -1046,7 +1076,7 @@
         // Pale blue sky
         ctx.fillStyle = '#d7eef8';
         ctx.fillRect(0, 0, 512, 384);
-        // Layered Dashu hills
+        // Layered distant hills
         const drawPoly = (pts, fill) => {
           ctx.beginPath();
           pts.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
@@ -1151,7 +1181,7 @@
           [32, 118].forEach((fx) => ctx.fillRect(fx, 318, 9, 64));
           [326, 340, 354, 368].forEach((fy) => ctx.fillRect(26, fy, 170, 6));
         } else if (type === '2F') {
-          // 2F 高屏溪舊鐵橋與鐵軌展示板意象 (D-03)
+          // 2F 鐵橋與鐵軌展示板意象 (D-03)
           const drawTruss = (yBase) => {
             ctx.strokeStyle = '#475569'; ctx.lineWidth = 4;
             ctx.strokeRect(16, yBase - 36, 224, 36);
@@ -1410,7 +1440,7 @@
       // =========================================================================
       // 5. SCENE GRAPH HIERARCHY
       // =========================================================================
-      const buildingExportRoot = new THREE.Group(); buildingExportRoot.name = 'Xipu_JHS_All_Buildings';
+      const buildingExportRoot = new THREE.Group(); buildingExportRoot.name = 'Campus_All_Buildings';
       const mainBuildingGroup = new THREE.Group(); mainBuildingGroup.name = 'Main_School_Building';
       const foundationGroup = new THREE.Group(); foundationGroup.name = 'Foundation_Plinth';
       const floor1Group = new THREE.Group(); floor1Group.name = 'Floor_1F';
@@ -1855,7 +1885,7 @@
       /**
        * Builds the 2026 Renovated East Restrooms (A梯 Grid ⑨–⑩, X=72.0~79.05m, Z=0~7.85m)
        * 1F: 玉荷包荔枝意象 + 男女分廁 + 無障礙廁所
-       * 2F: 性別友善廁所 (高屏溪舊鐵橋入口 + 330x240濕地馬賽克牆 + 8間高240木紋隔間含防窺頂板)
+       * 2F: 性別友善廁所 (舊鐵橋入口 + 330x240濕地馬賽克牆 + 8間高240木紋隔間含防窺頂板)
        * 3F: 金鑽鳳梨意象 + 男女分廁 + 無障礙廁所
        */
       function buildEastRenovatedRestroom(parent, floorNum, yBase) {
@@ -2966,7 +2996,7 @@
 
       // =========================================================================
       // 8. BUILD CENTRAL KITCHEN & CONNECTED COVERED WALKWAY
-      //    Strictly aligned with 《溪埔國中新建中央廚房細部設計修正圖說》 &
+      //    Strictly aligned with 《校園新建中央廚房細部設計修正圖說》 &
       //    《2021-10-07_基本設計簡報.pptx》 3D renders and walkway junction!
       //    Kitchen Grid ①–⑦ (25m wide: raw X = -42.5 ~ -17.5m)
       //    Kitchen Grid A–E (23m deep: raw Z = -7.0 ~ +16.0m)
@@ -4101,10 +4131,10 @@
         for (let x = wxCan + 0.3; x < wx1; x += 3.5) {
           [wz0 + 0.2, wz1 - 0.2].forEach((z) => addBox(kitchenBaseGroup, 0.18, 3.15, 0.18, gx(x), y1 + 1.575, gz(z), MAT.ckWhite));
         }
-        // 西段（食育教室旁至大樹處）白色密排欄杆（照片 yellow-se.jpg）＋ 東段南側連續大階梯（完全相連至主校舍 X=0.0 階梯，同 Z=10.85→13.10、6 階無斷層！）
+        // 西段（食育教室旁至喬木處）白色密排欄杆（照片 yellow-se.jpg）＋ 東段南側連續大階梯（完全相連至主校舍 X=0.0 階梯，同 Z=10.85→13.10、6 階無斷層！）
         addWhitePicketX(kitchenBaseGroup, 29.4, 34.0, y1, wz1 - 0.08 - KIT.z, 1.10);
         addStepsX(kitchenBaseGroup, wx0 + 4.8, 0.02, 0, y1, 13.10, 10.85, 6, MAT.plazaTile);
-        // 保留大樹（⑧ 處樹穴，避開階梯與風雨走廊）
+        // 保留既有喬木（⑧ 處樹穴，避開階梯與風雨走廊）
         {
           const [tx, tz] = K(31.8, 22.4);
           const g = new THREE.Group(); g.position.set(tx, 0, tz);
@@ -4140,6 +4170,33 @@
         ['14-1', '大門・警衛室', 'outdoor', 75, true], ['22-1', '備勤室', 'utility', 20], ['4-1', '體育器材室', 'utility', 20],
         ['17-1', '檔案室', 'utility', 20], ['學生、教職員車棚', '車棚', 'utility', 20], ['大門', '大門', 'outdoor', 60]
       ];
+      function getRoomSpatialCodes(r) {
+        const codes = new Set();
+        const nm = String(r.name || '');
+        if (nm.includes('操場') || nm.includes('跑道')) { codes.add('FAC-TRACK'); codes.add('SP-TRACK'); }
+        if (nm.includes('風雨球場')) { codes.add('FAC-COURT'); codes.add('SP-GYM'); }
+        if (nm.includes('籃球場')) { codes.add('FAC-COURT'); codes.add('SP-BASKET'); }
+        if (nm.includes('穿堂')) { codes.add('BLD-HALL'); codes.add('SP-HALL'); }
+        if (nm.includes('會議室')) { codes.add('BLD-HALL'); codes.add('SP-MTG'); }
+        if (nm.includes('食育教室')) { codes.add('BLD-KITCHEN'); codes.add('SP-FOOD'); }
+        if (r.building === 'kitchen') { codes.add('BLD-KITCHEN'); }
+        if (r.isRestroom) {
+          codes.add('BLD-RESTROOM');
+          codes.add('RESTROOM');
+          if (r.floor) codes.add(`RESTROOM-E-${String(r.floor).toUpperCase()}`);
+        }
+        if (nm === '主校舍') { codes.add('BLD-MAIN-RF'); codes.add('BLD-MAIN'); }
+        if (nm.includes('101班')) codes.add('SP-101');
+        if (nm.includes('102班')) codes.add('SP-102');
+        if (nm.includes('201班')) codes.add('SP-201');
+        if (nm.includes('202班')) codes.add('SP-202');
+        if (nm.includes('301班')) codes.add('SP-301');
+        if (nm.includes('302班')) codes.add('SP-302');
+        if (nm.includes('圖書室')) codes.add('SP-LIB');
+        if (nm.includes('資訊教室')) codes.add('SP-INFO');
+        if (nm.includes('理化實驗室')) codes.add('SP-SCI');
+        return [...codes];
+      }
       function enrichRoom(r) {
         r.building = r.building || 'main';
         const m = ROOM_META.find(([pre]) => r.name.startsWith(pre));
@@ -4151,11 +4208,12 @@
         r.pri = m ? m[3] : 40;
         r.overview = !!(m && m[4]);
         r.keyGround = !!(m && m[5]);
+        r.spatialCodes = getRoomSpatialCodes(r);
         return r;
       }
 
       function registerAllRooms() {
-        // 依「115年高雄市立溪埔國民中學校區配置圖」；欄 = 樓層，列 = 主校舍由西(軸線①)往東(軸線⑪)
+        // 依「115年校區配置圖」；欄 = 樓層，列 = 主校舍由西(軸線①)往東(軸線⑪)
         // 位置對照 99年度校舍新建工程 A1-1～A1-3 平面圖之開間
         const W = '主校舍 102.8 完工・保固 10 年';
         const rooms = [
@@ -4168,7 +4226,7 @@
           { floor: '1F', name: '穿堂', shortName: '穿堂', x: 58.5, z: 3.9, w: 8.8, d: 7.8, y: ELEV.F1, area: 71, meta: W, desc: '南北貫通的開放穿堂（軸線⑦–⑧），北側有戶外樓梯下到後方。' },
           { floor: '1F', name: '10-2 人事會計室', shortName: '10-2 人事會計', x: 65.2, z: 3.9, w: 4.2, d: 7.4, y: ELEV.F1, area: 34, meta: W, desc: '軸線⑧–⑨西半間（原設計「辦公室」）。' },
           { floor: '1F', name: '7-1 健康中心', shortName: '7-1 健康中心', x: 69.8, z: 3.9, w: 4.2, d: 7.4, y: ELEV.F1, area: 34, meta: W, desc: '軸線⑧–⑨東半間，原設計即為健康中心。' },
-          { floor: '1F', name: '20-4 廁所（東側）', shortName: '20-4 廁所', x: 75.5, z: 3.9, w: 6.8, d: 7.4, y: ELEV.F1, area: 52, isRestroom: true, meta: W, desc: '溪埔國中廁所整修工程（細部設計圖 2026.01 第四版，超聖工程顧問）。入口為大樹「玉荷包荔枝」意象牆；男廁新設小便斗 3 處（含無障礙小便斗 1 處）、坐式馬桶 1、蹲式 1；女廁坐式 1、蹲式 4；無障礙廁所含瞬熱式電熱水器。每間設掛衣勾與緊急求救鈴。同區西南角為昇降機。', images: [{ src: 'campus-3d-assets/restroom/d04-1f-lychee.jpg', cap: 'D-04 1F廁所荔枝水果意象設計' }, { src: 'campus-3d-assets/restroom/b02-1f3f-plan.jpg', cap: 'B-02 A梯1F及3F廁所平面配置與地板計畫' }] },
+          { floor: '1F', name: '20-4 廁所（東側）', shortName: '20-4 廁所', x: 75.5, z: 3.9, w: 6.8, d: 7.4, y: ELEV.F1, area: 52, isRestroom: true, meta: W, desc: '本校廁所整修工程（細部設計圖 2026.01 第四版）。入口為在地「玉荷包荔枝」意象牆；男廁新設小便斗 3 處（含無障礙小便斗 1 處）、坐式馬桶 1、蹲式 1；女廁坐式 1、蹲式 4；無障礙廁所含瞬熱式電熱水器。每間設掛衣勾與緊急求救鈴。同區西南角為昇降機。', images: [{ src: 'campus-3d-assets/restroom/d04-1f-lychee.jpg', cap: 'D-04 1F廁所荔枝水果意象設計' }, { src: 'campus-3d-assets/restroom/b02-1f3f-plan.jpg', cap: 'B-02 A梯1F及3F廁所平面配置與地板計畫' }] },
           { floor: '1F', name: '無障礙樓梯A・發電機室／消防泵浦室', shortName: '樓梯A・機房', x: 75.5, z: 13.8, w: 7.0, d: 5.6, y: ELEV.F1, area: 39, meta: W, desc: '東端走廊南側附屬區：無障礙樓梯 A（1F–3F）、L 形發電機室／消防泵浦室（地坪 +0.45m，與梯間採防火 RC 牆完全分隔；正下方為 GL -1.55m 地下消防水池並設兩座 Ø60cm 鑄鐵人孔蓋，依 A1-6／A4-2）。無障礙電梯設於 1F–3F 東側廁所區西南角，其東側為弱電室。' },
           // ── 2F 貳層 ──
           { floor: '2F', name: '20-2 廁所（西側）', shortName: '20-2 廁所', x: 3.5, z: 3.8, w: 6.5, d: 6.8, y: ELEV.F2, area: 44, isRestroom: true, meta: W, desc: '西側二樓男女廁所。' },
@@ -4179,7 +4237,7 @@
           { floor: '2F', name: '10-6 校長室', shortName: '10-6 校長室', x: 49.5, z: 3.9, w: 8.6, d: 7.4, y: ELEV.F2, area: 68, meta: W, desc: '校長室（軸線⑥–⑦）。' },
           { floor: '2F', name: '10-5 輔導室・10-4 諮商室・2-6 團諮室', shortName: '輔導・諮商・團諮', x: 58.5, z: 3.9, w: 8.6, d: 7.4, y: ELEV.F2, area: 68, meta: W, desc: '穿堂正上方（軸線⑦–⑧），原設計教師辦公室＋休息室，現分隔為輔導室、諮商室、團諮室。' },
           { floor: '2F', name: '10-3 學務處', shortName: '10-3 學務處', x: 67.5, z: 3.9, w: 8.6, d: 7.4, y: ELEV.F2, area: 68, meta: W, desc: '學務處（軸線⑧–⑨），鄰近電梯。' },
-          { floor: '2F', name: '20-5 廁所（東側）', shortName: '20-5 廁所', x: 75.5, z: 3.9, w: 6.8, d: 7.4, y: ELEV.F2, area: 52, isRestroom: true, meta: W, desc: '溪埔國中廁所整修工程（細部設計圖 2026.01 第四版，超聖工程顧問）。打通原男女廁隔間改為性別友善廁所：入口為高屏溪舊鐵橋造型與濕地意象馬賽克牆（330×240 cm）；小便斗隔間 3（含無障礙 1）、坐式 2、蹲式 3，隔間高 240 cm 附防窺頂板，另設無障礙廁所。主色 PANTONE 2088U 紫。', images: [{ src: 'campus-3d-assets/restroom/d02-2f-entrance.jpg', cap: 'D-02 2F性別友善廁所入口意象模擬' }, { src: 'campus-3d-assets/restroom/d03-2f-entrance-detail.jpg', cap: 'D-03 入口意象設計說明（鐵橋・濕地馬賽克）' }, { src: 'campus-3d-assets/restroom/d06-2f-interior.jpg', cap: 'D-06 2F空間設計模擬（隔間與洗手台）' }, { src: 'campus-3d-assets/restroom/d07-2f-interior.jpg', cap: 'D-07 2F空間設計模擬（濕地馬賽克牆）' }, { src: 'campus-3d-assets/restroom/d08-2f-cubicles.jpg', cap: 'D-08 隔間設備圖示與防窺頂板' }, { src: 'campus-3d-assets/restroom/d01-2f-design.jpg', cap: 'D-01 2F性別友善廁所平面規劃設計' }, { src: 'campus-3d-assets/restroom/b13-2f-plan.jpg', cap: 'B-13 2F性別友善廁所平面配置與地板計畫' }, { src: 'campus-3d-assets/restroom/d09-2f-signage.jpg', cap: 'D-09 指標牌設計' }] },
+          { floor: '2F', name: '20-5 廁所（東側）', shortName: '20-5 廁所', x: 75.5, z: 3.9, w: 6.8, d: 7.4, y: ELEV.F2, area: 52, isRestroom: true, meta: W, desc: '本校廁所整修工程（細部設計圖 2026.01 第四版）。打通原男女廁隔間改為性別友善廁所：入口為在地舊鐵橋造型與濕地意象馬賽克牆（330×240 cm）；小便斗隔間 3（含無障礙 1）、坐式 2、蹲式 3，隔間高 240 cm 附防窺頂板，另設無障礙廁所。主色 PANTONE 2088U 紫。', images: [{ src: 'campus-3d-assets/restroom/d02-2f-entrance.jpg', cap: 'D-02 2F性別友善廁所入口意象模擬' }, { src: 'campus-3d-assets/restroom/d03-2f-entrance-detail.jpg', cap: 'D-03 入口意象設計說明（鐵橋・濕地馬賽克）' }, { src: 'campus-3d-assets/restroom/d06-2f-interior.jpg', cap: 'D-06 2F空間設計模擬（隔間與洗手台）' }, { src: 'campus-3d-assets/restroom/d07-2f-interior.jpg', cap: 'D-07 2F空間設計模擬（濕地馬賽克牆）' }, { src: 'campus-3d-assets/restroom/d08-2f-cubicles.jpg', cap: 'D-08 隔間設備圖示與防窺頂板' }, { src: 'campus-3d-assets/restroom/d01-2f-design.jpg', cap: 'D-01 2F性別友善廁所平面規劃設計' }, { src: 'campus-3d-assets/restroom/b13-2f-plan.jpg', cap: 'B-13 2F性別友善廁所平面配置與地板計畫' }, { src: 'campus-3d-assets/restroom/d09-2f-signage.jpg', cap: 'D-09 指標牌設計' }] },
           // ── 3F 參層 ──
           { floor: '3F', name: '20-3 廁所（西側）', shortName: '20-3 廁所', x: 3.5, z: 3.8, w: 6.5, d: 6.8, y: ELEV.F3, area: 44, isRestroom: true, meta: W, desc: '西側三樓男女廁所。' },
           { floor: '3F', name: '2-5 資源班教室', shortName: '2-5 資源班', x: 12.3, z: 3.9, w: 6.2, d: 7.4, y: ELEV.F3, area: 68, meta: W, desc: '資源班教室（軸線②往東 6.6 m，原設計檔案室）。' },
@@ -4189,9 +4247,9 @@
           { floor: '3F', name: '2-1 藝術教室', shortName: '2-1 藝術教室', x: 49.5, z: 3.9, w: 8.6, d: 7.4, y: ELEV.F3, area: 68, meta: W, desc: '藝術教室（軸線⑥–⑦，原設計美術教室），南側為三樓斜向大露台（含二期太陽能光電棚架 32 片 / 11.84 KW）。' },
           { floor: '3F', name: '1-6 普通教室（202班）', shortName: '1-6 教室(202)', x: 58.5, z: 3.9, w: 8.6, d: 7.4, y: ELEV.F3, area: 68, meta: W, desc: '八年級 202 班（軸線⑦–⑧）。' },
           { floor: '3F', name: '1-5 普通教室（201班）', shortName: '1-5 教室(201)', x: 67.5, z: 3.9, w: 8.6, d: 7.4, y: ELEV.F3, area: 68, meta: W, desc: '八年級 201 班（軸線⑧–⑨）。' },
-          { floor: '3F', name: '20-6 廁所（東側）', shortName: '20-6 廁所', x: 75.5, z: 3.9, w: 6.8, d: 7.4, y: ELEV.F3, area: 52, isRestroom: true, meta: W, desc: '溪埔國中廁所整修工程（細部設計圖 2026.01 第四版，超聖工程顧問）。入口為台農 17 號「金鑽鳳梨」意象牆；配置與 1F 相同：男廁小便斗 3（含無障礙 1）、坐式 1、蹲式 1；女廁坐式 1、蹲式 4；無障礙廁所 1。', images: [{ src: 'campus-3d-assets/restroom/d05-3f-pineapple.jpg', cap: 'D-05 3F廁所鳳梨水果意象設計' }, { src: 'campus-3d-assets/restroom/b02-1f3f-plan.jpg', cap: 'B-02 A梯1F及3F廁所平面配置與地板計畫' }] },
+          { floor: '3F', name: '20-6 廁所（東側）', shortName: '20-6 廁所', x: 75.5, z: 3.9, w: 6.8, d: 7.4, y: ELEV.F3, area: 52, isRestroom: true, meta: W, desc: '本校廁所整修工程（細部設計圖 2026.01 第四版）。入口為台農 17 號「金鑽鳳梨」意象牆；配置與 1F 相同：男廁小便斗 3（含無障礙 1）、坐式 1、蹲式 1；女廁坐式 1、蹲式 4；無障礙廁所 1。', images: [{ src: 'campus-3d-assets/restroom/d05-3f-pineapple.jpg', cap: 'D-05 3F廁所鳳梨水果意象設計' }, { src: 'campus-3d-assets/restroom/b02-1f3f-plan.jpg', cap: 'B-02 A梯1F及3F廁所平面配置與地板計畫' }] },
           // ── 中央廚房（111.11 完工・保固 5 年）──
-          { floor: '1F', building: 'kitchen', name: '21-1 中央廚房', shortName: '21-1 中央廚房', x: -34, z: 0, w: 16.0, d: 12.0, y: ELEV.F1, area: 485, meta: '111.11 完工・112.01 增設二期太陽能屋頂', desc: '聯合供餐中央廚房，供應本校及興田、姑山、水寮、大樹國小約 1,500 人午餐。地上一層（局部二層機房），樓板抬高 +1.20 m 與教學大樓一樓走廊同高；屋頂設有第二期太陽能光電棚架（287 片 / 106.19 KW，含主屋頂雙斜棚架 259 片及 2F 機房頂 28 片）。', images: [{ src: 'campus-3d-assets/kitchen/04188.jpg', cap: '現況照片：東南側入口與坡道（蜜桃橘、珊瑚粉紅量體）' }, { src: 'campus-3d-assets/kitchen/04107.jpg', cap: '現況照片：北側外觀與不鏽鋼水塔、上屋頂樓梯' }, { src: 'campus-3d-assets/kitchen/04204.jpg', cap: '現況照片：食育教室外廊（珊瑚粉紅框，面向操場）' }, { src: 'campus-3d-assets/kitchen/04156.jpg', cap: '現況照片：2-7 食育教室內部' }, { src: 'campus-3d-assets/kitchen/04008.jpg', cap: '現況照片：走道緩衝區' }, { src: 'campus-3d-assets/kitchen/04052.jpg', cap: '現況照片：出餐／取餐區' }, { src: 'campus-3d-assets/kitchen/04063.jpg', cap: '現況照片：入口洗手台與泡鞋池' }, { src: 'campus-3d-assets/kitchen/04103.jpg', cap: '現況照片：瓦斯間入口' }, { src: 'campus-3d-assets/kitchen/04097.jpg', cap: '現況照片：鍋爐與軟水設備' }, { src: 'campus-3d-assets/kitchen/04133.jpg', cap: '現況照片：主校舍西端與風雨走廊' }] },
+          { floor: '1F', building: 'kitchen', name: '21-1 中央廚房', shortName: '21-1 中央廚房', x: -34, z: 0, w: 16.0, d: 12.0, y: ELEV.F1, area: 485, meta: '111.11 完工・112.01 增設二期太陽能屋頂', desc: '聯合供餐中央廚房，供應本校及鄰近 4 所學區國小約 1,500 人午餐。地上一層（局部二層機房），樓板抬高 +1.20 m 與教學大樓一樓走廊同高；屋頂設有第二期太陽能光電棚架（287 片 / 106.19 KW，含主屋頂雙斜棚架 259 片及 2F 機房頂 28 片）。', images: [{ src: 'campus-3d-assets/kitchen/04188.jpg', cap: '現況照片：東南側入口與坡道（蜜桃橘、珊瑚粉紅量體）' }, { src: 'campus-3d-assets/kitchen/04107.jpg', cap: '現況照片：北側外觀與不鏽鋼水塔、上屋頂樓梯' }, { src: 'campus-3d-assets/kitchen/04204.jpg', cap: '現況照片：食育教室外廊（珊瑚粉紅框，面向操場）' }, { src: 'campus-3d-assets/kitchen/04156.jpg', cap: '現況照片：2-7 食育教室內部' }, { src: 'campus-3d-assets/kitchen/04008.jpg', cap: '現況照片：走道緩衝區' }, { src: 'campus-3d-assets/kitchen/04052.jpg', cap: '現況照片：出餐／取餐區' }, { src: 'campus-3d-assets/kitchen/04063.jpg', cap: '現況照片：入口洗手台與泡鞋池' }, { src: 'campus-3d-assets/kitchen/04103.jpg', cap: '現況照片：瓦斯間入口' }, { src: 'campus-3d-assets/kitchen/04097.jpg', cap: '現況照片：鍋爐與軟水設備' }, { src: 'campus-3d-assets/kitchen/04133.jpg', cap: '現況照片：主校舍西端與風雨走廊' }] },
           { floor: '1F', building: 'kitchen', name: '10-8 營養師辦公室', shortName: '10-8 營養師', x: -29.5, z: 7.5, w: 3.0, d: 4.5, y: ELEV.F1, area: 15, meta: '111.11 完工・保固 5 年', desc: '營養師辦公室（規劃面積約 15.45 m²）。' },
           { floor: '1F', building: 'kitchen', name: '20-7 廁所（中央廚房）', shortName: '20-7 廁所', x: -26, z: 7.5, w: 3.6, d: 4.5, y: ELEV.F1, area: 18, isRestroom: true, meta: '111.11 完工・保固 5 年', desc: '廚房衛生區：淋浴間、座式馬桶、無障礙廁所（規劃約 18.30 m²）。' },
           { floor: '1F', building: 'kitchen', name: '2-7 食育教室', shortName: '2-7 食育教室', x: -20, z: 7.5, w: 7.6, d: 6.0, y: ELEV.F1, area: 57, meta: '111.11 完工・保固 5 年', desc: '午餐教育教室（規劃約 57.2 m²），外廊作為餐食教育區，連接風雨走廊。', images: [{ src: 'campus-3d-assets/kitchen/yellow-south.jpg', cap: '現況照片：食育教室南面（面向操場）' }, { src: 'campus-3d-assets/kitchen/yellow-track.jpg', cap: '現況照片：由操場看中央廚房南側' }, { src: 'campus-3d-assets/kitchen/yellow-se.jpg', cap: '現況照片：食育教室東南角與風雨走廊' }, { src: 'campus-3d-assets/kitchen/veranda-west.jpg', cap: '現況照片：外廊內部往西（洗手台、通往 A01 走廊）' }, { src: 'campus-3d-assets/kitchen/veranda-entry.jpg', cap: '現況照片：由 A01 走廊進入外廊' }, { src: 'campus-3d-assets/kitchen/04156.jpg', cap: '現況照片：2-7 食育教室內部' }, { src: 'campus-3d-assets/kitchen/04204.jpg', cap: '現況照片：粉紅進貨平台內部往南' }] },
@@ -4202,19 +4260,19 @@
           // ── 戶外設施 ──
           { floor: 'GF', building: 'site', name: '操場（200 m 跑道）', shortName: '操場', x: SITE.track.cx, z: SITE.track.cz, w: 30, d: 16, y: 0, area: 3200, meta: '跑道 99 年度工程重新施作', desc: '200 m 跑道＋南側直線跑道。' },
           { floor: 'GF', building: 'site', name: '司令台', shortName: '司令台', x: SITE.stage.cx, z: SITE.stage.cz, w: SITE.stage.w, d: SITE.stage.d, y: 0.6, area: 40, meta: '78.7 建置（21 年以上）', desc: '操場南側司令台。' },
-          { floor: 'GF', building: 'site', name: '17-2 公用儲藏室', shortName: '17-2 公用儲藏室', x: SITE.storage172.cx, z: SITE.storage172.cz, w: SITE.storage172.w, d: SITE.storage172.d, y: 0.2, area: 120, meta: '83.12 建置（21 年以上）', desc: '司令台南側紅色屋頂舊建物（配置圖標 1R），臨南側溪埔路1巷1弄側門。' },
+          { floor: 'GF', building: 'site', name: '17-2 公用儲藏室', shortName: '17-2 公用儲藏室', x: SITE.storage172.cx, z: SITE.storage172.cz, w: SITE.storage172.w, d: SITE.storage172.d, y: 0.2, area: 120, meta: '83.12 建置（21 年以上）', desc: '司令台南側紅色屋頂舊建物（配置圖標 1R），臨南側巷道側門。' },
           { floor: 'GF', building: 'site', name: '籃球場', shortName: '籃球場', x: SITE.courtOpen.cx, z: SITE.courtOpen.cz, w: SITE.courtOpen.w, d: SITE.courtOpen.d, y: 0.1, area: 416, meta: '103.4 建置・保固 10 年', desc: '校地南側室外籃球場（紫色球場面）。' },
           { floor: 'GF', building: 'site', name: '風雨球場', shortName: '風雨球場', x: SITE.courtCovered.cx, z: SITE.courtCovered.cz, w: SITE.courtCovered.w, d: SITE.courtCovered.d, y: 0.1, area: 416, meta: '103.4 建置・保固 10 年', desc: '有頂蓋風雨球場，屋頂設太陽能板（依衛星圖）。' },
           { floor: 'GF', building: 'site', name: '噴水池・中央廣場', shortName: '噴水池', x: SITE.pond.cx, z: SITE.pond.cz, w: 8, d: 8, y: 0.3, area: 380, meta: '', desc: '穿堂東南側圓形廣場與水池，連接東側大門。' },
-          { floor: 'GF', building: 'site', name: '14-1 警衛室', shortName: '14-1 警衛室', x: 117.8, z: 36.0, w: 5, d: 4.5, y: 0.2, area: 25, meta: '103.4 建置・112.01 二期太陽能 17.76 KW', desc: '東側大門（溪埔路）北側警衛室，東面具薄荷綠／清水灰鋸齒造型雕塑牆與圓形浮雕，與備勤室、體育器材室、檔案室同一棟，屋頂設第二期雙斜（8.53°）太陽能光電棚架（48 片 / 17.76 KW，依 A-1(4)/A-2(3)）。' },
+          { floor: 'GF', building: 'site', name: '14-1 警衛室', shortName: '14-1 警衛室', x: 117.8, z: 36.0, w: 5, d: 4.5, y: 0.2, area: 25, meta: '103.4 建置・112.01 二期太陽能 17.76 KW', desc: '東側大門（校門大道）北側警衛室，東面具薄荷綠／清水灰鋸齒造型雕塑牆與圓形浮雕，與備勤室、體育器材室、檔案室同一棟，屋頂設第二期雙斜（8.53°）太陽能光電棚架（48 片 / 17.76 KW，依 A-1(4)/A-2(3)）。' },
           { floor: 'GF', building: 'site', name: '22-1 備勤室', shortName: '22-1 備勤室', x: 117.8, z: 32.5, w: 5, d: 3.5, y: 0.2, area: 25, meta: '103.4 建置・保固 10 年', desc: '警衛室旁備勤室。' },
           { floor: 'GF', building: 'site', name: '4-1 體育器材室', shortName: '4-1 體育器材室', x: 117.8, z: 29.0, w: 5, d: 3.5, y: 0.2, area: 25, meta: '103.4 建置・保固 10 年', desc: '體育器材室。' },
           { floor: 'GF', building: 'site', name: '17-1 檔案室', shortName: '17-1 檔案室', x: 117.8, z: 25.5, w: 5, d: 3.5, y: 0.2, area: 25, meta: '103.4 建置・保固 10 年', desc: '檔案室。' },
           { floor: 'GF', building: 'site', name: '學生、教職員車棚', shortName: '車棚', x: 41, z: SITE.bikeShedZ, w: 30, d: 4, y: 0.2, area: 290, meta: '103.10 建置・保固 10 年', desc: '主校舍北側車棚（依衛星圖，約軸線②至⑨北側）。' },
-          { floor: 'GF', building: 'site', name: '東大門（正門・溪埔路 1 號）', shortName: '大門', x: SITE.gates.main[0] - 0.5, z: SITE.gates.main[1], w: 4, d: 9, y: 0.2, area: 0, meta: '不鏽鋼電動伸縮大門', desc: '東側正門（溪埔路 1 號），設不鏽鋼電動伸縮大門、南側深咖啡紅磚斜坡校名牆（「高雄市立溪埔國民中學」）、北側警衛室雕塑牆與前庭石柱車阻（依街景實景）。' },
-          { floor: 'GF', building: 'site', name: '南側門（溪埔路1巷1弄）', shortName: '南側門', x: SITE.gates.south[0], z: SITE.gates.south[1], w: 7.5, d: 3, y: 0.2, area: 0, meta: '米黃直柵雙開鋼製大門', desc: '17-2 公用儲藏室東側出入口（面向溪埔路1巷1弄），具紅磚連鎖磚車道鋪面、深咖啡磚柱與米黃色直柵雙開大門（含金色「高雄市立溪埔國民中學」橫牌）。' },
-          { floor: 'GF', building: 'site', name: '東北側車道門（停車場出入口）', shortName: '東北側門', x: SITE.gates.ne[0] - 0.5, z: SITE.gates.ne[1], w: 3, d: 5.5, y: 0.2, area: 0, meta: '銀白斜交桁架雙推拉門', desc: '教職員停車場北側車道出入口（溪埔路北段），採紅磚深灰門柱搭配銀白色幾何斜交桁架推拉門。' },
-          { floor: 'GF', building: 'site', name: '西南廚房車道門（送餐專用）', shortName: '西南車道門', x: SITE.gates.southwest[0], z: SITE.gates.southwest[1], w: 6.5, d: 3, y: 0.2, area: 0, meta: '不鏽鋼電動伸縮大門', desc: '中央廚房西側送餐車道南端出入口（接溪埔路1巷1弄），採銀色不鏽鋼電動伸縮門，西側銜接農園鍍鋅鐵絲網圍籬。' }
+          { floor: 'GF', building: 'site', name: '東大門（正門・校門大道 1 號）', shortName: '大門', x: SITE.gates.main[0] - 0.5, z: SITE.gates.main[1], w: 4, d: 9, y: 0.2, area: 0, meta: '不鏽鋼電動伸縮大門', desc: '東側正門（校門大道 1 號），設不鏽鋼電動伸縮大門、南側深咖啡紅磚斜坡校名牆、北側警衛室雕塑牆與前庭石柱車阻。' },
+          { floor: 'GF', building: 'site', name: '南側門（南側巷道）', shortName: '南側門', x: SITE.gates.south[0], z: SITE.gates.south[1], w: 7.5, d: 3, y: 0.2, area: 0, meta: '米黃直柵雙開鋼製大門', desc: '17-2 公用儲藏室東側出入口（面向南側巷道），具紅磚連鎖磚車道鋪面、深咖啡磚柱與米黃色直柵雙開大門（含金色校名橫牌）。' },
+          { floor: 'GF', building: 'site', name: '東北側車道門（停車場出入口）', shortName: '東北側門', x: SITE.gates.ne[0] - 0.5, z: SITE.gates.ne[1], w: 3, d: 5.5, y: 0.2, area: 0, meta: '銀白斜交桁架雙推拉門', desc: '教職員停車場北側車道出入口（校門大道北段），採紅磚深灰門柱搭配銀白色幾何斜交桁架推拉門。' },
+          { floor: 'GF', building: 'site', name: '西南廚房車道門（送餐專用）', shortName: '西南車道門', x: SITE.gates.southwest[0], z: SITE.gates.southwest[1], w: 6.5, d: 3, y: 0.2, area: 0, meta: '不鏽鋼電動伸縮大門', desc: '中央廚房西側送餐車道南端出入口（接南側巷道），採銀色不鏽鋼電動伸縮門，西側銜接農園鍍鋅鐵絲網圍籬。' }
         ];
         rooms.push({ floor: 'ALL', building: 'main', name: '主校舍', shortName: '主校舍', x: 41.3, z: 5.4, w: 82.7, d: 10.85, y: ELEV.RF, labelH: 2.2, area: 2700, meta: '102.8 完工・保固 10 年', desc: '三層 RC 校舍，1F–3F 共 27 個空間（教室、行政、專科教室與東西兩側廁所），屋頂設太陽能板。' });
         rooms.forEach((r) => { enrichRoom(r); registerRoom(r.building === 'site' ? Object.assign({ group: campusSiteGroup, labelH: 1.6 }, r) : r); });
@@ -4311,7 +4369,7 @@
           campusSiteGroup.add(satOverlayMesh);
         }
 
-        // 外圍圍牆與各門口實景建構（依 Google 街景 7 張實景照片：溪埔路紅磚方柱米黃直柵＋綠籬＋公布欄、北西農園鐵絲網、警衛室雕塑牆＋東大門／東北側門／南側門／西南車道門）
+        // 外圍圍牆與各門口實景建構（校門大道紅磚方柱米黃直柵＋綠籬＋公布欄、北西農園鐵絲網、警衛室雕塑牆＋東大門／東北側門／南側門／西南車道門）
         {
           const pierMatrices = [], capMatrices = [], picketMatrices = [], postMatrices = [];
           const m4 = new THREE.Matrix4(), q4 = new THREE.Quaternion(), s4 = new THREE.Vector3(), p4 = new THREE.Vector3();
@@ -4358,7 +4416,7 @@
             grp.traverse((o) => { if (o.isMesh) o.userData.nonBlocking = true; });
           };
 
-          // 南側門雙開米黃直柵大門（依照片 4）
+          // 南側門雙開米黃直柵大門
           const buildCreamDoubleGate = (grp, x0, x1, h = 1.82) => {
             const span = x1 - x0;
             // 上、中、下橫樑
@@ -4374,13 +4432,13 @@
               const p = addBox(grp, isMid ? 0.07 : 0.04, h - 0.12, 0.06, px, h / 2, 0, MAT.gateCream, false);
               p.userData.nonBlocking = true;
             }
-            // 上緣金色校名板（「高雄市立溪埔國民中學」）＋ 中下藍白歡迎布條
+            // 上緣金色校名板 ＋ 中下藍白歡迎布條
             const hdrTex = makeSignTexture(512, 96, (ctx, w, h2) => {
               ctx.fillStyle = '#c9a646'; ctx.fillRect(0, 0, w, h2);
               ctx.strokeStyle = '#6b4e16'; ctx.lineWidth = 4; ctx.strokeRect(3, 3, w - 6, h2 - 6);
               ctx.fillStyle = '#3e2712'; ctx.font = 'bold 42px "Noto Sans TC", sans-serif';
               ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-              ctx.fillText('高雄市立溪埔國民中學', w / 2, h2 / 2);
+              ctx.fillText(gaSchoolName, w / 2, h2 / 2);
             });
             const hdrMat = new THREE.MeshStandardMaterial({ map: hdrTex, roughness: 0.45, metalness: 0.35, side: THREE.DoubleSide });
             const hdr = new THREE.Mesh(new THREE.BoxGeometry(Math.min(5.2, span * 0.72), 0.34, 0.09), hdrMat);
@@ -4392,9 +4450,9 @@
               ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, w, h2);
               ctx.fillStyle = '#0284c7'; ctx.fillRect(0, 0, w, 34);
               ctx.fillStyle = '#ffffff'; ctx.font = 'bold 20px "Noto Sans TC", sans-serif';
-              ctx.textAlign = 'center'; ctx.fillText('WELCOME TO XIPU JUNIOR HIGH SCHOOL', w / 2, 24);
+              ctx.textAlign = 'center'; ctx.fillText('WELCOME TO MODEL JUNIOR HIGH SCHOOL', w / 2, 24);
               ctx.fillStyle = '#0f172a'; ctx.font = 'bold 34px "Noto Sans TC", sans-serif';
-              ctx.fillText('高雄市立溪埔國民中學・歡迎蒞臨', w / 2, 88);
+              ctx.fillText(`${gaSchoolName}・歡迎蒞臨`, w / 2, 88);
               ctx.fillStyle = '#38bdf8'; ctx.fillRect(0, h2 - 12, w, 12);
             });
             const bnrMat = new THREE.MeshStandardMaterial({ map: bnrTex, roughness: 0.7, side: THREE.DoubleSide });
@@ -4405,7 +4463,7 @@
             grp.add(bnr);
           };
 
-          // 東北側停車場銀白斜交桁架雙推拉門（依照片 7）
+          // 東北側停車場銀白斜交桁架雙推拉門
           const buildTrussSlideGate = (grp, x0, x1, h = 1.48) => {
             const span = x1 - x0;
             [0.14, h].forEach((ry) => {
@@ -4433,7 +4491,7 @@
             const segObj = { ax, az, ang };
 
             if (seg.style === 'wire_mesh') {
-              // 鍍鋅菱形鐵絲網圍籬＋鋼管立柱（照片 5 左側與北農園邊界）
+              // 鍍鋅菱形鐵絲網圍籬＋鋼管立柱（北農園邊界）
               const meshMat = MAT.chainLink.clone();
               meshMat.map = MAT.chainLink.map.clone();
               meshMat.map.repeat.set(Math.max(2, Math.round(len * 0.9)), 3.2);
@@ -4448,7 +4506,7 @@
                 addLocalInst(postMatrices, segObj, (i / posts) * len, 0.90, 0);
               }
             } else if (seg.style === 'diag_slat') {
-              // 東北側門北翼斜格欄圍籬（照片 7 右側）
+              // 東北側門北翼斜格欄圍籬
               addBox(g, len, 0.34, 0.24, len / 2, 0.17, 0, MAT.brickPier, false);
               addBox(g, len, 0.05, 0.08, len / 2, 1.62, 0, MAT.fenceSlat, false);
               const cnt = Math.max(4, Math.floor(len / 0.32));
@@ -4462,7 +4520,7 @@
               addLocalInst(pierMatrices, segObj, len, 0.92, 0);
               addLocalInst(capMatrices, segObj, len, 1.88, 0);
             } else if (seg.style === 'brick_slat' || seg.style === 'bulletin') {
-              // 紅磚深灰方柱＋矮磚台基＋米黃色直柵（照片 1、3、4、6、7）
+              // 紅磚深灰方柱＋矮磚台基＋米黃色直柵
               addBox(g, len, 0.40, 0.24, len / 2, 0.20, 0, MAT.brickPier);
               addBox(g, len, 0.04, 0.05, len / 2, 1.64, 0, MAT.fenceSlat, false);
               addBox(g, len, 0.04, 0.05, len / 2, 0.50, 0, MAT.fenceSlat, false);
@@ -4474,7 +4532,7 @@
                 if (b < bays) {
                   const x0 = b * bayLen + 0.30, x1 = (b + 1) * bayLen - 0.30;
                   if (seg.style === 'bulletin' && (b === 0)) {
-                    // 學校公佈欄櫥窗（照片 1 右／照片 3 左）
+                    // 學校公佈欄櫥窗
                     addBox(g, x1 - x0, 1.15, 0.22, (x0 + x1) / 2, 1.05, 0, MAT.steelDark, false);
                     addBox(g, (x1 - x0) - 0.24, 0.88, 0.05, (x0 + x1) / 2, 1.05, -0.11, MAT.bulletinCork, false);
                     const glassFace = addBox(g, (x1 - x0) - 0.24, 0.88, 0.02, (x0 + x1) / 2, 1.05, -0.14, MAT.glass, false);
@@ -4491,7 +4549,7 @@
                 }
               }
             } else if (seg.style === 'name_wall') {
-              // 東大門南側：深咖啡紅磚斜坡校名牆（北高 2.45m 斜坡往南降為 1.70m ＋ 壓頂＋金色「高雄市立溪埔國民中學」，依照片 2 & 3）
+              // 東大門南側：深咖啡紅磚斜坡校名牆
               const nwShape = new THREE.Shape();
               nwShape.moveTo(0, 0); nwShape.lineTo(len, 0);
               nwShape.lineTo(len, 1.72); nwShape.lineTo(0, 2.48); nwShape.closePath();
@@ -4508,16 +4566,16 @@
               // 南端方柱與北端接門柱
               addBox(g, 0.65, 2.58, 0.65, 0.15, 1.29, 0, MAT.wallFrameGray);
               addBox(g, 0.55, 1.85, 0.55, len - 0.2, 0.925, 0, MAT.brickPier);
-              // 正面朝向溪埔路金色立體字校名牌（「高雄市立溪埔國民中學」）
+              // 正面朝向校門大道金色立體字校名牌
               const signTex = makeSignTexture(1024, 192, (ctx, w, h2) => {
                 ctx.clearRect(0, 0, w, h2);
                 ctx.fillStyle = '#e8c458';
                 ctx.font = 'bold 66px "Noto Serif TC", "Noto Sans TC", serif';
                 ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
                 ctx.shadowColor = 'rgba(0,0,0,0.65)'; ctx.shadowBlur = 4; ctx.shadowOffsetY = 3;
-                ctx.fillText('高 雄 市 立 溪 埔 國 民 中 學', w / 2, h2 * 0.44);
+                ctx.fillText(gaSchoolName.split('').join(' '), w / 2, h2 * 0.44);
                 ctx.font = 'bold 24px "Inter", sans-serif';
-                ctx.fillText('KAOHSIUNG MUNICIPAL XIPU JUNIOR HIGH SCHOOL', w / 2, h2 * 0.80);
+                ctx.fillText('MUNICIPAL MODEL JUNIOR HIGH SCHOOL', w / 2, h2 * 0.80);
               });
               const signMat = new THREE.MeshStandardMaterial({ map: signTex, transparent: true, metalness: 0.45, roughness: 0.35, depthWrite: false });
               const signPlane = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 1.35), signMat);
@@ -4525,13 +4583,13 @@
               signPlane.rotation.y = Math.PI;
               signPlane.userData.nonBlocking = true;
               g.add(signPlane);
-              // 校名牆前方 3 支石柱車阻（照片 1–3）
+              // 校名牆前方 3 支石柱車阻
               [1.8, 3.8, 5.8].forEach((bx) => {
                 const bol = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.15, 0.72, 12), MAT.wallFrameGray);
                 bol.position.set(bx, 0.36, -1.75); bol.castShadow = true; bol.userData.nonBlocking = true; g.add(bol);
               });
             } else if (seg.style === 'guardhouse_east') {
-              // 東大門北側警衛室雕塑牆：北段薄荷綠＋清水灰鋸齒尖峰＋立體圓形浮雕；南段警衛室東面接待櫃檯窗與彩色校招（照片 1–3）
+              // 東大門北側警衛室雕塑牆：北段薄荷綠＋清水灰鋸齒尖峰＋立體圓形浮雕；南段警衛室東面接待櫃檯窗與彩色校招
               const peaks = [
                 { x0: 0.0, x1: 2.3, h0: 1.9, h1: 3.15, mat: MAT.guardAqua, disc: null },
                 { x0: 2.3, x1: 5.5, h0: 3.15, h1: 2.55, mat: MAT.guardConc, disc: [3.7, 2.35, 0.38] },
@@ -4552,7 +4610,7 @@
                   dc.rotation.x = Math.PI / 2; dc.position.set(dx, dy, -0.22); dc.castShadow = true; g.add(dc);
                 }
               });
-              // 小方景窗＋下方低台座與 3 支石柱車阻（照片 1 右下）
+              // 小方景窗＋下方低台座與 3 支石柱車阻
               const sw = addBox(g, 0.72, 0.72, 0.38, 7.6, 1.35, 0, MAT.glass, false); sw.userData.nonBlocking = true;
               addBox(g, 10.6, 0.55, 0.55, 5.5, 0.275, -0.55, MAT.guardConc, false);
               // 南段警衛室東出入口接待量體（突至大門北側與 annex 接軌）
@@ -4562,7 +4620,7 @@
               addBox(g, 1.85, 1.08, 0.14, 12.1, 1.48, -0.14, MAT.glass, false);
               addBox(g, 1.85, 1.08, 0.14, 14.3, 1.48, -0.14, MAT.glass, false);
               addBox(g, 4.10, 0.10, 0.26, 13.2, 0.90, -0.22, MAT.wallFrameGray, false);
-              // 彩色橫招：「高雄市立溪埔國中・榮獲 教育部教學卓越獎」（照片 1 & 2）
+              // 彩色橫招
               const ghTex = makeSignTexture(768, 160, (ctx, w, h2) => {
                 const gr = ctx.createLinearGradient(0, 0, w, 0);
                 gr.addColorStop(0, '#e0f2fe'); gr.addColorStop(0.5, '#f0f9ff'); gr.addColorStop(1, '#dbeafe');
@@ -4570,11 +4628,11 @@
                 ctx.strokeStyle = '#0284c7'; ctx.lineWidth = 5; ctx.strokeRect(3, 3, w - 6, h2 - 6);
                 ctx.fillStyle = '#0369a1'; ctx.beginPath(); ctx.arc(62, h2 / 2, 34, 0, Math.PI * 2); ctx.fill();
                 ctx.fillStyle = '#fef08a'; ctx.font = 'bold 28px "Noto Sans TC", sans-serif';
-                ctx.textAlign = 'center'; ctx.fillText('溪埔', 62, h2 / 2 + 10);
+                ctx.textAlign = 'center'; ctx.fillText(gaSchoolName.slice(0, 2), 62, h2 / 2 + 10);
                 ctx.fillStyle = '#0f172a'; ctx.font = 'bold 38px "Noto Sans TC", sans-serif';
-                ctx.textAlign = 'left'; ctx.fillText('高雄市大樹區溪埔國民中學', 118, 62);
+                ctx.textAlign = 'left'; ctx.fillText(gaSchoolName, 118, 62);
                 ctx.fillStyle = '#0369a1'; ctx.font = 'bold 30px "Noto Sans TC", sans-serif';
-                ctx.fillText('多元創新・榮獲 教育部教學卓越獎', 118, 118);
+                ctx.fillText('多元創新・優質校園行政環境', 118, 118);
               });
               const ghSign = new THREE.Mesh(
                 new THREE.BoxGeometry(5.1, 0.96, 0.12),
@@ -4591,12 +4649,12 @@
                 bol.position.set(bx, 0.36, -1.65); bol.castShadow = true; bol.userData.nonBlocking = true; g.add(bol);
               });
             } else if (seg.style === 'gate_main') {
-              // 東大門（正門）：北石柱＋不鏽鋼電動伸縮門（約開啟 55% 供車輛行人進出，照片 1–3）＋大門人車前庭連鎖磚鋪面
+              // 東大門（正門）：北石柱＋不鏽鋼電動伸縮門＋大門人車前庭連鎖磚鋪面
               addBox(g, 0.78, 2.15, 0.78, 0.20, 1.075, 0, MAT.wallFrameGray);
               addBox(g, len + 1.2, 0.055, 6.2, len / 2, 0.028, -1.2, MAT.sitePlazaPave, false, true);
               buildScissorGate(g, 0.65, len * 0.48, 1.56);
             } else if (seg.style === 'gate_ne') {
-              // 東北側停車場車道門（照片 7）：兩側紅磚深灰門柱＋銀白斜交桁架雙推拉門＋柏油車道＋交通錐
+              // 東北側停車場車道門：兩側紅磚深灰門柱＋銀白斜交桁架雙推拉門＋柏油車道＋交通錐
               addBox(g, len + 0.8, 0.05, 5.2, len / 2, 0.025, 0.4, MAT.asphalt, false, true);
               addBox(g, 0.64, 1.88, 0.64, 0.20, 0.94, 0, MAT.brickPier);
               addBox(g, 0.64, 1.88, 0.64, len - 0.20, 0.94, 0, MAT.brickPier);
@@ -4604,7 +4662,7 @@
               addBox(g, 0.72, 0.12, 0.72, len - 0.20, 1.94, 0, MAT.concreteBase, false);
               buildTrussSlideGate(g, 0.56, len - 0.56, 1.46);
             } else if (seg.style === 'gate_south') {
-              // 南側門（照片 4）：紅磚連鎖磚車道鋪面＋兩側深咖啡磚門柱＋米黃色直柵雙開大門
+              // 南側門：紅磚連鎖磚車道鋪面＋兩側深咖啡磚門柱＋米黃色直柵雙開大門
               addBox(g, len + 1.2, 0.055, 5.4, len / 2, 0.028, 0.3, MAT.brickApron, false, true);
               addBox(g, 0.62, 2.12, 0.62, 0.20, 1.06, 0, MAT.brickPier);
               addBox(g, 0.62, 2.12, 0.62, len - 0.20, 1.06, 0, MAT.brickPier);
@@ -4612,7 +4670,7 @@
               addBox(g, 0.70, 0.10, 0.70, len - 0.20, 2.17, 0, MAT.concreteBase, false);
               buildCreamDoubleGate(g, 0.54, len - 0.54, 1.82);
             } else if (seg.style === 'gate_sw') {
-              // 西南側廚房送餐車道門（照片 5）：柏油車道出入口＋電控不鏽鋼柱箱＋銀色電動伸縮門（東側敞開供送餐車通行）
+              // 西南側廚房送餐車道門：柏油車道出入口＋電控不鏽鋼柱箱＋銀色電動伸縮門
               addBox(g, len + 1.0, 0.055, 5.2, len / 2, 0.028, 0.2, MAT.asphalt, false, true);
               addBox(g, 0.52, 1.80, 0.52, 0.18, 0.90, 0, MAT.brickPier);
               addBox(g, 0.45, 1.70, 0.45, len - 0.20, 0.85, 0, MAT.steelSilver);
@@ -4620,7 +4678,7 @@
             }
           });
 
-          // SE 街角人行道灰色連鎖磚三角切角＋兩支轉角石柱車阻（照片 6「4 溪埔路」）
+          // SE 街角人行道灰色連鎖磚三角切角＋兩支轉角石柱車阻（校門大道轉角）
           addFlatPoly(campusSiteGroup, [[122.6, 90.0], [124.2, 95.8], [118.2, 98.4], [113.5, 97.6], [118.0, 96.6], [121.2, 94.0]], 0.0, 0.032, MAT.sitePlazaPave);
           [[122.4, 95.8], [119.6, 97.5]].forEach(([bx, bz]) => {
             const b = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.16, 0.72, 12), MAT.wallFrameGray);
@@ -5230,12 +5288,14 @@
         applyFloorVisibility();
       }
 
-      function selectRoom(zoneMesh) {
+      function selectRoom(zoneMesh, highlightColorHex = null) {
         if (state.selectedRoomMesh) {
           state.selectedRoomMesh.material.opacity = 0.0;
+          state.selectedRoomMesh.material.color.setHex(state.selectedRoomMesh.userData.room?.color || 0x38bdf8);
         }
         state.selectedRoomMesh = zoneMesh;
-        zoneMesh.material.opacity = 0.34;
+        zoneMesh.material.color.setHex(highlightColorHex || zoneMesh.userData.room?.color || 0x38bdf8);
+        zoneMesh.material.opacity = highlightColorHex ? 0.45 : 0.34;
         const rm = zoneMesh.userData.room;
         const col = CAT_COLORS[rm.cat] || '#94a3b8';
         const badge = document.getElementById('room-cat-badge');
@@ -5332,6 +5392,7 @@
       function deselectRoom() {
         if (state.selectedRoomMesh) {
           state.selectedRoomMesh.material.opacity = 0.0;
+          state.selectedRoomMesh.material.color.setHex(state.selectedRoomMesh.userData.room?.color || 0x38bdf8);
           state.selectedRoomMesh = null;
         }
         const card = document.getElementById('room-info-card');
@@ -5431,10 +5492,10 @@
       const SV_EYE_HEIGHT = 1.65;
       const STREET_VIEW_SPOTS = [
         { id: 'sv_gate', name: '東側大門內（警衛室西側廣場）', x: gx(110.0), z: gz(47.5), floor: 0, yaw: Math.PI * 0.5 },
-        { id: 'sv_gate_ext', name: '東大門實景（溪埔路 1 號街景視角）', x: gx(137.5), z: gz(46.5), floor: 0, yaw: Math.PI * 0.5 },
+        { id: 'sv_gate_ext', name: '東大門實景（校門大道 1 號街景視角）', x: gx(137.5), z: gz(46.5), floor: 0, yaw: Math.PI * 0.5 },
         { id: 'sv_annex_front', name: '東側警衛室・附屬建物前', x: gx(111.5), z: gz(31.5), floor: 0, yaw: -Math.PI * 0.5 },
-        { id: 'sv_ne_gate', name: '東北側停車場車道門（溪埔路街景）', x: gx(133.5), z: gz(-4.4), floor: 0, yaw: Math.PI * 0.5 },
-        { id: 'sv_south_gate', name: '南側門實景（溪埔路1巷1弄）', x: gx(14.5), z: gz(103.5), floor: 0, yaw: 0 },
+        { id: 'sv_ne_gate', name: '東北側停車場車道門（校門大道街景）', x: gx(133.5), z: gz(-4.4), floor: 0, yaw: Math.PI * 0.5 },
+        { id: 'sv_south_gate', name: '南側門實景（南側巷道）', x: gx(14.5), z: gz(103.5), floor: 0, yaw: 0 },
         { id: 'sv_sw_gate', name: '西南廚房送餐車道門（街景視角）', x: gx(-65.8), z: gz(81.5), floor: 0, yaw: -0.35 },
         { id: 'sv_pond', name: '噴水池中央廣場', x: gx(82.0), z: gz(47.0), floor: 0, yaw: Math.PI * 0.38 },
         { id: 'sv_1f_genroom', name: '1F 發電機室／消防泵浦室前', x: gx(77.7), z: gz(17.8), floor: 0, yaw: 0 },
@@ -5891,7 +5952,7 @@
         updateStreetViewVisibility();
       }
 
-      // 街景麵包屑（§4.2）：溪埔國中 › 棟別 › 樓層 › 地點
+      // 街景麵包屑（§4.2）：本校 › 棟別 › 樓層 › 地點
       const svLastCrumbPos = new THREE.Vector3(1e9, 0, 0);
       function svBuildingOf(x, z) {
         const rx = x - OFFSET_X, rz = z - OFFSET_Z;
@@ -5910,9 +5971,9 @@
             if (d < bestDist && (sp.floor === state.svFloor || (sp.floor <= 1 && state.svFloor <= 1))) { bestDist = d; name = sp.name; }
           });
         }
-        if (name) name = name.replace(/^[123]F\s*/, '');
+        if (name && ['1F ', '2F ', '3F '].includes(name.slice(0, 3))) name = name.slice(3).trim();
         const bld = svBuildingOf(p.x, p.z);
-        const parts = ['溪埔國中', bld];
+        const parts = [getGaSchoolName(), bld];
         if (bld !== '校園戶外') parts.push(state.svFloor > 0 ? `${state.svFloor}F` : '地面');
         if (name && name !== bld) parts.push(name);
         labelEl.innerHTML = '';
@@ -6918,8 +6979,8 @@
           buildingExportRoot,
           (res) => {
             const blob = new Blob([res], { type: 'model/gltf-binary' });
-            triggerDownload(blob, 'xipu_jhs_campus_3d.glb');
-            showToast('已匯出 xipu_jhs_campus_3d.glb');
+            triggerDownload(blob, 'campus_3d_model.glb');
+            showToast('已匯出 campus_3d_model.glb');
           },
           (err) => showToast(`GLB 匯出失敗：${err}`),
           { binary: true }
@@ -6928,14 +6989,14 @@
       document.getElementById('export-obj').addEventListener('click', () => {
         showToast('正在產生 .OBJ 模型…');
         const txt = new OBJExporter().parse(buildingExportRoot);
-        triggerDownload(new Blob([txt], { type: 'text/plain' }), 'xipu_jhs_campus_3d.obj');
-        showToast('已匯出 xipu_jhs_campus_3d.obj');
+        triggerDownload(new Blob([txt], { type: 'text/plain' }), 'campus_3d_model.obj');
+        showToast('已匯出 campus_3d_model.obj');
       });
       document.getElementById('export-stl').addEventListener('click', () => {
         showToast('正在產生 .STL 3D 列印模型…');
         const bin = new STLExporter().parse(buildingExportRoot, { binary: true });
-        triggerDownload(new Blob([bin], { type: 'application/octet-stream' }), 'xipu_jhs_campus_3d.stl');
-        showToast('已匯出 xipu_jhs_campus_3d.stl');
+        triggerDownload(new Blob([bin], { type: 'application/octet-stream' }), 'campus_3d_model.stl');
+        showToast('已匯出 campus_3d_model.stl');
       });
 
       // Window Resize
@@ -6949,7 +7010,7 @@
       // 18. ANIMATION & RENDER LOOP
       // =========================================================================
       const compassNeedle = document.getElementById('compass-needle');
-      // 精準校準（實測對齊操場跑道與噴水池）：22.7191115°N, 120.442577°E 對應 rx=23.5, rz=46.5（搭配圖層旋轉 +2.6°）
+      // 3D 模型空間基準點校準（對應校園操場與噴水池中心，供 NLSC/WRA/太陽能日照圖資對齊）
       const GEO = { lat0: 22.7191115, lng0: 120.442577, x0: gx(23.5), z0: gz(46.5) };
       const coordsEl = document.getElementById('earth-coords-text');
       const altEl = document.getElementById('earth-alt-text');
@@ -7138,7 +7199,7 @@
         updateStreetHudFrame(azimuthDeg);
 
         const ref = state.navMode === 'street' ? state.svPos : controls.target;
-        // 以 Google 地圖「高雄市立溪埔國民中學」地標 (22.7190601, 120.4435042) 對齊校地中心（配置圖座標 x25, z45），假設配置圖北向＝正北，誤差約數十公尺
+        // 依校地基準點與正北方向換算地理坐標
         const lat = GEO.lat0 - (ref.z - GEO.z0) / 110770;
         const lng = GEO.lng0 + (ref.x - GEO.x0) / 102680;
         coordsEl.textContent = `${lat.toFixed(5)}°N ${lng.toFixed(5)}°E`;
@@ -7156,42 +7217,97 @@
 
       let simSuite = null;
 
+      function parseSpatialCodes3d(raw) {
+        if (!raw) return [];
+        if (Array.isArray(raw)) return raw.map(v => String(v || '').trim().toUpperCase()).filter(Boolean);
+        return String(raw).split(/[,\s;、|]+/).map(v => v.trim().toUpperCase()).filter(Boolean);
+      }
+
+      function isDeletedRow3d(r) {
+        return Boolean(r && (r.is_deleted === true || String(r.is_deleted).toUpperCase() === 'TRUE'));
+      }
+
+      function getProjectSpatialCodes3d(p) {
+        if (!p) return [];
+        let flg = {};
+        try { flg = typeof p.flags_json === 'string' ? JSON.parse(p.flags_json || '{}') : (p.flags_json || {}); } catch {}
+        return [...new Set([...parseSpatialCodes3d(p.spatial_code), ...parseSpatialCodes3d(flg.spatial_code)])];
+      }
+
+      function calcProjectProgress3d(proj, allTasks) {
+        if (!proj) return { total: 0, done: 0, pct: 0, activeStage: '' };
+        const pTasks = (allTasks || []).filter(t => t && !isDeletedRow3d(t) && t.project_id === proj.project_id);
+        const total = pTasks.length;
+        const done = pTasks.filter(t => t.status === '已完成').length;
+        const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+        const active = pTasks.find(t => t.status === '進行中') || pTasks.find(t => t.status !== '已完成') || null;
+        return { total, done, pct, activeStage: active ? String(active.stage_name || '') : '' };
+      }
+
       function renderRoomGaLiveStatus(rm) {
         const box = document.getElementById('room-ga-live-box');
         if (!box) return;
         try {
-          const raw = localStorage.getItem('ga_assistant_cache_v2');
-          if (!raw) { box.classList.add('hidden'); return; }
-          const cache = JSON.parse(raw);
+          const cache = readGaCacheSafe();
+          if (!cache) { box.classList.add('hidden'); return; }
           const tables = cache.tables || {};
           const kw = [rm.titleNoCode, rm.shortName, rm.name, rm.code].filter(Boolean).map(s => String(s).trim());
+          const roomCodes = new Set((rm.spatialCodes || getRoomSpatialCodes(rm)).map(c => String(c).toUpperCase()));
           const lines = [];
+          const allTasks = tables.Project_Tasks || [];
+          const focusedId = String(state.focusedProjectId || '').trim();
 
-          (tables.Projects || []).filter(p => !['已結案', '廢標撤案'].includes(p.status)).forEach(p => {
+          const activeProjs = (tables.Projects || []).filter(p => p && !isDeletedRow3d(p) && !['已結案', '廢標撤案', '解約'].includes(p.status));
+          activeProjs.forEach(p => {
             const nm = String(p.project_name || '');
-            if (kw.some(k => k.length >= 2 && nm.includes(k)) || (/廁所/.test(rm.name) && /廁所/.test(nm)) || (/跑道|運動場/.test(rm.name) && /跑道/.test(nm))) {
-              lines.push(`🏗️ 標案列管：${nm}（${p.status}）`);
+            const pCodes = getProjectSpatialCodes3d(p);
+            const matchByCode = pCodes.some(c => roomCodes.has(c));
+            const matchByKw = kw.some(k => k.length >= 2 && nm.includes(k))
+              || (/廁所/.test(rm.name) && /廁所/.test(nm))
+              || (/跑道|運動場/.test(rm.name) && /跑道|操場|運動場/.test(nm));
+            const isFocused = Boolean(focusedId && p.project_id === focusedId);
+            if (matchByCode || matchByKw || isFocused) {
+              const prog = calcProjectProgress3d(p, allTasks);
+              const isConstr = p.status === '施工中';
+              const badge = isConstr ? '🚧 施工鎖場中' : (isFocused ? '🎯 連結標案' : '🏗️ 標案列管');
+              const progTxt = prog.total > 0 ? `｜進度 ${prog.pct}%（${prog.done}/${prog.total}）` : '';
+              lines.push(`${badge}：${nm}（${p.status || '辦理中'}${progTxt}）`);
             }
           });
 
-          (tables.Solar_Contracts || []).filter(c => !['已屆滿', '已解約'].includes(c.status)).forEach(c => {
+          (tables.Solar_Contracts || []).filter(c => c && !isDeletedRow3d(c) && !['已屆滿', '已期滿', '已解約'].includes(c.status)).forEach(c => {
             const bn = String(c.building_name || '');
-            if ((/風雨球場/.test(rm.name) && /風雨球場/.test(bn)) || (/廚房|食育/.test(rm.name) && /廚房/.test(bn)) || (/警衛/.test(rm.name) && /警衛/.test(bn))) {
+            if ((/風雨球場/.test(rm.name) && /風雨球場/.test(bn)) || (/廚房|食育/.test(rm.name) && /廚房/.test(bn)) || (/警衛/.test(rm.name) && /警衛/.test(bn)) || (rm.name === '主校舍' && /校舍|屋頂/.test(bn))) {
               lines.push(`☀️ 屋頂光電：${c.phase_label || c.solar_id}・${c.capacity_kwp} kWp（${c.status}）`);
             }
           });
 
-          (tables.Project_Responsibilities || []).filter(r => r.project_id === '__SYS_EXT__' && r.phase_name === 'VENUE_BOOKING' && !r.is_deleted).forEach(r => {
-            try {
-              const bk = JSON.parse(r.roles_matrix_json || '{}');
-              if (kw.some(k => k.length >= 2 && String(bk.space_name || '').includes(k))) {
-                lines.push(`🏟️ 短期借用：${bk.date} ${bk.start_time}-${bk.end_time} ${bk.borrower_unit}`);
-              }
-            } catch {}
+          const seenBookingIds = new Set();
+          const pushBookingLine = (bk) => {
+            if (!bk || typeof bk !== 'object') return;
+            const sid = String(bk.space_id || '').trim().toUpperCase();
+            const sname = String(bk.space_name || '').trim();
+            const matchCode = Boolean(sid && roomCodes.has(sid));
+            const matchName = kw.some(k => k.length >= 2 && sname.includes(k));
+            if (!matchCode && !matchName) return;
+            const bDate = String(bk.booking_date || bk.date || '').slice(0, 10);
+            const unit = bk.borrower_unit || bk.org_name || '借用單位';
+            const dedupKey = bk.id ? String(bk.id) : `${bDate}|${bk.start_time}|${sname}|${unit}`;
+            if (seenBookingIds.has(dedupKey)) return;
+            seenBookingIds.add(dedupKey);
+            lines.push(`🏟️ 場地借用：${bDate} ${bk.start_time || ''}-${bk.end_time || ''} ${unit}`);
+          };
+
+          // 1. 讀取 Schema v2 原生 Venue_Bookings 資料表
+          (tables.Venue_Bookings || []).filter(b => b && !isDeletedRow3d(b)).forEach(pushBookingLine);
+
+          // 2. 相容 v1 __SYS_EXT__ VENUE_BOOKING
+          (tables.Project_Responsibilities || []).filter(r => r && r.project_id === '__SYS_EXT__' && r.phase_name === 'VENUE_BOOKING' && !isDeletedRow3d(r)).forEach(r => {
+            try { pushBookingLine(JSON.parse(r.roles_matrix_json || '{}')); } catch {}
           });
 
           if (lines.length) {
-            box.innerHTML = `<div class="font-bold text-amber-300">📊 總務戰情即時連動</div>` + lines.slice(0, 4).map(l => `<div>${l.replace(/</g, '&lt;')}</div>`).join('');
+            box.innerHTML = `<div class="font-bold text-amber-300">📊 總務戰情即時連動</div>` + lines.slice(0, 5).map(l => `<div>${escHtml3d(l)}</div>`).join('');
             box.classList.remove('hidden');
           } else {
             box.classList.add('hidden');
@@ -7202,18 +7318,52 @@
       }
 
       function focusRoomFromQuery() {
+        if (!interactiveRoomMeshes.length) return;
         const params = new URLSearchParams(window.location.search);
-        const q = (params.get('room') || params.get('focus') || '').trim();
-        if (!q || !interactiveRoomMeshes.length) return;
-        const hit = interactiveRoomMeshes.find(z => {
-          const rm = z.userData.room || {};
-          return [rm.name, rm.shortName, rm.titleNoCode, rm.code].some(v => v && String(v).includes(q));
-        });
+        const qProject = (params.get('project') || '').trim();
+        const qSpatial = (params.get('spatial_code') || '').trim().toUpperCase();
+        const qRoom = (params.get('room') || params.get('focus') || '').trim();
+
+        const cache = readGaCacheSafe();
+        const projs = (cache && cache.tables && cache.tables.Projects) || [];
+        const proj = qProject ? projs.find(p => p && String(p.project_id) === qProject) : null;
+        state.focusedProjectId = qProject || '';
+
+        const findMeshByToken = (token) => {
+          const raw = String(token || '').trim();
+          if (!raw) return null;
+          const up = raw.toUpperCase();
+          // 1. 優先精準比對空間代碼 (FAC-TRACK / FAC-COURT / BLD-HALL / BLD-KITCHEN / SP-*)
+          const codeHit = interactiveRoomMeshes.find(z => {
+            const rm = z.userData.room || {};
+            return (rm.spatialCodes || []).includes(up);
+          });
+          if (codeHit) return codeHit;
+          // 2. 次之比對空間名稱或編號關鍵字
+          return interactiveRoomMeshes.find(z => {
+            const rm = z.userData.room || {};
+            return [rm.name, rm.shortName, rm.titleNoCode, rm.code].some(v => v && String(v).includes(raw));
+          }) || null;
+        };
+
+        const candidates = [
+          qSpatial,
+          qRoom,
+          ...(proj ? getProjectSpatialCodes3d(proj) : []),
+          proj ? proj.project_name : ''
+        ].filter(Boolean);
+
+        let hit = null;
+        for (const tok of candidates) {
+          hit = findMeshByToken(tok);
+          if (hit) break;
+        }
         if (!hit) return;
-        selectRoom(hit);
+
+        selectRoom(hit, qProject ? 0xf59e0b : null);
         const p = hit.position;
         const sr = hit.userData.room;
-        if (sr.building === 'main' && (sr.floor === '1F' || sr.floor === '2F')) setActiveFloor(sr.floor);
+        if (sr.building === 'main' && ['1F', '2F', '3F'].includes(sr.floor)) setActiveFloor(sr.floor);
         flyToCamera([p.x + 14, p.y + 12, p.z + 19], [p.x, p.y, p.z], 750);
       }
 

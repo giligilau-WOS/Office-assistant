@@ -30,26 +30,32 @@
       flex-wrap: wrap;
       margin-top: 4px;
     }
-    .msh-chip {
-      min-height: 26px !important;
-      padding: 2px 9px !important;
-      font-size: 12px !important;
-      border-radius: 999px !important;
-      border: 1px solid #CBD5E1 !important;
-      background: #FFFFFF !important;
-      color: #334155 !important;
-      font-weight: 600 !important;
+    #modal-body button.msh-chip,
+    .msh-quick-dur button.msh-chip,
+    .msh-preview-hd button.msh-chip,
+    button.msh-chip {
+      min-height: 26px;
+      padding: 2px 9px;
+      font-size: var(--fs-xs, 12px);
+      border-radius: 999px;
+      border: 1px solid var(--border-strong, #CBD5E1);
+      background: var(--bg-surface, #FFFFFF);
+      color: var(--text-secondary, #334155);
+      font-weight: 600;
       cursor: pointer;
     }
-    .msh-chip:hover {
-      border-color: var(--primary, #1E3A5F) !important;
-      color: var(--primary, #1E3A5F) !important;
-      background: var(--primary-soft, #EFF4F9) !important;
+    #modal-body button.msh-chip:hover,
+    .msh-quick-dur button.msh-chip:hover,
+    .msh-preview-hd button.msh-chip:hover,
+    button.msh-chip:hover {
+      border-color: var(--brand-primary, var(--primary, #1E3A5F));
+      color: var(--brand-primary, var(--primary, #1E3A5F));
+      background: var(--brand-soft, var(--primary-soft, #EFF4F9));
     }
     .msh-preview-wrap {
       margin-top: 8px;
-      background: #FFFFFF;
-      border: 1px solid #CBD5E1;
+      background: var(--bg-surface, #FFFFFF);
+      border: 1px solid var(--border-strong, #CBD5E1);
       border-radius: 9px;
       overflow: hidden;
     }
@@ -60,11 +66,11 @@
       gap: 8px;
       flex-wrap: wrap;
       padding: 7px 10px;
-      background: #F8FAFC;
-      border-bottom: 1px solid #E2E8F0;
+      background: var(--bg-subtle, #F8FAFC);
+      border-bottom: 1px solid var(--border-subtle, #E2E8F0);
       font-size: 12px;
       font-weight: 700;
-      color: #1E293B;
+      color: var(--text-primary, #1E293B);
     }
     .msh-preview-body {
       max-height: 220px;
@@ -77,20 +83,21 @@
       gap: 6px;
       align-items: center;
       padding: 4px 0;
-      border-bottom: 1px solid #F1F5F9;
+      border-bottom: 1px solid var(--border-subtle, #F1F5F9);
       font-size: 12px;
     }
     .msh-row:last-child { border-bottom: none; }
-    .msh-row input[type="date"] {
-      padding: 4px 6px !important;
-      border: 1px solid #CBD5E1;
+    #modal-body .msh-row input[type="date"],
+    .msh-preview-body .msh-row input[type="date"] {
+      padding: 4px 6px;
+      border: 1px solid var(--border-strong, #CBD5E1);
       border-radius: 6px;
       font-size: 12px;
       width: 100%;
     }
     .msh-roc-tag {
       font-size: 12px;
-      color: #64748B;
+      color: var(--text-muted, #64748B);
       text-align: right;
       white-space: nowrap;
       font-variant-numeric: tabular-nums;
@@ -100,8 +107,8 @@
       font-weight: 600;
       padding: 2px 7px;
       border-radius: 99px;
-      background: #EFF4F9;
-      color: #1E3A5F;
+      background: var(--brand-soft, #EFF4F9);
+      color: var(--brand-primary, #1E3A5F);
     }
     .msh-batch-table {
       width: 100%;
@@ -110,12 +117,12 @@
     }
     .msh-batch-table th, .msh-batch-table td {
       padding: 6px 8px;
-      border-bottom: 1px solid #E2E8F0;
+      border-bottom: 1px solid var(--border-subtle, #E2E8F0);
     }
     .msh-batch-table input[type="date"],
     .msh-batch-table input[type="text"] {
       padding: 4px 7px;
-      border: 1px solid #CBD5E1;
+      border: 1px solid var(--border-strong, #CBD5E1);
       border-radius: 6px;
       font-size: 12px;
       width: 100%;
@@ -124,26 +131,26 @@
       width: 100%;
       min-height: 145px;
       padding: 8px 10px;
-      border: 1px solid #CBD5E1;
+      border: 1px solid var(--border-strong, #CBD5E1);
       border-radius: 8px;
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 12px;
       line-height: 1.45;
       resize: vertical;
-      background: #F8FAFC;
-      color: #0F172A;
+      background: var(--bg-subtle, #F8FAFC);
+      color: var(--text-primary, #0F172A);
     }
     .msh-diff-box {
       margin-top: 10px;
-      border: 1px solid #CBD5E1;
+      border: 1px solid var(--border-strong, #CBD5E1);
       border-radius: 9px;
       overflow: hidden;
-      background: #FFFFFF;
+      background: var(--bg-surface, #FFFFFF);
     }
     .msh-diff-hd {
       padding: 8px 12px;
-      background: #EFF4F9;
-      border-bottom: 1px solid #CBD5E1;
+      background: var(--brand-soft, #EFF4F9);
+      border-bottom: 1px solid var(--border-strong, #CBD5E1);
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -151,7 +158,7 @@
       flex-wrap: wrap;
       font-weight: 700;
       font-size: 12.5px;
-      color: #1E3A5F;
+      color: var(--brand-primary, #1E3A5F);
     }
     .msh-diff-table {
       width: 100%;
@@ -160,24 +167,24 @@
     }
     .msh-diff-table th, .msh-diff-table td {
       padding: 6px 9px;
-      border-bottom: 1px solid #E2E8F0;
+      border-bottom: 1px solid var(--border-subtle, #E2E8F0);
       vertical-align: top;
     }
     .msh-diff-table th {
-      background: #F8FAFC;
+      background: var(--bg-subtle, #F8FAFC);
       font-weight: 700;
-      color: #475569;
+      color: var(--text-secondary, #475569);
     }
     .msh-diff-changed {
-      background: #FFFBEB;
+      background: var(--status-warn-bg, #FFFBEB);
     }
     .msh-diff-old {
-      color: #94A3B8;
+      color: var(--text-muted, #94A3B8);
       text-decoration: line-through;
       margin-right: 4px;
     }
     .msh-diff-new {
-      color: #0F766E;
+      color: var(--status-ok, #0F766E);
       font-weight: 700;
     }
     .msh-check-pill {
@@ -198,47 +205,59 @@
       background: #EFF6FF;
       font-size: 12px;
     }
-    body[data-nordic-theme="obsidian"] .msh-preview-wrap,
-    body[data-nordic-theme="obsidian"] .msh-diff-box {
-      background: #1C1F26 !important;
-      border-color: #323846 !important;
+    html body[data-nordic-theme="obsidian"] #modal-body .msh-preview-wrap,
+    html body[data-nordic-theme="obsidian"] #modal-body .msh-diff-box,
+    html[data-theme="dark"] #modal-body .msh-preview-wrap,
+    html[data-theme="dark"] #modal-body .msh-diff-box {
+      background: #1C1F26;
+      border-color: #323846;
     }
-    body[data-nordic-theme="obsidian"] .msh-preview-hd,
-    body[data-nordic-theme="obsidian"] .msh-diff-hd {
-      background: #232731 !important;
-      border-color: #323846 !important;
-      color: #F3F4F6 !important;
+    html body[data-nordic-theme="obsidian"] #modal-body .msh-preview-hd,
+    html body[data-nordic-theme="obsidian"] #modal-body .msh-diff-hd,
+    html[data-theme="dark"] #modal-body .msh-preview-hd,
+    html[data-theme="dark"] #modal-body .msh-diff-hd {
+      background: #232731;
+      border-color: #323846;
+      color: #F3F4F6;
     }
-    body[data-nordic-theme="obsidian"] .msh-diff-table th {
-      background: #232731 !important;
-      color: #CBD5E1 !important;
-      border-color: #323846 !important;
+    html body[data-nordic-theme="obsidian"] #modal-body .msh-diff-table thead th,
+    html[data-theme="dark"] #modal-body .msh-diff-table thead th {
+      background: #232731;
+      color: #CBD5E1;
+      border-color: #323846;
     }
-    body[data-nordic-theme="obsidian"] .msh-diff-table td {
-      border-color: #2A2F3A !important;
-      color: #E5E7EB !important;
+    html body[data-nordic-theme="obsidian"] #modal-body .msh-diff-table tbody td,
+    html[data-theme="dark"] #modal-body .msh-diff-table tbody td {
+      border-color: #2A2F3A;
+      color: #E5E7EB;
     }
-    body[data-nordic-theme="obsidian"] .msh-diff-changed {
-      background: rgba(217, 119, 6, 0.14) !important;
+    html body[data-nordic-theme="obsidian"] #modal-body .msh-diff-changed,
+    html[data-theme="dark"] #modal-body .msh-diff-changed {
+      background: rgba(217, 119, 6, 0.14);
     }
-    body[data-nordic-theme="obsidian"] .msh-diff-new {
-      color: #34D399 !important;
+    html body[data-nordic-theme="obsidian"] #modal-body .msh-diff-new,
+    html[data-theme="dark"] #modal-body .msh-diff-new {
+      color: #34D399;
     }
-    body[data-nordic-theme="obsidian"] .msh-import-textarea {
-      background: #15181E !important;
-      border-color: #373E4E !important;
-      color: #F3F4F6 !important;
+    html body[data-nordic-theme="obsidian"] #modal-body textarea.msh-import-textarea,
+    html[data-theme="dark"] #modal-body textarea.msh-import-textarea {
+      background: #15181E;
+      border-color: #373E4E;
+      color: #F3F4F6;
     }
-    body[data-nordic-theme="obsidian"] .msh-routine-box {
-      background: #1E293B !important;
-      border-color: #334155 !important;
-      color: #E2E8F0 !important;
+    html body[data-nordic-theme="obsidian"] #modal-body .msh-routine-box,
+    html[data-theme="dark"] #modal-body .msh-routine-box {
+      background: #1E293B;
+      border-color: #334155;
+      color: #E2E8F0;
     }
-    body[data-nordic-theme="obsidian"] .msh-row { border-color: #2A2F3A !important; }
-    body[data-nordic-theme="obsidian"] .msh-chip {
-      background: #262B36 !important;
-      border-color: #373E4E !important;
-      color: #E5E7EB !important;
+    html body[data-nordic-theme="obsidian"] #modal-body .msh-row,
+    html[data-theme="dark"] #modal-body .msh-row { border-color: #2A2F3A; }
+    html body[data-nordic-theme="obsidian"] #modal-body button.msh-chip,
+    html[data-theme="dark"] #modal-body button.msh-chip {
+      background: #262B36;
+      border-color: #373E4E;
+      color: #E5E7EB;
     }
     @media (max-width: 640px) {
       .msh-row { grid-template-columns: 52px 1fr 12px 1fr; }
@@ -289,7 +308,7 @@
    * mode: 'auto' | 'calendar' | 'even'
    */
   function computeEvenInstallmentSchedule(startYmd, endYmd, periods, mode = 'auto') {
-    const n = Math.max(1, Math.min(24, parseInt(periods, 10) || 4));
+    const n = Math.max(1, Math.min(36, parseInt(periods, 10) || 4));
     const baseStart = (startYmd && /^\d{4}-\d{2}-\d{2}$/.test(startYmd)) ? startYmd : todayStr();
     const baseEnd = (endYmd && /^\d{4}-\d{2}-\d{2}$/.test(endYmd) && diffDays(baseStart, endYmd) >= n - 1)
       ? endYmd
@@ -664,8 +683,13 @@
     if (!tasks.length) return toast('此案件尚無可調整之階段');
 
     const maintTasks = tasks.filter(t => /第\s*\d+\s*期/.test(String(t.stage_name || '')));
-    const targetTasks = maintTasks.length >= 2 ? maintTasks : tasks;
-    const isMaintScoped = maintTasks.length >= 2;
+    let isMaintFlag = false;
+    try {
+      const flg = typeof parseJSON === 'function' ? parseJSON(p.flags_json, {}) : JSON.parse(p.flags_json || '{}');
+      isMaintFlag = Boolean(flg && flg.is_maintenance);
+    } catch { isMaintFlag = false; }
+    const isMaintScoped = maintTasks.length >= 2 || (maintTasks.length >= 1 && isMaintFlag);
+    const targetTasks = isMaintScoped ? maintTasks : tasks;
     const defStart = p.start_date || targetTasks[0]?.plan_start || todayStr();
     const defEnd = p.orig_end_date || targetTasks[targetTasks.length - 1]?.plan_end || mshAddMonthsMinusOneDay(defStart, 12);
 
@@ -780,6 +804,28 @@
     return !t || t.is_deleted === true || String(t.is_deleted).toLowerCase() === 'true';
   }
 
+  function mshCountCheckedItems(t) {
+    try {
+      const arr = Array.isArray(t && t.checklist_json)
+        ? t.checklist_json
+        : JSON.parse((t && t.checklist_json) || '[]');
+      return Array.isArray(arr) ? arr.filter(i => i && i.done).length : 0;
+    } catch {
+      return 0;
+    }
+  }
+
+  function mshIsBetterPeriodTask(cand, inc) {
+    if (!inc) return true;
+    const cDone = cand.status === '已完成' ? 1 : 0;
+    const iDone = inc.status === '已完成' ? 1 : 0;
+    if (cDone !== iDone) return cDone > iDone;
+    const cChk = mshCountCheckedItems(cand);
+    const iChk = mshCountCheckedItems(inc);
+    if (cChk !== iChk) return cChk > iChk;
+    return String(cand.updated_at || '') > String(inc.updated_at || '');
+  }
+
   window.mshResizeBatchPeriods = async function(projectId) {
     const targetCount = Math.max(1, Math.min(36, Number(document.getElementById('msh-b-count')?.value || 0)));
     const ids = window._mshBatchTargetIds || [];
@@ -805,7 +851,7 @@
       if (pNo !== null) {
         if (periodMap.has(pNo)) {
           const existing = periodMap.get(pNo);
-          if (t.status === '已完成' && existing.status !== '已完成') {
+          if (mshIsBetterPeriodTask(t, existing)) {
             existing.is_deleted = true;
             existing.updated_at = nowStr();
             changed.push(existing);
@@ -826,18 +872,19 @@
     });
 
     const sortedPeriodEntries = Array.from(periodMap.entries()).sort((a, b) => a[0] - b[0]);
-    const currentTasks = sortedPeriodEntries.map(e => e[1]).concat(nonPeriodTasks);
+    const periodTasks = sortedPeriodEntries.map(e => e[1]);
+    const currentTasks = periodTasks.concat(nonPeriodTasks);
 
-    if (targetCount === currentTasks.length && changed.length === 0) return;
+    if (targetCount === sortedPeriodEntries.length && changed.length === 0) return;
 
-    if (targetCount > currentTasks.length) {
+    if (targetCount > sortedPeriodEntries.length) {
       let seqBase = 0;
       allTasks.forEach(r => {
         const m = String(r.task_id || '').match(/(\d+)$/);
         if (m) seqBase = Math.max(seqBase, parseInt(m[1], 10));
       });
       const maxOrder = currentTasks.reduce((mx, t) => Math.max(mx, Number(t.stage_order) || 0), 0);
-      const needed = targetCount - currentTasks.length;
+      const needed = targetCount - sortedPeriodEntries.length;
       const missingPeriods = [];
       for (let p = 1; p <= targetCount && missingPeriods.length < needed; p++) {
         if (!periodMap.has(p)) missingPeriods.push(p);
@@ -871,11 +918,11 @@
         allTasks.push(newTask);
         changed.push(newTask);
       });
-    } else if (targetCount < currentTasks.length) {
-      for (let i = targetCount; i < currentTasks.length; i++) {
-        const t = currentTasks[i];
+    } else if (targetCount < sortedPeriodEntries.length) {
+      for (let i = targetCount; i < periodTasks.length; i++) {
+        const t = periodTasks[i];
         if (t.status === '已完成') {
-          if (typeof toast === 'function') toast(`⚠️ 第 ${i + 1} 期已完成，無法直接縮減`);
+          if (typeof toast === 'function') toast(`⚠️ 第 ${mshExtractPeriodNo(t.stage_name) || (i + 1)} 期已完成，無法直接縮減`);
           break;
         }
         t.is_deleted = true;
@@ -892,6 +939,7 @@
     if (changed.length && typeof pushToCloud === 'function') {
       await pushToCloud({ action: 'batchUpsert', items: [{ table: 'Project_Tasks', records: changed }] });
     }
+    if (typeof renderCurrentView === 'function') renderCurrentView();
     window.openBatchScheduleModal(projectId);
     window.mshRunBatchAutoFill();
     if (typeof toast === 'function') toast(`✅ 已將期數調整為 ${targetCount} 期，請確認日期後按「一次儲存全部期程」`);
@@ -1281,7 +1329,7 @@
     }
 
     const amtBadge = spec.amount_diff === 0
-      ? `<span class="tag tag-green">✅ 12/合計吻合：${fmtMoney(spec.sum_amount)}</span>`.replace('12/', `${spec.periods.length}期`)
+      ? `<span class="tag tag-green">✅ ${spec.periods.length}期合計吻合：${fmtMoney(spec.sum_amount)}</span>`
       : `<span class="tag tag-amber">⚠️ 各期加總 ${fmtMoney(spec.sum_amount)} 與契約總價差額 ${fmtMoney(spec.amount_diff)}</span>`;
 
     const existingRoutineTitles = new Set((appData.tables.Annual_Routines || []).map(r => String(r.title || '').trim()));
@@ -1400,8 +1448,17 @@
     existingTasks.forEach((t, idx) => {
       const pNo = mshExtractPeriodNo(t.stage_name);
       if (pNo !== null) {
-        if (!existingPeriodMap.has(pNo)) existingPeriodMap.set(pNo, t);
-        else surplusTaskIds.push(t.task_id);
+        if (!existingPeriodMap.has(pNo)) {
+          existingPeriodMap.set(pNo, t);
+        } else {
+          const prev = existingPeriodMap.get(pNo);
+          if (mshIsBetterPeriodTask(t, prev)) {
+            surplusTaskIds.push(prev.task_id);
+            existingPeriodMap.set(pNo, t);
+          } else {
+            surplusTaskIds.push(t.task_id);
+          }
+        }
       } else if (idx === 0 || Number(t.stage_order) === 1) {
         preservedLeadTasks.push(t);
       } else if (!hasExistingPeriodTasks && t.status === '已完成') {
@@ -1659,30 +1716,50 @@
     toast(`✅ 已套用 ${spec.periods.length} 期履約與請款明細（總額 ${fmtMoney(spec.sum_amount)}）${rtnMsg}`);
   };
 
-  // 在標案詳情頁工具列與分期付款頁籤注入入口按鈕
-  const _prevRenderDetail_msh = renderProjectDetailHTML;
-  renderProjectDetailHTML = function(projectId) {
-    let html = _prevRenderDetail_msh(projectId);
-    // 1. 工具列加入「📅 各期日期自動推估／調整」與「📥 比對匯入分期明細」按鈕（相容一般採購與工程模組修改後的按鈕文字）
-    if (!html.includes('openBatchScheduleModal')) {
-      html = html.replace(
-        new RegExp(`(<button[^>]*onclick="openEditProjectModal\\('${esc(projectId)}'\\)"[^>]*>[\\s\\S]*?<\\/button>)`),
-        `$1<button type="button" class="btn-sm" onclick="openBatchScheduleModal('${esc(projectId)}')">📅 各期日期自動推估／調整</button><button type="button" class="btn-sm" onclick="openImportMaintSpecModal('${esc(projectId)}')">📥 比對匯入分期明細</button>`
-      );
-    }
-    // 2. 分期付款頁籤加入「⚡ 一鍵依期數產生請款排程」與「📥 比對匯入分期明細」按鈕
-    const addBillMarker = `onclick="openMaintBillingModal('${esc(projectId)}')"`;
-    if (html.includes(addBillMarker) && !html.includes('autoGenerateMaintBillings')) {
-      html = html.replace(
-        `<button class="btn-sm btn-primary" ${addBillMarker}>＋ 新增本期請款核銷</button>`,
-        `<div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" class="btn-sm" onclick="openImportMaintSpecModal('${esc(projectId)}')">📥 比對匯入分期明細</button><button type="button" class="btn-sm" onclick="autoGenerateMaintBillings('${esc(projectId)}')">⚡ 一鍵依期數產生請款排程</button><button class="btn-sm btn-primary" ${addBillMarker}>＋ 新增本期請款核銷</button></div>`
-      );
-    }
-    return html;
-  };
+  // 透過乾淨插槽註冊表 (projectToolbarActions) 掛載保養／勞務分期工具至標案詳情頁工具列（嚴禁 html.replace 包裝）
+  function isMaintToolbarProject(p) {
+    if (!p) return false;
+    let flg = {};
+    try {
+      flg = (typeof p.flags_json === 'object' && p.flags_json)
+        ? p.flags_json
+        : JSON.parse(p.flags_json || '{}');
+    } catch { flg = {}; }
+    return Boolean(flg && flg.is_maintenance) || p.procurement_type === '勞務';
+  }
+
+  const slotReg = (typeof window !== 'undefined' && window.GA_V2 && window.GA_V2.registry)
+    || (typeof window !== 'undefined' && window.GA_CORE);
+  if (slotReg && typeof slotReg.registerModule === 'function') {
+    slotReg.registerModule({
+      id: 'maint-schedule-helper',
+      title: '保養分期排期與核銷助手',
+      version: 'v1.2',
+      projectToolbarActions: [
+        {
+          id: 'msh-batch-schedule',
+          label: '📅 期程推估',
+          when: isMaintToolbarProject,
+          onClick: p => window.openBatchScheduleModal(p.project_id)
+        },
+        {
+          id: 'msh-import-spec',
+          label: '📥 匯入分期',
+          when: isMaintToolbarProject,
+          onClick: p => window.openImportMaintSpecModal(p.project_id)
+        },
+        {
+          id: 'msh-gen-billings',
+          label: '💰 產生分期核銷',
+          when: isMaintToolbarProject,
+          onClick: p => window.autoGenerateMaintBillings(p.project_id)
+        }
+      ]
+    });
+  }
 
   // 模組登記
-  if (window.GA_REGISTRY && typeof window.GA_REGISTRY.registerModule === 'function') {
-    window.GA_REGISTRY.registerModule('maint-schedule-helper.js', 'v1.1', '保養分期合約自動推估日期、手動微調、批次請款排程與契約比對匯入');
+  if (typeof window !== 'undefined' && window.GA_REGISTRY && typeof window.GA_REGISTRY.registerModule === 'function') {
+    window.GA_REGISTRY.registerModule('maint-schedule-helper.js', 'v1.2', '保養分期合約自動推估日期、手動微調、批次請款排程與契約比對匯入（Slot Registry）');
   }
 })();

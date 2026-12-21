@@ -199,7 +199,7 @@
     const d = diffDays(today, inst.due_date);
     const stmtDl = addDays(inst.due_date, -(Number(noticeDays) || 30));
     if (!isPaid(rec) && isPriorSettled(inst, t)) return { key: 'paid', cls: 'tag-green', text: '已繳（建檔前）', d, stmtDl };
-    if (isPaid(rec)) return { key: 'paid', cls: 'tag-green', text: `已入帳${rec.payment_date ? ' ' + rec.payment_date.slice(5).replace('-', '/') : ''}`, d, stmtDl };
+    if (isPaid(rec)) return { key: 'paid', cls: 'tag-green', text: `已入帳${rec.payment_date ? ' ' + rec.payment_date.slice(5).split('-').join('/') : ''}`, d, stmtDl };
     if (d < 0) {
       const pen = calcOverduePenaltyV2(inst.amount, inst.due_date, today);
       return { key: 'overdue', cls: 'tag-red', text: `逾期 ${Math.abs(d)} 天（違約金 ${pen.ratePct}%）`, d, stmtDl };
@@ -436,23 +436,6 @@
       ...k, calculatedRent, appliedTier: Math.max(k.appliedTier, 100), floorAmount: floor, floorApplied: true,
       diffAmt: k.hasActual ? (k.actualPaid - calculatedRent) : 0, penInfo
     };
-  };
-
-  // 太陽能總覽：本約尚未建檔時，顯示「新增雲端範本契約」按鈕
-  const _prevRenderView_rt = renderCurrentView;
-  renderCurrentView = function() {
-    _prevRenderView_rt();
-    if (typeof currentTab === 'undefined' || currentTab !== 'solar' || solarV2SelectedId) return;
-    const addBtn = Array.from(document.querySelectorAll('#main-view button')).find(b => (b.getAttribute('onclick') || '') === 'openSolarContractModal()');
-    if (!addBtn || document.getElementById('btn-create-phase2')) return;
-    getRentPresets().filter(pr => pr.newContract && !(appData.tables.Solar_Contracts || []).some(c => pr.match(c))).forEach(pr => {
-      const b = document.createElement('button');
-      b.id = 'btn-create-phase2';
-      b.className = 'btn-sm';
-      b.textContent = `📄 新增${pr.label}`;
-      b.onclick = () => window.openCreatePresetContract(pr.key);
-      addBtn.insertAdjacentElement('beforebegin', b);
-    });
   };
 
   // 雙保險頁籤：有尚未登錄的對應保單時，顯示一鍵帶入

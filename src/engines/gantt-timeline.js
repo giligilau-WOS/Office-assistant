@@ -47,7 +47,7 @@
       .gt-row.gt-stage { min-height:30px; background:#FCFDFE; }
       .gt-name { position:sticky; left:0; z-index:6; width:${NAME_W}px; min-width:${NAME_W}px; background:#fff; border-right:1px solid var(--border,#E2E8F0); padding:6px 10px; display:flex; align-items:center; gap:6px; box-sizing:border-box; }
       .gt-row.gt-stage .gt-name { background:#FCFDFE; padding-left:34px; font-size:12.5px; color:#334155; }
-      .gt-name .gt-tog { border:none !important; background:transparent !important; box-shadow:none !important; padding:2px 4px !important; min-height:0 !important; cursor:pointer; color:#475569; font-size:12px; flex-shrink:0; }
+      #gt-scroll .gt-row .gt-name button.gt-tog, .gt-name button.gt-tog { border:none; background:transparent; box-shadow:none; padding:2px 4px; min-height:0; cursor:pointer; color:#475569; font-size:12px; flex-shrink:0; }
       .gt-name .gt-pname { font-weight:700; font-size:13.5px; color:#1D4ED8; cursor:pointer; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
       .gt-name .gt-meta { font-size:12px; color:#64748B; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
       .gt-name .gt-sname { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
@@ -260,6 +260,7 @@
         </div>
       </div>`;
   };
+  window.renderGanttTimelinePanelHTML = renderAnnualGanttHTML;
 
   // --------------------------------------------------------------------------
   // 捲動與互動

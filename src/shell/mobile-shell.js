@@ -607,6 +607,45 @@
       `;
     }
 
+    if (subKey === 'handbook') {
+      const rules = (window.GA_V2 && window.GA_V2.domainRules) || {};
+      const hb = (window.GA_V2 && window.GA_V2.handbook && typeof window.GA_V2.handbook.getHandbook === 'function')
+        ? window.GA_V2.handbook.getHandbook()
+        : { docs: [] };
+      const curM = new Date().getMonth() + 1;
+      const rhythm = (rules.monthly_rhythm || []).find(x => Number(x.month) === curM);
+      const deadlines = (rules.statutory_deadlines || []).slice(0, 8);
+      const docs = hb.docs || [];
+      return `
+        ${backHeader('📚 法規SOP與年度節奏')}
+        ${rhythm ? `
+          <div class="gam-card lv-walnut">
+            <div class="gam-card-top">
+              <span class="gam-badge amber">${curM} 月當期主題</span>
+            </div>
+            <div class="gam-card-title">${h(rhythm.theme)}</div>
+            <div class="gam-card-meta">${(rhythm.focus || []).map(f => `• ${h(f)}`).join('<br>')}</div>
+          </div>
+        ` : ''}
+        ${deadlines.length ? `
+          <div class="gam-card">
+            <div class="gam-card-title" style="font-size:15px">⏱️ 採購與驗收核心法定死線</div>
+            <div class="gam-card-meta">${deadlines.map(dl => `<strong>${h(dl.name)}</strong>：${h(dl.value)}`).join('<br>')}</div>
+          </div>
+        ` : ''}
+        ${docs.map(d => `
+          <div class="gam-card">
+            <div class="gam-card-top">
+              <span class="gam-badge">${h(d.category || 'SOP')}</span>
+              <span class="gam-badge green">${Array.isArray(d.stages) ? `${d.stages.length} 階段` : '參考'}</span>
+            </div>
+            <div class="gam-card-title">${h(d.title)}</div>
+            ${d.summary ? `<div class="gam-card-meta">${h(d.summary)}</div>` : ''}
+          </div>
+        `).join('')}
+      `;
+    }
+
     // gantt 摘要
     const activeProjs = (tables.Projects || []).filter(p => !p.is_deleted && !['已結案', '廢標撤案'].includes(p.status));
     return `
@@ -639,7 +678,9 @@
       { key: 'safety',    ico: '🛡️', title: '法定安檢牆',   sub: '八大安檢合規期限' },
       { key: 'utilities', ico: '⚡', title: '水電費監控',   sub: '各錶帳單與 PDF 報表' },
       { key: 'solar',     ico: '☀️', title: '太陽能租賃',   sub: '光電契約與保單期限' },
-      { key: 'gantt',     ico: '📅', title: '全校期程摘要', sub: '執行中標案起訖一覽' }
+      { key: 'gantt',     ico: '📅', title: '全校期程摘要', sub: '執行中標案起訖一覽' },
+      { key: 'handbook',  ico: '📚', title: '法規SOP手冊',  sub: '50階段・節奏・法定死線' },
+      { key: 'handover',  ico: '👔', title: '主管一頁簡報', sub: '純本機列印／交接清冊' }
     ];
 
     return `
@@ -650,7 +691,7 @@
 
       <div class="gam-more-grid">
         ${cards.map(c => `
-          <button type="button" class="gam-more-tile" data-gam-act="open-more-sub" data-sub="${c.key}">
+          <button type="button" class="gam-more-tile" data-gam-act="${c.key === 'handover' ? 'open-principal-brief' : 'open-more-sub'}" data-sub="${c.key}">
             <span style="font-size:22px;line-height:1">${c.ico}</span>
             <div>
               <div style="font-size:15px;font-weight:800;color:var(--text-primary)">${h(c.title)}</div>
@@ -935,6 +976,14 @@
         const delta = Number(btn.getAttribute('data-delta')) || 0;
         mState.venueDate = shiftIsoDate(mState.venueDate || today(), delta);
         forceRenderMobileShell();
+        return;
+      }
+      if (act === 'open-principal-brief') {
+        if (window.GA_V2 && window.GA_V2.handover && typeof window.GA_V2.handover.openPrincipalBriefModal === 'function') {
+          window.GA_V2.handover.openPrincipalBriefModal();
+        } else if (typeof toast === 'function') {
+          toast('交接簡報模組載入中，請稍候再試');
+        }
         return;
       }
       if (act === 'open-3d') {

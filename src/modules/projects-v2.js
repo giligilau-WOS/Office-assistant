@@ -772,6 +772,26 @@
     const list = Array.isArray(allTasks)
       ? allTasks
       : (getStore() ? getStore().getTable('Project_Tasks') : []);
+    const countDone = t => {
+      try {
+        const arr = Array.isArray(t && t.checklist_json)
+          ? t.checklist_json
+          : JSON.parse((t && t.checklist_json) || '[]');
+        return Array.isArray(arr) ? arr.filter(i => i && i.done).length : 0;
+      } catch {
+        return 0;
+      }
+    };
+    const isBetter = (cand, inc) => {
+      if (!inc) return true;
+      const cDone = cand.status === '已完成' ? 1 : 0;
+      const iDone = inc.status === '已完成' ? 1 : 0;
+      if (cDone !== iDone) return cDone > iDone;
+      const cChk = countDone(cand);
+      const iChk = countDone(inc);
+      if (cChk !== iChk) return cChk > iChk;
+      return String(cand.updated_at || '') >= String(inc.updated_at || '');
+    };
     const byId = new Map();
     list.forEach(t => {
       if (!t || t.is_deleted === true || String(t.is_deleted).toLowerCase() === 'true') return;
@@ -783,7 +803,20 @@
         byId.set(tid, t);
       }
     });
-    return Array.from(byId.values())
+    const byStageOrPeriod = new Map();
+    byId.forEach(t => {
+      const rawName = String(t.stage_name || '').trim();
+      const pm = rawName.match(/第\s*(\d+)\s*期/);
+      const normName = rawName.replace(/\s+/g, '');
+      const dedupKey = pm
+        ? `PERIOD:${parseInt(pm[1], 10)}`
+        : (normName ? `STAGE:${normName}` : `ID:${t.task_id}`);
+      const inc = byStageOrPeriod.get(dedupKey);
+      if (isBetter(t, inc)) {
+        byStageOrPeriod.set(dedupKey, t);
+      }
+    });
+    return Array.from(byStageOrPeriod.values())
       .sort((a, b) => (Number(a.stage_order) || 0) - (Number(b.stage_order) || 0));
   }
 
@@ -929,7 +962,7 @@
   }
 
   // --------------------------------------------------------------------------
-  // 4. 模組插槽介面：getSummaryTile 與 getAlerts（含履約後段兩大戰情提醒）
+  // 4. 模組插槽介面：getSummaryTile 與 getAlerts（含履約後段＋母子連動喚醒）
   // --------------------------------------------------------------------------
   function getSummaryTile(dataArg) {
     const st = getStore();
@@ -1000,13 +1033,50 @@
       ? d.tables.Projects
       : (st ? st.getTable('Projects') : []))
       .filter(p => p && p.is_deleted !== true);
+    const allTasks = ((d && d.tables && Array.isArray(d.tables.Project_Tasks))
+      ? d.tables.Project_Tasks
+      : (st ? st.getTable('Project_Tasks') : []))
+      .filter(t => t && t.is_deleted !== true);
     const tdy = todayArg || todayIso();
     const alerts = [];
+    const wokenChildIds = new Set();
 
     projects.forEach(p => {
       if (p.status === '廢標撤案') return;
       const pid = p.project_id;
       const rawName = p.project_name || pid;
+      const flg = safeJson(p.flags_json, {});
+
+      // 條件 0：母案「交付核定預算書圖」已完成，喚醒關聯子案「上網公告」階段
+      if (flg && flg.linked_project_id && !wokenChildIds.has(String(flg.linked_project_id))) {
+        const motherTasks = getTasksForProject(pid, allTasks);
+        const designDone = motherTasks.some(t => /交付核定預算書圖|核定預算書圖/.test(String(t.stage_name || '')) && t.status === '已完成');
+        if (designDone) {
+          const child = projects.find(c => String(c.project_id) === String(flg.linked_project_id));
+          if (child && !['已結案', '廢標撤案'].includes(child.status)) {
+            const childTasks = getTasksForProject(child.project_id, allTasks);
+            const announceTask = childTasks.find(ct => /上網公告/.test(String(ct.stage_name || '')) && ['進行中', '未開始'].includes(ct.status));
+            if (announceTask) {
+              wokenChildIds.add(String(child.project_id));
+              const goChild = () => jumpToProject(child.project_id);
+              alerts.push({
+                id: `prj-child-wake-${child.project_id}`,
+                projectId: child.project_id,
+                module: 'projects',
+                level: 'amber',
+                badge: '母子連動喚醒',
+                dueDate: getTaskPlannedEnd(announceTask) || child.grant_deadline || tdy,
+                isStatutorySla: Boolean(announceTask.sla_deadline || child.grant_deadline),
+                title: `${child.project_name} — 設計核定已完成，請辦理上網公告`,
+                detail: `關聯前案「${smart(rawName).cleanTitle}」已完成核定預算書圖，「${announceTask.stage_name}」已進入待公告狀態`,
+                actionHint: `母案已完成核定預算書圖，請檢視 PCC 8 大紅線並於政府電子採購網辦理「${announceTask.stage_name}」`,
+                action: goChild,
+                onAction: goChild
+              });
+            }
+          }
+        }
+      }
 
       // 條件 1：warranty_end_date 距今 0 <= daysLeft <= 60（保固即將屆滿檢視）
       const wEnd = String(p.warranty_end_date || '').trim().slice(0, 10);
@@ -1199,9 +1269,149 @@
   };
 
   // --------------------------------------------------------------------------
-  // 6. 「＋ 新增採購案（分流導引）」快速開案彈窗（即時預告招標 vs 小額分流）
+  // 6. 決標互斥防呆 (JP09 vs JP06)、PCC 8 紅線、法定 SLA 推算與智慧分流導引開案
   // --------------------------------------------------------------------------
+  const SPATIAL_PRESETS = [
+    ['FAC-TRACK', 'FAC-TRACK（戶外運動場／跑道）'],
+    ['FAC-COURT', 'FAC-COURT（風雨球場／籃球場）'],
+    ['BLD-HALL', 'BLD-HALL（活動中心／禮堂／穿堂）'],
+    ['BLD-KITCHEN', 'BLD-KITCHEN（中央廚房／食育教室）'],
+    ['BLD-MAIN-RF', 'BLD-MAIN-RF（校舍屋頂防水／光電）'],
+    ['BLD-RESTROOM', 'BLD-RESTROOM（校舍廁所整修）'],
+    ['SP-TRACK', 'SP-TRACK（跑道／操場看板）'],
+    ['SP-GYM', 'SP-GYM（風雨球場看板）'],
+    ['SP-BASKET', 'SP-BASKET（戶外籃球場）'],
+    ['SP-HALL', 'SP-HALL（1F 中央穿堂）'],
+    ['SP-FOOD', 'SP-FOOD（食育教室）'],
+    ['SP-MTG', 'SP-MTG（2F 會議室）'],
+    ['SP-LIB', 'SP-LIB（1F 圖書室）'],
+    ['SP-INFO', 'SP-INFO（3F 資訊教室）'],
+    ['SP-SCI', 'SP-SCI（3F 理化實驗室）']
+  ];
+
+  const PCC_REDLINES_8 = [
+    {
+      code: 'R1', date: '114.06.04', required: true, scope: 'ALL_TENDER',
+      title: '免除投標廠商章（公司大章）',
+      shortDesc: '聲明書／三用文件／資格審查表僅留廠商名稱與負責人簽章',
+      text: '[R1 114.06.04] 投標廠商聲明書、三用文件及資格審查表已刪除「投標廠商章（公司大章）」強制要求，僅留廠商名稱與負責人簽名或蓋章'
+    },
+    {
+      code: 'R2', date: '114.04.01', required: true, scope: 'ALL_TENDER',
+      title: '禁止形式瑕疵判無效標',
+      shortDesc: '不得以企劃書份數、頁數、裝訂或騎縫章瑕疵判無效標',
+      text: '[R2 114.04.01] 禁止以服務建議書／企劃書份數、頁數、裝訂或騎縫章瑕疵判為無效標（依 §51 澄清補正）'
+    },
+    {
+      code: 'R3', date: '115.07.27', required: true, scope: 'ALL_TENDER',
+      title: '切結書 1 原住民族 1% 更新',
+      shortDesc: '確認採用 115.07 最新版原住民族僱用 1% 及代金條文',
+      text: '[R3 115.07.27] 切結書 1 已更新原住民族僱用 1% 及繳納代金條文（確認未沿用 114 年以前舊版）'
+    },
+    {
+      code: 'R4', date: '115.10.06', required: true, scope: 'ALL_TENDER',
+      title: '契約附記條款資安特別聲明',
+      shortDesc: '刪除僅書面交付豁免，全面適用資安與禁用危害資通產品',
+      text: '[R4 115.10.06] 增列採購契約範本附記條款特別聲明（刪除僅書面交付豁免，全面適用資安與禁用危害資通安全產品）'
+    },
+    {
+      code: 'R5', date: '115.07.01', required: true, scope: 'ENG',
+      title: '工程安衛費量化與罰則一致',
+      shortDesc: '工程安全衛生費用依實際量化編列且罰則與契約附錄一致',
+      text: '[R5 115.07.01] 工程安全衛生費用依實量化編列（勿寫一式），且職安罰則金額與契約附錄一致'
+    },
+    {
+      code: 'R6', date: '規範清消', required: true, scope: 'ALL_TENDER',
+      title: '同等品與跨文件一致清消',
+      shortDesc: '參考廠牌加註「或同等品」，不以本校實績作基本資格',
+      text: '[R6 規範清消] 參考廠牌加註「或同等品」，不得以曾承攬本校實績作基本資格，且跨文件案名／金額／工期一致'
+    },
+    {
+      code: 'R7', date: 'AC刨除', required: false, scope: 'ENG',
+      title: 'AC 刨除料權屬與流向',
+      shortDesc: '道路／球場基底 AC 刨除須於契約明訂權屬與合法流向',
+      text: '[R7 工程專項] 涉及道路或球場基底 AC 刨除者，契約須明確載明刨除料權屬及合法流向'
+    },
+    {
+      code: 'R8', date: '運動跑道', required: false, scope: 'ENG',
+      title: '運動跑道第三方 TAF 抽驗',
+      shortDesc: '運動場地／跑道契約須載明第三方認可實驗室抽驗與費用歸屬',
+      text: '[R8 工程專項] 運動場地／跑道工程須於契約與需求書載明第三方認可（TAF）實驗室抽驗項目及試驗費歸屬'
+    }
+  ];
+
+  function checkAwardMethodMutex(awardMethod, pricingMode, _isCommittee) {
+    const aw = String(awardMethod || '').trim();
+    const pm = String(pricingMode || '').trim();
+    const hasJp09 = /評分及格最低標|JP09/i.test(aw);
+    const hasJp06InAward = /適用最有利標|JP06/i.test(aw)
+      || (hasJp09 && /最有利標/.test(aw) && !/取最有利標精神/.test(aw));
+    const hasNoReserveOrFixed = /不訂底價|固定價格|固定金額|適用最有利標|JP06|no_reserve|fixed_price/i.test(pm)
+      || /不訂底價|固定價格|固定金額/i.test(aw);
+
+    if (hasJp09 && (hasNoReserveOrFixed || hasJp06InAward)) {
+      return {
+        conflict: true,
+        code: 'rule-award-mutex',
+        message: '⛔ 決標方式互斥（採購法 §52-1-1 vs §56）：「評分及格最低標 (JP09)」依法必訂底價且審查不含價格，嚴禁同時勾選「不訂底價／固定價格」或「適用最有利標 (JP06)」；未達公告金額採評審優勝請選 §49「取最有利標精神」。'
+      };
+    }
+    return { conflict: false, code: null, message: '' };
+  }
+
+  function computeStatutorySlaMap(p) {
+    if (!p) return { has_prelim_acceptance: false, award_pub: '', confirm_done: '', prelim_accept: '', formal_accept: '', accept_cert: '', items: [] };
+    const flg = safeJson(p.flags_json, {});
+    const awardDate = String(p.award_date || flg.award_date || '').trim().slice(0, 10);
+    const compDate = String(p.actual_completion_date || '').trim().slice(0, 10);
+    const accDate = String(p.acceptance_date || '').trim().slice(0, 10);
+    const prelimDate = String(p.prelim_acceptance_date || flg.prelim_acceptance_date || '').trim().slice(0, 10);
+    const hasPrelim = flg.has_prelim_acceptance !== undefined
+      ? Boolean(flg.has_prelim_acceptance)
+      : (p.has_prelim_acceptance !== undefined
+          ? Boolean(p.has_prelim_acceptance)
+          : (p.procurement_type === '工程' || p.threshold_tier === '公開(150萬以上)'));
+
+    const validIso = s => /^\d{4}-\d{2}-\d{2}$/.test(s);
+    const awardPub = validIso(awardDate) ? addDaysIso(awardDate, 30) : '';
+    const confirmDone = validIso(compDate) ? addDaysIso(compDate, 7) : '';
+    const prelimAccept = (validIso(compDate) && hasPrelim) ? addDaysIso(compDate, 30) : '';
+    const formalAccept = hasPrelim
+      ? (validIso(prelimDate) ? addDaysIso(prelimDate, 20) : (prelimAccept ? addDaysIso(prelimAccept, 20) : ''))
+      : (validIso(compDate) ? addDaysIso(compDate, 30) : '');
+    const acceptCert = validIso(accDate) ? addDaysIso(accDate, 15) : '';
+
+    const items = [];
+    if (awardPub) items.push({ key: 'award_pub', law: '施行細則 §84', label: '決標公告(決標+30日)', dueDate: awardPub });
+    if (confirmDone) items.push({ key: 'confirm_done', law: '施行細則 §92', label: '會同確認竣工(+7日)', dueDate: confirmDone });
+    if (prelimAccept) items.push({ key: 'prelim_accept', law: '施行細則 §92', label: '初驗期限(+30日)', dueDate: prelimAccept });
+    if (formalAccept) items.push({ key: 'formal_accept', law: hasPrelim ? '施行細則 §93' : '施行細則 §94', label: hasPrelim ? '正式驗收(初驗+20日)' : '正式驗收(竣工+30日)', dueDate: formalAccept });
+    if (acceptCert) items.push({ key: 'accept_cert', law: '施行細則 §101', label: '結算驗收證明書(+15日)', dueDate: acceptCert });
+
+    return {
+      has_prelim_acceptance: hasPrelim,
+      award_pub: awardPub,
+      confirm_done: confirmDone,
+      prelim_accept: prelimAccept,
+      formal_accept: formalAccept,
+      accept_cert: acceptCert,
+      items
+    };
+  }
+
+  function getMaxTaskSeq(st) {
+    let maxSeq = 0;
+    const rawTasks = (st && typeof st.getData === 'function' && st.getData()?.tables?.Project_Tasks)
+      || (st ? st.getTable('Project_Tasks') : []);
+    (Array.isArray(rawTasks) ? rawTasks : []).forEach(t => {
+      const m = String((t && t.task_id) || '').match(/(\d+)$/);
+      if (m) maxSeq = Math.max(maxSeq, parseInt(m[1], 10));
+    });
+    return maxSeq;
+  }
+
   let _guidedMethodTouched = false;
+  let _guidedAwardTouched = false;
 
   function resolveGuidedClassification(budgetNum, pmethod) {
     const m = String(pmethod || '公開取得報價');
@@ -1258,11 +1468,76 @@
     return `${prefix}${String(maxSeq + 1).padStart(2, '0')}`;
   }
 
+  function injectRedlinesIntoStages(stages, opts) {
+    if (!Array.isArray(stages) || !stages.length) return stages;
+    const f = opts.flags || {};
+    const isSmall = opts.tier === '小額(15萬以下)';
+    if (isSmall || f.is_maintenance || String(opts.awardMethod || '').includes('共同供應契約')) {
+      return stages;
+    }
+    const stage1 = stages[0];
+    const items = safeJson(stage1.checklist_json, []);
+    const existingTexts = items.map(it => String((it && it.text) || ''));
+    PCC_REDLINES_8.forEach(r => {
+      const codeRe = new RegExp(`\\[${r.code}\\b`);
+      if (!existingTexts.some(txt => codeRe.test(txt))) {
+        items.push({
+          id: `pcc_${r.code.toLowerCase()}`,
+          text: r.text,
+          required: opts.type === '工程' ? r.required : (r.scope === 'ALL_TENDER' ? r.required : false),
+          done: false,
+          doc_no: '',
+          done_date: ''
+        });
+      }
+    });
+    stage1.checklist_json = JSON.stringify(items);
+    return stages;
+  }
+
   function buildFallbackStages(opts) {
     if (typeof buildStandardStages === 'function') {
-      return buildStandardStages(opts);
+      return injectRedlinesIntoStages(buildStandardStages(opts), opts);
     }
     const start = opts.startDate || todayIso();
+    const f = opts.flags || {};
+    if (f.is_maintenance) {
+      const periods = Math.max(1, Math.min(36, parseInt(f.maint_periods, 10) || 4));
+      const baseEnd = opts.endDate || addDaysIso(start, 364);
+      const totalDays = Math.max(periods, (daysDiff(start, baseEnd) || 364) + 1);
+      const stages = [{
+        stage_order: 1,
+        stage_name: opts.tier === '小額(15萬以下)' ? '簽辦動支與逕洽訂約' : '招標決標與契約簽訂',
+        plan_start: addDaysIso(start, -10),
+        plan_end: addDaysIso(start, -1),
+        actual_start: '', actual_end: '', sla_deadline: '', blocker_note: '', status: '進行中',
+        checklist_json: JSON.stringify([
+          { id: 'm_init_1', text: '確認全年度累計總價未規避採購法分批辦理（§14），完成請購／動支簽核', required: true, done: false, doc_no: '', done_date: '' },
+          { id: 'm_init_2', text: '核對報價單／維護契約條款（含保養頻率、叫修時效、零件計價與分期請款條件）', required: true, done: false, doc_no: '', done_date: '' },
+          { id: 'm_init_3', text: '完成契約簽署或下訂通知，確認首期進場保養時間', required: true, done: false, doc_no: '', done_date: '' }
+        ])
+      }];
+      for (let i = 0; i < periods; i++) {
+        const offStart = Math.round((totalDays * i) / periods);
+        const offEnd = i === periods - 1 ? totalDays - 1 : Math.max(offStart, Math.round((totalDays * (i + 1)) / periods) - 1);
+        const pStart = addDaysIso(start, offStart);
+        const pEnd = i === periods - 1 && opts.endDate ? opts.endDate : addDaysIso(start, offEnd);
+        const pNo = i + 1;
+        stages.push({
+          stage_order: pNo + 1,
+          stage_name: `第 ${pNo} 期履約保養與分期核銷`,
+          plan_start: pStart, plan_end: pEnd,
+          actual_start: '', actual_end: '', sla_deadline: pEnd, blocker_note: '', status: '未開始',
+          checklist_json: JSON.stringify([
+            { id: `m_p${pNo}_1`, text: `廠商完成第 ${pNo} 期現場保養／維護作業並留存紀錄表與照片`, required: true, done: false, doc_no: '', done_date: '' },
+            { id: `m_p${pNo}_2`, text: `確認設備運轉正常並核對第 ${pNo} 期發票／收據金額無誤`, required: true, done: false, doc_no: '', done_date: '' },
+            { id: `m_p${pNo}_3`, text: `完成第 ${pNo} 期驗收簽章，並於「💰 分期付款」頁籤登錄主計核銷撥款`, required: true, done: false, doc_no: '', done_date: '' }
+          ])
+        });
+      }
+      return stages;
+    }
+
     const isSmall = opts.tier === '小額(15萬以下)';
     if (isSmall) {
       return [
@@ -1298,7 +1573,7 @@
         }
       ];
     }
-    return [
+    const baseStages = [
       {
         stage_order: 1,
         stage_name: '簽辦請購與招標文件準備',
@@ -1373,6 +1648,7 @@
         ])
       }
     ];
+    return injectRedlinesIntoStages(baseStages, opts);
   }
 
   function openGuidedNewProjectModal(defaultMethod) {
@@ -1382,8 +1658,10 @@
       return;
     }
     _guidedMethodTouched = Boolean(defaultMethod);
+    _guidedAwardTouched = false;
     const fy = new Date().getFullYear() - 1911;
     const initMethod = defaultMethod || (pv2State.trackFilter === 'MICRO' ? '15萬以下逕洽' : '公開取得報價');
+    const initCls = resolveGuidedClassification(0, initMethod);
     const tpls = st.getTable('Templates');
 
     openModal('＋ 新增採購案（招標 vs 小額智慧分流導引）', `
@@ -1407,10 +1685,33 @@
             ].map(([val, lbl]) => `<option value="${val}" ${initMethod === val ? 'selected' : ''}>${lbl}</option>`).join('')}
           </select>
         </div>
+        <div class="field">
+          <label style="font-size:13px;font-weight:700">③ 決標方式（互斥防呆）</label>
+          <select id="pv2-gd-award" style="font-size:13.5px;font-weight:700"
+                  onchange="window.GA_PROJECTS_V2.onGuidedAwardOrPricingChange(true)">
+            ${[
+              ['最低標', '最低標（訂底價・§52-1-1）'],
+              ['評分及格最低標', '評分及格最低標 (JP09・審查不含價格，必訂底價)'],
+              ['取最有利標精神', '取最有利標精神（§49 未達公告公開取得）'],
+              ['最有利標', '適用最有利標 (JP06・§56 須先報上級核准)'],
+              ['逕洽', '逕洽廠商（15萬以下小額）'],
+              ['共同供應契約', '共同供應契約下訂']
+            ].map(([val, lbl]) => `<option value="${val}" ${initCls.awardMethod === val ? 'selected' : ''}>${lbl}</option>`).join('')}
+          </select>
+        </div>
+        <div class="field">
+          <label style="font-size:13px;font-weight:700">④ 底價／計價原則</label>
+          <select id="pv2-gd-pricing" style="font-size:13.5px;font-weight:700"
+                  onchange="window.GA_PROJECTS_V2.onGuidedAwardOrPricingChange(false)">
+            <option value="訂底價" selected>訂底價（依 §46 密封核定底價）</option>
+            <option value="不訂底價／固定價格">不訂底價／固定價格（僅適用最有利標 §56 等法定情形）</option>
+          </select>
+        </div>
       </div>
 
-      <!-- 動態即時分流預告橫幅 -->
+      <!-- 動態即時分流預告橫幅 & 決標互斥攔截橫幅 -->
       <div id="pv2-gd-banner" class="pv2-track-preview"></div>
+      <div id="pv2-gd-award-mutex" style="display:none;padding:10px 12px;border-radius:8px;border:1.5px solid var(--status-danger,#DC2626);background:var(--status-danger-bg,#FEF2F2);color:var(--status-danger,#DC2626);font-size:13.5px;font-weight:700;margin-bottom:10px"></div>
 
       <div class="form-grid">
         <div class="field full">
@@ -1449,22 +1750,52 @@
           <input id="pv2-gd-end" type="date" style="font-size:14px">
         </div>
         <div class="field full">
+          <label style="font-size:13px;font-weight:700">場地／3D 空間代碼（選填；工程施工中將自動鎖場禁借）</label>
+          <input id="pv2-gd-spatial" type="text" list="pv2-gd-spatial-list" placeholder="例：FAC-TRACK、FAC-COURT、BLD-HALL、BLD-KITCHEN" style="font-size:13.5px">
+          <datalist id="pv2-gd-spatial-list">
+            ${SPATIAL_PRESETS.map(([c, lbl]) => `<option value="${escH(c)}">${escH(lbl)}</option>`).join('')}
+          </datalist>
+        </div>
+        <div class="field full">
           <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:13.5px;padding-top:2px">
-            <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer"><input type="checkbox" id="pv2-gd-maint"> 年度分期保養契約</label>
+            <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer">
+              <input type="checkbox" id="pv2-gd-maint" onchange="window.GA_PROJECTS_V2.onGuidedMaintToggle(this.checked)"> 年度分期保養契約
+            </label>
             <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer"><input type="checkbox" id="pv2-gd-grant"> 含上級補助款</label>
             <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer"><input type="checkbox" id="pv2-gd-green"> 涉及綠色採購</label>
             <label style="display:inline-flex;align-items:center;gap:5px;cursor:pointer"><input type="checkbox" id="pv2-gd-prio"> 涉及優先採購</label>
+          </div>
+        </div>
+        <div id="pv2-gd-maint-opts" class="field full" style="display:none">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;border-radius:8px;background:var(--bg-subtle,#FAF6F0);border:1px solid var(--border-subtle,#E7DFD3)">
+            <label for="pv2-gd-periods" style="font-size:13px;font-weight:700;margin:0">分期保養／請款期數：</label>
+            <select id="pv2-gd-periods" style="width:auto;font-size:13.5px;font-weight:700;padding:4px 8px">
+              <option value="4" selected>每季保養／請款（4 期）</option>
+              <option value="6">每雙月保養／請款（6 期）</option>
+              <option value="12">每月保養／請款（12 期）</option>
+              <option value="2">每學期／半年（2 期）</option>
+            </select>
           </div>
         </div>
       </div>
     `, `
       <button type="button" onclick="closeModal()">取消</button>
       <button type="button" class="pv2-btn" onclick="window.GA_PROJECTS_V2.handoffToFullWizard()">進階完整精靈 ↗</button>
-      <button type="button" class="btn-primary" onclick="window.GA_PROJECTS_V2.submitGuidedProject()">✅ 確認建立並展開階段</button>
+      <button type="button" id="pv2-gd-submit-btn" class="btn-primary" onclick="window.GA_PROJECTS_V2.submitGuidedProject()">✅ 確認建立並展開階段</button>
     `);
 
     refreshGuidedPreview();
     setTimeout(() => document.getElementById('pv2-gd-budget')?.focus(), 40);
+  }
+
+  function onGuidedMaintToggle(checked) {
+    const box = document.getElementById('pv2-gd-maint-opts');
+    if (box) box.style.display = checked ? 'block' : 'none';
+  }
+
+  function onGuidedAwardOrPricingChange(isAward) {
+    if (isAward) _guidedAwardTouched = true;
+    refreshGuidedPreview();
   }
 
   function onGuidedBudgetInput(rawVal) {
@@ -1475,11 +1806,27 @@
       else if (num < 1500000) methodEl.value = '公開取得報價';
       else methodEl.value = '公開招標';
     }
+    if (!_guidedAwardTouched && methodEl) {
+      const cls = resolveGuidedClassification(num, methodEl.value);
+      const awEl = document.getElementById('pv2-gd-award');
+      if (awEl && [...awEl.options].some(o => o.value === cls.awardMethod)) {
+        awEl.value = cls.awardMethod;
+      }
+    }
     refreshGuidedPreview();
   }
 
   function onGuidedMethodChange() {
     _guidedMethodTouched = true;
+    if (!_guidedAwardTouched) {
+      const budgetNum = Number(document.getElementById('pv2-gd-budget')?.value) || 0;
+      const pmethod = document.getElementById('pv2-gd-method')?.value || '公開取得報價';
+      const cls = resolveGuidedClassification(budgetNum, pmethod);
+      const awEl = document.getElementById('pv2-gd-award');
+      if (awEl && [...awEl.options].some(o => o.value === cls.awardMethod)) {
+        awEl.value = cls.awardMethod;
+      }
+    }
     refreshGuidedPreview();
   }
 
@@ -1490,11 +1837,31 @@
     const pmethod = document.getElementById('pv2-gd-method')?.value || '公開取得報價';
     const procType = document.getElementById('pv2-gd-type')?.value || '工程';
     const fy = Number(document.getElementById('pv2-gd-fy')?.value) || (new Date().getFullYear() - 1911);
+    const awardVal = document.getElementById('pv2-gd-award')?.value || '';
+    const pricingVal = document.getElementById('pv2-gd-pricing')?.value || '訂底價';
 
     const cls = resolveGuidedClassification(budgetNum, pmethod);
+    const effAward = awardVal || cls.awardMethod;
     const pidEl = document.getElementById('pv2-gd-pid');
     if (pidEl && pidEl.dataset.auto !== '0') {
       pidEl.value = computeNextCasePreview(fy, procType, cls.isMicroTrack);
+    }
+
+    const useCommittee = ['最有利標', '評分及格最低標', '取最有利標精神'].includes(effAward);
+    const mutex = checkAwardMethodMutex(effAward, pricingVal, useCommittee);
+    const mutexBox = document.getElementById('pv2-gd-award-mutex');
+    const submitBtn = document.getElementById('pv2-gd-submit-btn');
+    if (mutexBox) {
+      if (mutex.conflict) {
+        mutexBox.style.display = 'block';
+        mutexBox.textContent = mutex.message;
+      } else {
+        mutexBox.style.display = 'none';
+        mutexBox.textContent = '';
+      }
+    }
+    if (submitBtn) {
+      submitBtn.disabled = Boolean(mutex.conflict);
     }
 
     if (cls.overSmallLimitWarn) {
@@ -1524,7 +1891,7 @@
           此案將歸入：🏛️ 上網招標履約（15萬以上）
         </div>
         <div style="font-size:13px;color:var(--text-secondary,#44403C);margin-top:4px">
-          配賦正式 XP 標案案號（級距：${escH(cls.tier)}・${escH(pmethod)}），建立後自動展開採購法各階段檢核清單與法定死線控管。
+          配賦正式 XP 標案案號（級距：${escH(cls.tier)}・${escH(pmethod)}・決標：${escH(effAward)}），建立後自動展開採購法各階段檢核清單、114-115 工程會 8 大紅線與法定死線控管。
         </div>
       `;
     }
@@ -1536,7 +1903,11 @@
     const nameVal = document.getElementById('pv2-gd-name')?.value || '';
     const typeVal = document.getElementById('pv2-gd-type')?.value || '工程';
     const tplVal = document.getElementById('pv2-gd-tpl')?.value || '';
+    const awardVal = document.getElementById('pv2-gd-award')?.value || '';
+    const isMaint = Boolean(document.getElementById('pv2-gd-maint')?.checked);
+    const periodsVal = document.getElementById('pv2-gd-periods')?.value || '4';
     const cls = resolveGuidedClassification(Number(budgetVal) || 0, pmethod);
+    const effAward = awardVal || cls.awardMethod;
 
     if (typeof closeModal === 'function') closeModal();
     if (typeof openProjectWizard === 'function') {
@@ -1546,10 +1917,17 @@
         const tEl = document.getElementById('wiz-tier');
         const tyEl = document.getElementById('wiz-type');
         const awEl = document.getElementById('wiz-award');
+        const mEl = document.getElementById('flg-maint');
+        const mfEl = document.getElementById('maint-freq');
         if (bEl && budgetVal) bEl.value = budgetVal;
         if (tyEl) tyEl.value = typeVal;
         if (tEl) tEl.value = cls.tier;
-        if (awEl && [...awEl.options].some(o => o.value === cls.awardMethod)) awEl.value = cls.awardMethod;
+        if (awEl && [...awEl.options].some(o => o.value === effAward)) awEl.value = effAward;
+        if (mEl && isMaint) {
+          mEl.checked = true;
+          if (mfEl && [...mfEl.options].some(o => o.value === periodsVal)) mfEl.value = periodsVal;
+          if (typeof toggleMaintOptionsUI === 'function') toggleMaintOptionsUI();
+        }
         if (typeof refreshWizardProjectId === 'function') refreshWizardProjectId(true);
       }, 40);
     }
@@ -1559,152 +1937,169 @@
     if (pv2State._submittingGuided) return;
     pv2State._submittingGuided = true;
     try {
-    const st = getStore();
-    if (!st) return;
-    const name = String(document.getElementById('pv2-gd-name')?.value || '').trim();
-    if (!name) {
-      if (typeof toast === 'function') toast('請填寫標案／契約名稱');
-      document.getElementById('pv2-gd-name')?.focus();
-      return;
-    }
-
-    const budgetNum = Math.max(0, Number(document.getElementById('pv2-gd-budget')?.value) || 0);
-    const pmethod = document.getElementById('pv2-gd-method')?.value || '公開取得報價';
-    const procType = document.getElementById('pv2-gd-type')?.value || '工程';
-    const tplId = document.getElementById('pv2-gd-tpl')?.value || '';
-    const fy = Number(document.getElementById('pv2-gd-fy')?.value) || (new Date().getFullYear() - 1911);
-    const startDate = document.getElementById('pv2-gd-start')?.value || todayIso();
-    const endDate = document.getElementById('pv2-gd-end')?.value || '';
-    const cls = resolveGuidedClassification(budgetNum, pmethod);
-
-    const rawPid = String(document.getElementById('pv2-gd-pid')?.value || '').trim().toUpperCase();
-    const projectId = rawPid || computeNextCasePreview(fy, procType, cls.isMicroTrack);
-
-    const existing = st.getTable('Projects');
-    if (existing.some(p => String(p.project_id || '').toUpperCase() === projectId)) {
-      if (typeof toast === 'function') toast(`⚠️ 案號 ${projectId} 已存在，請調整預配案號`);
-      return;
-    }
-
-    const flags = {
-      proc_track: cls.procTrack,
-      is_maintenance: Boolean(document.getElementById('pv2-gd-maint')?.checked),
-      has_grant: Boolean(document.getElementById('pv2-gd-grant')?.checked),
-      is_green: Boolean(document.getElementById('pv2-gd-green')?.checked),
-      is_priority: Boolean(document.getElementById('pv2-gd-prio')?.checked),
-      use_committee: cls.awardMethod === '最有利標' || cls.awardMethod === '取最有利標精神',
-      paid_amount: 0
-    };
-
-    const engCat = procType === '工程' ? '一般公共工程' : '不適用';
-    const projRec = {
-      project_id: projectId,
-      fiscal_year: fy,
-      project_name: name,
-      procurement_type: procType,
-      procurement_method: pmethod,
-      threshold_tier: cls.tier,
-      award_method: cls.awardMethod,
-      supervision_mode: procType === '工程' ? '委外監造' : '不適用',
-      engineering_category: engCat,
-      funding_source: flags.has_grant ? '上級補助款' : '校內預算',
-      grant_deadline: '',
-      flags_json: JSON.stringify(flags),
-      budget_amount: budgetNum,
-      award_amount: '',
-      paid_amount: 0,
-      vendor_name: '',
-      vendor_contact: '',
-      designer_contact: '',
-      supervisor_contact: '',
-      duration_type: '日曆天',
-      duration_days: '',
-      start_date: tplId ? '' : startDate,
-      orig_end_date: endDate,
-      actual_completion_date: '',
-      acceptance_date: '',
-      retention_rate: procType === '工程' ? 0.05 : 0,
-      warranty_years: procType === '勞務' ? 0 : 1,
-      warranty_end_date: '',
-      status: '籌備中',
-      source_template_id: tplId,
-      drive_folder_url: '',
-      is_deleted: false
-    };
-
-    let stageDefs = [];
-    if (tplId) {
-      const tpl = st.getTable('Templates').find(t => String(t.template_id) === String(tplId));
-      const offsets = safeJson(tpl && tpl.stages_offset_json, []);
-      stageDefs = offsets.map((s, idx) => ({
-        stage_order: s.order || idx + 1,
-        stage_name: s.name,
-        plan_start: shiftToWorkday(addDaysIso(startDate, Number(s.offset_start || 0))),
-        plan_end: shiftToWorkday(addDaysIso(startDate, Number(s.offset_end || 0))),
-        actual_start: idx === 0 ? startDate : '',
-        actual_end: '',
-        sla_deadline: '',
-        blocker_note: '',
-        status: idx === 0 ? '進行中' : '未開始',
-        checklist_json: JSON.stringify((s.checklist || []).map((c, j) => ({
-          id: c.id || `chk_${idx + 1}_${j + 1}`,
-          text: c.text,
-          required: Boolean(c.required),
-          done: false,
-          doc_no: '',
-          done_date: ''
-        })))
-      }));
-    }
-    if (!stageDefs.length) {
-      stageDefs = buildFallbackStages({
-        tier: cls.tier,
-        type: procType,
-        awardMethod: cls.awardMethod,
-        flags,
-        startDate,
-        endDate,
-        engCat
-      });
-    }
-
-    // 產生不衝突的 task_id 序列
-    let maxTaskSeq = 0;
-    st.getTable('Project_Tasks').forEach(t => {
-      const m = String(t.task_id || '').match(/(\d+)$/);
-      if (m) maxTaskSeq = Math.max(maxTaskSeq, parseInt(m[1], 10));
-    });
-
-    if (typeof closeModal === 'function') closeModal();
-
-    pv2State.trackFilter = cls.procTrack;
-    pv2State.postFilter = '';
-    pv2State.activeProjectId = projectId;
-    pv2State._lastExtProjectId = projectId;
-    st.setSelectedProjectId(projectId);
-
-    await st.upsert('Projects', projRec, 'project_id', { silent: true });
-    const createdTaskIds = [];
-    for (let i = 0; i < stageDefs.length; i++) {
-      const tid = `TSK-${String(maxTaskSeq + i + 1).padStart(4, '0')}`;
-      createdTaskIds.push(tid);
-      const tRec = Object.assign({
-        task_id: tid,
-        project_id: projectId,
-        planned_end: stageDefs[i].plan_end || '',
-        actual_date: stageDefs[i].actual_end || '',
-        note: stageDefs[i].blocker_note || '',
-        is_deleted: false
-      }, stageDefs[i]);
-      await st.upsert('Project_Tasks', tRec, 'task_id', { silent: i < stageDefs.length - 1 });
-    }
-
-    st.pushUndo(`已建立${cls.isMicroTrack ? '小額契約' : '招標標案'}「${smart(name).cleanTitle}」`, async () => {
-      for (const tid of createdTaskIds) {
-        await st.softDelete('Project_Tasks', tid, 'task_id', tid);
+      const st = getStore();
+      if (!st) return;
+      const name = String(document.getElementById('pv2-gd-name')?.value || '').trim();
+      if (!name) {
+        if (typeof toast === 'function') toast('請填寫標案／契約名稱');
+        document.getElementById('pv2-gd-name')?.focus?.();
+        return;
       }
-      await st.softDelete('Projects', projectId, 'project_id', name);
-    });
+
+      const budgetNum = Math.max(0, Number(document.getElementById('pv2-gd-budget')?.value) || 0);
+      const pmethod = document.getElementById('pv2-gd-method')?.value || '公開取得報價';
+      const procType = document.getElementById('pv2-gd-type')?.value || '工程';
+      const tplId = document.getElementById('pv2-gd-tpl')?.value || '';
+      const fy = Number(document.getElementById('pv2-gd-fy')?.value) || (new Date().getFullYear() - 1911);
+      const startDate = document.getElementById('pv2-gd-start')?.value || todayIso();
+      const endDate = document.getElementById('pv2-gd-end')?.value || '';
+      const cls = resolveGuidedClassification(budgetNum, pmethod);
+      const awardMethod = document.getElementById('pv2-gd-award')?.value || cls.awardMethod;
+      const pricingMode = document.getElementById('pv2-gd-pricing')?.value || '訂底價';
+      const useCommittee = ['最有利標', '評分及格最低標', '取最有利標精神'].includes(awardMethod);
+
+      const mutex = checkAwardMethodMutex(awardMethod, pricingMode, useCommittee);
+      if (mutex.conflict) {
+        if (typeof toast === 'function') toast(mutex.message);
+        document.getElementById('pv2-gd-award')?.focus?.();
+        return;
+      }
+
+      const rawPid = String(document.getElementById('pv2-gd-pid')?.value || '').trim().toUpperCase();
+      const projectId = rawPid || computeNextCasePreview(fy, procType, cls.isMicroTrack);
+
+      const existing = st.getTable('Projects');
+      if (existing.some(p => String(p.project_id || '').toUpperCase() === projectId)) {
+        if (typeof toast === 'function') toast(`⚠️ 案號 ${projectId} 已存在，請調整預配案號`);
+        return;
+      }
+
+      const isMaint = Boolean(document.getElementById('pv2-gd-maint')?.checked);
+      const maintPeriods = isMaint
+        ? Math.max(1, Math.min(36, parseInt(document.getElementById('pv2-gd-periods')?.value || '4', 10) || 4))
+        : 0;
+      const spatialCode = String(document.getElementById('pv2-gd-spatial')?.value || '').trim().toUpperCase();
+
+      const flags = {
+        proc_track: cls.procTrack,
+        is_maintenance: isMaint,
+        has_grant: Boolean(document.getElementById('pv2-gd-grant')?.checked),
+        is_green: Boolean(document.getElementById('pv2-gd-green')?.checked),
+        is_priority: Boolean(document.getElementById('pv2-gd-prio')?.checked),
+        use_committee: useCommittee,
+        pricing_mode: pricingMode,
+        paid_amount: 0
+      };
+      if (isMaint) flags.maint_periods = maintPeriods;
+      if (spatialCode) flags.spatial_code = spatialCode;
+
+      const engCat = procType === '工程' ? '一般公共工程' : '不適用';
+      let stageDefs = [];
+      if (tplId) {
+        const tpl = st.getTable('Templates').find(t => String(t.template_id) === String(tplId));
+        const offsets = safeJson(tpl && tpl.stages_offset_json, []);
+        stageDefs = offsets.map((s, idx) => ({
+          stage_order: s.order || idx + 1,
+          stage_name: s.name,
+          plan_start: shiftToWorkday(addDaysIso(startDate, Number(s.offset_start || 0))),
+          plan_end: shiftToWorkday(addDaysIso(startDate, Number(s.offset_end || 0))),
+          actual_start: idx === 0 ? startDate : '',
+          actual_end: '',
+          sla_deadline: '',
+          blocker_note: '',
+          status: idx === 0 ? '進行中' : '未開始',
+          checklist_json: JSON.stringify((s.checklist || []).map((c, j) => ({
+            id: c.id || `chk_${idx + 1}_${j + 1}`,
+            text: c.text,
+            required: Boolean(c.required),
+            done: false,
+            doc_no: '',
+            done_date: ''
+          })))
+        }));
+      }
+      if (!stageDefs.length) {
+        stageDefs = buildFallbackStages({
+          tier: cls.tier,
+          type: procType,
+          awardMethod,
+          flags,
+          startDate,
+          endDate,
+          engCat
+        });
+      }
+
+      const resolvedEndDate = endDate || (isMaint && stageDefs.length ? stageDefs[stageDefs.length - 1].plan_end : '');
+      const projRec = {
+        project_id: projectId,
+        fiscal_year: fy,
+        project_name: name,
+        procurement_type: procType,
+        procurement_method: pmethod,
+        threshold_tier: cls.tier,
+        award_method: awardMethod,
+        supervision_mode: procType === '工程' ? '委外監造' : '不適用',
+        engineering_category: engCat,
+        funding_source: flags.has_grant ? '上級補助款' : '校內預算',
+        grant_deadline: '',
+        spatial_code: spatialCode,
+        flags_json: JSON.stringify(flags),
+        budget_amount: budgetNum,
+        award_amount: '',
+        paid_amount: 0,
+        vendor_name: '',
+        vendor_contact: '',
+        designer_contact: '',
+        supervisor_contact: '',
+        duration_type: '日曆天',
+        duration_days: '',
+        start_date: tplId ? '' : startDate,
+        orig_end_date: resolvedEndDate,
+        actual_completion_date: '',
+        acceptance_date: '',
+        retention_rate: isMaint ? 0 : (procType === '工程' ? 0.05 : 0),
+        warranty_years: procType === '勞務' ? 0 : 1,
+        warranty_end_date: '',
+        status: '籌備中',
+        source_template_id: tplId,
+        drive_folder_url: '',
+        is_deleted: false
+      };
+
+      // 產生不衝突的 task_id 序列（掃描含軟刪除之原始 Project_Tasks）
+      const maxTaskSeq = getMaxTaskSeq(st);
+
+      if (typeof closeModal === 'function') closeModal();
+
+      pv2State.trackFilter = cls.procTrack;
+      pv2State.postFilter = '';
+      pv2State.activeProjectId = projectId;
+      pv2State._lastExtProjectId = projectId;
+      st.setSelectedProjectId(projectId);
+
+      await st.upsert('Projects', projRec, 'project_id', { silent: true });
+      const createdTaskIds = [];
+      for (let i = 0; i < stageDefs.length; i++) {
+        const tid = `TSK-${String(maxTaskSeq + i + 1).padStart(4, '0')}`;
+        createdTaskIds.push(tid);
+        const tRec = Object.assign({
+          task_id: tid,
+          project_id: projectId,
+          planned_end: stageDefs[i].plan_end || '',
+          actual_date: stageDefs[i].actual_end || '',
+          note: stageDefs[i].blocker_note || '',
+          is_deleted: false
+        }, stageDefs[i]);
+        await st.upsert('Project_Tasks', tRec, 'task_id', { silent: i < stageDefs.length - 1 });
+      }
+
+      st.pushUndo(`已建立${cls.isMicroTrack ? '小額契約' : '招標標案'}「${smart(name).cleanTitle}」`, async () => {
+        for (const tid of createdTaskIds) {
+          await st.softDelete('Project_Tasks', tid, 'task_id', tid);
+        }
+        await st.softDelete('Projects', projectId, 'project_id', name);
+      });
     } finally {
       pv2State._submittingGuided = false;
     }
@@ -1715,8 +2110,274 @@
   };
 
   // --------------------------------------------------------------------------
-  // 7. 階段、檢核與已付金額之「原地零跳窗編輯 + 8 秒 Undo」控制器
+  // 7. 階段、檢核、已付金額、母子連動喚醒、8 紅線與法定 SLA 控制器
   // --------------------------------------------------------------------------
+  async function maybeWakeLinkedChildProject(st, prevTask, nextTask) {
+    if (!st || !prevTask || !nextTask) return null;
+    if (prevTask.status === '已完成' || nextTask.status !== '已完成') return null;
+    if (!/交付核定預算書圖|核定預算書圖/.test(String(nextTask.stage_name || ''))) return null;
+
+    const allProjects = st.getTable('Projects');
+    const mother = allProjects.find(x => String(x.project_id) === String(nextTask.project_id));
+    if (!mother) return null;
+    const mFlg = safeJson(mother.flags_json, {});
+    const childId = String(mFlg.linked_project_id || '').trim();
+    if (!childId) return null;
+
+    const child = allProjects.find(x => String(x.project_id) === childId);
+    if (!child || ['已結案', '廢標撤案'].includes(child.status)) return null;
+
+    const childTasks = getTasksForProject(child.project_id);
+    const announceTask = childTasks.find(ct => /上網公告/.test(String(ct.stage_name || '')) && ct.status === '未開始');
+    if (!announceTask) return null;
+
+    const prevChildTask = cloneDeep(announceTask);
+    const prevChildProj = cloneDeep(child);
+    const tdy = todayIso();
+
+    const updatedChildTask = Object.assign({}, announceTask, {
+      status: '進行中',
+      actual_start: announceTask.actual_start || tdy
+    });
+    const childFlg = Object.assign({}, safeJson(child.flags_json, {}), {
+      woken_by_mother: {
+        mother_id: mother.project_id,
+        mother_name: mother.project_name,
+        woken_at: tdy,
+        stage_name: announceTask.stage_name
+      }
+    });
+    const updatedChildProj = Object.assign({}, child, {
+      flags_json: JSON.stringify(childFlg)
+    });
+
+    await st.upsert('Project_Tasks', updatedChildTask, 'task_id', { silent: true });
+    await st.upsert('Projects', updatedChildProj, 'project_id', { silent: true });
+    if (typeof toast === 'function') {
+      toast(`🔔 母案「${smart(mother.project_name).cleanTitle}」核定書圖完成，已自動喚醒子案「${smart(child.project_name).cleanTitle}」之「${announceTask.stage_name}」階段！`);
+    }
+    return { prevChildTask, prevChildProj };
+  }
+
+  async function togglePccRedline(projectId, code, checked) {
+    const st = getStore();
+    if (!st || !code) return;
+    const p = st.getTable('Projects').find(x => String(x.project_id) === String(projectId));
+    if (!p) return;
+
+    const prevSnap = JSON.parse(JSON.stringify(p));
+    const flg = Object.assign({}, safeJson(p.flags_json, {}));
+    const curMap = Object.assign({}, (flg.pcc_redlines && typeof flg.pcc_redlines === 'object') ? flg.pcc_redlines : {});
+    curMap[code] = Boolean(checked);
+    flg.pcc_redlines = curMap;
+    const updated = Object.assign({}, p, { flags_json: JSON.stringify(flg) });
+
+    await st.upsert('Projects', updated, 'project_id');
+    st.pushUndo(`已${checked ? '確認' : '取消'}紅線檢核 [${code}]`, async () => {
+      await st.upsert('Projects', prevSnap, 'project_id');
+    });
+  }
+
+  async function syncRedlinesToTaskChecklist(taskId, projectId) {
+    const st = getStore();
+    if (!st) return;
+    const t = st.getTable('Project_Tasks').find(x => String(x.task_id) === String(taskId));
+    const p = st.getTable('Projects').find(x => String(x.project_id) === String(projectId));
+    if (!t || !p) return;
+
+    const prevSnap = JSON.parse(JSON.stringify(t));
+    const flg = safeJson(p.flags_json, {});
+    const redlineState = (flg && flg.pcc_redlines && typeof flg.pcc_redlines === 'object') ? flg.pcc_redlines : {};
+    const items = cloneDeep(safeJson(t.checklist_json, []));
+    const tdy = todayIso();
+    let added = 0;
+
+    PCC_REDLINES_8.forEach(r => {
+      const codeRe = new RegExp(`\\[${r.code}\\b`);
+      const existing = items.find(it => it && codeRe.test(String(it.text || '')));
+      if (!existing) {
+        items.push({
+          id: `pcc_${r.code.toLowerCase()}`,
+          text: r.text,
+          required: p.procurement_type === '工程' ? r.required : (r.scope === 'ALL_TENDER' ? r.required : false),
+          done: Boolean(redlineState[r.code]),
+          doc_no: '',
+          done_date: redlineState[r.code] ? tdy : ''
+        });
+        added++;
+      } else if (redlineState[r.code] && !existing.done) {
+        existing.done = true;
+        if (!existing.done_date) existing.done_date = tdy;
+      }
+    });
+
+    const updated = Object.assign({}, t, { checklist_json: JSON.stringify(items) });
+    await st.upsert('Project_Tasks', updated, 'task_id');
+    if (added > 0) {
+      st.pushUndo(`已補寫 ${added} 項工程會紅線檢核至階段清單`, async () => {
+        await st.upsert('Project_Tasks', prevSnap, 'task_id');
+      });
+    } else if (typeof toast === 'function') {
+      toast('本階段已包含全部 8 項工程會紅線檢核');
+    }
+  }
+
+  async function applyStatutorySlaToTasks(projectId, opts = {}) {
+    const st = getStore();
+    if (!st) return 0;
+    const p = st.getTable('Projects').find(x => String(x.project_id) === String(projectId));
+    if (!p) return 0;
+
+    const slaMap = computeStatutorySlaMap(p);
+    if (!slaMap.items.length) {
+      if (!opts.silent && typeof toast === 'function') toast('請先設定決標日、實際竣工日或驗收合格日再推算法定死線');
+      return 0;
+    }
+
+    const tasks = getTasksForProject(projectId);
+    const changedPairs = [];
+
+    tasks.forEach(t => {
+      if (!opts.overwrite && String(t.sla_deadline || '').trim()) return;
+      const sn = String(t.stage_name || '');
+      let matchedSla = '';
+
+      if (/開標|決標公告|決標與訂約|決標簽核|決標/.test(sn) && !/履約|施工|驗收/.test(sn)) {
+        matchedSla = slaMap.award_pub;
+      } else if (/初驗/.test(sn)) {
+        matchedSla = slaMap.has_prelim_acceptance ? slaMap.prelim_accept : slaMap.formal_accept;
+      } else if (/結算驗收證明|核銷歸檔|保固移交/.test(sn)) {
+        matchedSla = slaMap.accept_cert;
+      } else if (/驗收/.test(sn)) {
+        if (slaMap.accept_cert && /核銷|請款|證明/.test(sn)) matchedSla = slaMap.accept_cert;
+        else matchedSla = slaMap.formal_accept || slaMap.accept_cert;
+      } else if (/竣工確認|確認竣工|竣工報告|履約管理與查驗|施工.*控管/.test(sn)) {
+        matchedSla = slaMap.confirm_done;
+      }
+
+      if (matchedSla && matchedSla !== String(t.sla_deadline || '').slice(0, 10)) {
+        changedPairs.push({
+          prev: cloneDeep(t),
+          next: Object.assign({}, t, { sla_deadline: matchedSla })
+        });
+      }
+    });
+
+    if (!changedPairs.length) {
+      if (!opts.silent && typeof toast === 'function') toast('目前無空白的對應階段死線需要補入');
+      return 0;
+    }
+
+    for (let i = 0; i < changedPairs.length; i++) {
+      const silentThis = Boolean(opts.silent) || i < changedPairs.length - 1;
+      await st.upsert('Project_Tasks', changedPairs[i].next, 'task_id', { silent: silentThis });
+    }
+
+    if (!opts.noUndo) {
+      st.pushUndo(`已套用 ${changedPairs.length} 項法定 SLA 死線`, async () => {
+        for (let i = 0; i < changedPairs.length; i++) {
+          await st.upsert('Project_Tasks', changedPairs[i].prev, 'task_id', { silent: i < changedPairs.length - 1 });
+        }
+      });
+    }
+    return changedPairs.length;
+  }
+
+  function openProjectMetaModal(projectId) {
+    const st = getStore();
+    if (!st || typeof openModal !== 'function') return;
+    const p = st.getTable('Projects').find(x => String(x.project_id) === String(projectId));
+    if (!p) return;
+    const flg = safeJson(p.flags_json, {});
+    const spatialCode = String(p.spatial_code || flg.spatial_code || '');
+    const awardDate = String(p.award_date || flg.award_date || '');
+    const hasPrelim = flg.has_prelim_acceptance !== undefined
+      ? Boolean(flg.has_prelim_acceptance)
+      : (p.has_prelim_acceptance !== undefined ? Boolean(p.has_prelim_acceptance) : (p.procurement_type === '工程' || p.threshold_tier === '公開(150萬以上)'));
+
+    openModal('📍 空間鎖場代碼與法定 SLA 關鍵日期', `
+      <div class="legal-hint" style="margin-bottom:10px">
+        設定「空間代碼」後，工程狀態為「施工中」時場地看板將自動標記 🚧 施工鎖場禁借；填入決標日／竣工日／驗收日後，儲存即自動填入階段空白法定死線（§84、§92、§93/§94、§101）。
+      </div>
+      <div class="form-grid">
+        <div class="field">
+          <label>案件狀態</label>
+          <select id="pv2-meta-status">
+            ${['籌備中', '招標中', '施工中', '履約中', '驗收中', '保固追蹤中', '已結案', '廢標撤案'].map(s => `<option value="${s}" ${p.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+          </select>
+        </div>
+        <div class="field">
+          <label>場地／3D 空間代碼 (spatial_code)</label>
+          <input id="pv2-meta-spatial" type="text" list="pv2-spatial-datalist" value="${escH(spatialCode)}" placeholder="例：FAC-TRACK、FAC-COURT、BLD-HALL">
+          <datalist id="pv2-spatial-datalist">
+            ${SPATIAL_PRESETS.map(([c, lbl]) => `<option value="${escH(c)}">${escH(lbl)}</option>`).join('')}
+          </datalist>
+        </div>
+        <div class="field">
+          <label>決標日期（§84 決標+30日公告）</label>
+          <input id="pv2-meta-award-date" type="date" value="${escH(awardDate)}">
+        </div>
+        <div class="field">
+          <label>實際竣工日（§92 確認+7日／初驗+30日）</label>
+          <input id="pv2-meta-comp-date" type="date" value="${escH(p.actual_completion_date || '')}">
+        </div>
+        <div class="field">
+          <label>驗收合格日（§101 證明書+15日）</label>
+          <input id="pv2-meta-acc-date" type="date" value="${escH(p.acceptance_date || '')}">
+        </div>
+        <div class="field">
+          <label>初驗程序（決定 §93 vs §94 算法）</label>
+          <select id="pv2-meta-prelim">
+            <option value="1" ${hasPrelim ? 'selected' : ''}>含初驗（+30日初驗 / +20日正式驗收）</option>
+            <option value="0" ${!hasPrelim ? 'selected' : ''}>無初驗（+30日直接正式驗收）</option>
+          </select>
+        </div>
+      </div>
+    `, `
+      <button type="button" onclick="closeModal()">取消</button>
+      <button type="button" class="btn-primary" onclick="window.GA_PROJECTS_V2.saveProjectMetaModal('${escH(projectId)}')">💾 儲存並自動推算死線</button>
+    `);
+  }
+
+  async function saveProjectMetaModal(projectId) {
+    const st = getStore();
+    if (!st) return;
+    const p = st.getTable('Projects').find(x => String(x.project_id) === String(projectId));
+    if (!p) return;
+
+    const prevSnap = JSON.parse(JSON.stringify(p));
+    const status = document.getElementById('pv2-meta-status')?.value || p.status;
+    const spatialCode = (document.getElementById('pv2-meta-spatial')?.value || '').trim().toUpperCase();
+    const awardDate = document.getElementById('pv2-meta-award-date')?.value || '';
+    const compDate = document.getElementById('pv2-meta-comp-date')?.value || '';
+    const accDate = document.getElementById('pv2-meta-acc-date')?.value || '';
+    const hasPrelim = document.getElementById('pv2-meta-prelim')?.value !== '0';
+
+    const flg = Object.assign({}, safeJson(p.flags_json, {}), { has_prelim_acceptance: hasPrelim });
+    if (spatialCode) flg.spatial_code = spatialCode;
+    else delete flg.spatial_code;
+    if (awardDate) flg.award_date = awardDate;
+    else delete flg.award_date;
+
+    const updated = Object.assign({}, p, {
+      status,
+      spatial_code: spatialCode,
+      award_date: awardDate,
+      actual_completion_date: compDate,
+      acceptance_date: accDate,
+      has_prelim_acceptance: hasPrelim,
+      flags_json: JSON.stringify(flg)
+    });
+
+    if (typeof closeModal === 'function') closeModal();
+    await st.upsert('Projects', updated, 'project_id', { silent: true });
+    const slaCnt = await applyStatutorySlaToTasks(projectId, { silent: true, noUndo: true });
+    st.notifyChange();
+    st.pushUndo(`已更新空間／關鍵日期${slaCnt ? `並套用 ${slaCnt} 項死線` : ''}`, async () => {
+      await st.upsert('Projects', prevSnap, 'project_id');
+    });
+  }
+
   async function toggleStageComplete(taskId, triggerBtn) {
     const st = getStore();
     if (!st) return;
@@ -1747,11 +2408,16 @@
       }
     }
 
-    await st.upsert('Project_Tasks', updated, 'task_id');
+    await st.upsert('Project_Tasks', updated, 'task_id', { silent: markingDone });
+    const wakeInfo = markingDone ? await maybeWakeLinkedChildProject(st, prevSnap, updated) : null;
+    if (markingDone) st.notifyChange();
+
     st.pushUndo(
       markingDone ? `已完成階段「${t.stage_name}」（帶入今日 ${roc(tdy)}）` : `已將「${t.stage_name}」改回進行中`,
       async () => {
         pv2State.expandedStageByProj[t.project_id] = taskId;
+        if (wakeInfo && wakeInfo.prevChildTask) await st.upsert('Project_Tasks', wakeInfo.prevChildTask, 'task_id', { silent: true });
+        if (wakeInfo && wakeInfo.prevChildProj) await st.upsert('Projects', wakeInfo.prevChildProj, 'project_id', { silent: true });
         await st.upsert('Project_Tasks', prevSnap, 'task_id');
       }
     );
@@ -1801,8 +2467,14 @@
     }
 
     if (!updated) return;
-    await st.upsert('Project_Tasks', updated, 'task_id');
+    const transitionedDone = prevSnap.status !== '已完成' && updated.status === '已完成';
+    await st.upsert('Project_Tasks', updated, 'task_id', { silent: transitionedDone });
+    const wakeInfo = transitionedDone ? await maybeWakeLinkedChildProject(st, prevSnap, updated) : null;
+    if (transitionedDone) st.notifyChange();
+
     st.pushUndo(undoMsg, async () => {
+      if (wakeInfo && wakeInfo.prevChildTask) await st.upsert('Project_Tasks', wakeInfo.prevChildTask, 'task_id', { silent: true });
+      if (wakeInfo && wakeInfo.prevChildProj) await st.upsert('Projects', wakeInfo.prevChildProj, 'project_id', { silent: true });
       await st.upsert('Project_Tasks', prevSnap, 'task_id');
     });
   }
@@ -1848,9 +2520,15 @@
       actual_date: nextActualEnd
     });
 
-    await st.upsert('Project_Tasks', updated, 'task_id');
+    const transitionedDone = prevSnap.status !== '已完成' && updated.status === '已完成';
+    await st.upsert('Project_Tasks', updated, 'task_id', { silent: transitionedDone });
+    const wakeInfo = transitionedDone ? await maybeWakeLinkedChildProject(st, prevSnap, updated) : null;
+    if (transitionedDone) st.notifyChange();
+
     const shortTxt = String(items[idx].text || '').slice(0, 18);
     st.pushUndo(`${checked ? '已勾選' : '已取消勾選'}「${shortTxt}」`, async () => {
+      if (wakeInfo && wakeInfo.prevChildTask) await st.upsert('Project_Tasks', wakeInfo.prevChildTask, 'task_id', { silent: true });
+      if (wakeInfo && wakeInfo.prevChildProj) await st.upsert('Projects', wakeInfo.prevChildProj, 'project_id', { silent: true });
       await st.upsert('Project_Tasks', prevSnap, 'task_id');
     });
   }
@@ -1969,27 +2647,63 @@
     }
     const p = st.getTable('Projects').find(x => String(x.project_id) === String(projectId));
     if (!p) return;
-    const prevName = p.project_name;
-    const prevFy = p.fiscal_year;
+
+    const prevSnap = JSON.parse(JSON.stringify(p));
+    const prevName = String(p.project_name || '');
     pv2State.inlineEditKey = '';
     if (nextName === prevName) {
-      if (container) renderView(container);
+      if (typeof toast === 'function') toast('名稱未變更');
       return;
     }
-    p.project_name = nextName;
-    const fyMatch = nextName.match(/^(\d{3})\s*年度?/);
-    if (fyMatch) p.fiscal_year = Number(fyMatch[1]);
-    p.updated_at = typeof nowStr === 'function' ? nowStr() : new Date().toISOString();
-    await st.upsert('Projects', p, 'project_id');
-    st.pushUndo(`已更名為「${smart(p.project_name).cleanTitle}」`, async () => {
-      p.project_name = prevName;
-      p.fiscal_year = prevFy;
-      p.updated_at = typeof nowStr === 'function' ? nowStr() : new Date().toISOString();
-      await st.upsert('Projects', p, 'project_id');
-      if (typeof renderCurrentView === 'function') renderCurrentView();
+
+    const updated = Object.assign({}, p, {
+      project_name: nextName,
+      updated_at: typeof nowStr === 'function' ? nowStr() : new Date().toISOString()
     });
-    if (container) renderView(container);
-    else if (typeof renderCurrentView === 'function') renderCurrentView();
+    const prevFyMatch = prevName.match(/^(\d{3})\s*年度?/);
+    const fyMatch = nextName.match(/^(\d{3})\s*年度?/);
+    if (fyMatch) {
+      updated.fiscal_year = Number(fyMatch[1]);
+    } else if (prevFyMatch && Number(p.fiscal_year) === Number(prevFyMatch[1])) {
+      const startY = String(p.start_date || '').match(/^(\d{4})-/);
+      updated.fiscal_year = startY ? (Number(startY[1]) - 1911) : '';
+    }
+
+    // 若原本搜尋字詞會因改名而過濾掉此案件，主動清空搜尋條件避免畫面消失
+    if (pv2State.searchQuery.trim()) {
+      const q = pv2State.searchQuery.trim().toLowerCase();
+      const caseNo = typeof formatProjectCaseNo === 'function' ? formatProjectCaseNo(updated) : updated.project_id;
+      const hay = `${updated.project_name || ''} ${updated.project_id || ''} ${caseNo || ''} ${updated.vendor_name || ''} ${updated.procurement_type || ''}`.toLowerCase();
+      if (!hay.includes(q)) {
+        pv2State.searchQuery = '';
+      }
+    }
+
+    pv2State.activeProjectId = projectId;
+    pv2State._lastExtProjectId = projectId;
+    st.setSelectedProjectId(projectId);
+
+    await st.upsert('Projects', updated, 'project_id', { silent: true });
+    st.pushUndo(`已更名為「${smart(updated.project_name).cleanTitle}」`, async () => {
+      await st.upsert('Projects', prevSnap, 'project_id');
+    });
+
+    const mainEl = typeof document !== 'undefined' ? document.getElementById('main-view') : null;
+    const targetContainer = (container && container.isConnected)
+      ? container
+      : (pv2State.lastContainer && pv2State.lastContainer.isConnected)
+        ? pv2State.lastContainer
+        : (container && container.isConnected !== false && !mainEl)
+          ? container
+          : mainEl;
+    if (targetContainer) {
+      renderView(targetContainer);
+      if (window.GA_CORE && typeof window.GA_CORE.runRenderHooks === 'function') {
+        window.GA_CORE.runRenderHooks('after', st.getCurrentTab ? st.getCurrentTab() : 'projects');
+      }
+    } else if (typeof renderCurrentView === 'function') {
+      renderCurrentView();
+    }
   }
 
   window.pv2OpenRenameModal = function(projectId) {
@@ -2438,6 +3152,24 @@
       pv2State.expandedStageByProj[p.project_id] = activeTaskId;
     }
 
+    const flg = safeJson(p.flags_json, {});
+    const redlineState = (flg && flg.pcc_redlines && typeof flg.pcc_redlines === 'object') ? flg.pcc_redlines : {};
+    const slaMap = computeStatutorySlaMap(p);
+    const emptySlaCount = snap.tasks.filter(t => !String(t.sla_deadline || '').trim()).length;
+
+    const slaStripHTML = slaMap.items.length ? `
+      <div style="padding:8px 12px;border-radius:9px;margin-bottom:10px;border:1px solid var(--border-strong,#D6CBB9);background:var(--bg-subtle,#FAF6F0);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12.5px">
+          <strong style="color:var(--brand-primary,#7C4A21)">⚖️ 法定 SLA 死線試算：</strong>
+          ${slaMap.items.map(it => `<span class="pv2-badge is-warn" title="${escH(it.law)}">${escH(it.label)} ${escH(roc(it.dueDate))}</span>`).join('')}
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
+          ${emptySlaCount > 0 ? `<button type="button" class="pv2-btn pv2-btn-primary" data-pv2-act="apply-sla-deadlines" data-proj-id="${escH(p.project_id)}">⚡ 套用法定死線至階段</button>` : ''}
+          <button type="button" class="pv2-btn" data-pv2-act="open-meta-modal" data-proj-id="${escH(p.project_id)}">✎ 關鍵日期</button>
+        </div>
+      </div>
+    ` : '';
+
     return `
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap">
         <div style="font-size:14px;font-weight:800;color:var(--text-primary,#1C1917)">
@@ -2448,6 +3180,8 @@
           ${pv2State.expandAllStages ? '▲ 僅聚焦單一階段' : '▼ 展開全部階段'}
         </button>
       </div>
+
+      ${slaStripHTML}
 
       <div class="pv2-stage-list">
         ${snap.tasks.map(t => {
@@ -2464,6 +3198,9 @@
           const editNoteKey = `note:${t.task_id}`;
 
           const statusCls = isDone ? 'is-ok' : t.status === '缺件卡關' ? 'is-danger' : t.status === '進行中' ? 'is-tender' : '';
+          const isPreTenderStage = /招標文件|上網公告|評選|評審/.test(String(t.stage_name || ''))
+            || (/請購/.test(String(t.stage_name || '')) && p.threshold_tier !== '小額(15萬以下)');
+          const redlineCheckedCount = PCC_REDLINES_8.filter(r => Boolean(redlineState[r.code])).length;
 
           return `
             <section class="pv2-stage-card ${isExpanded ? 'is-expanded' : ''} ${isDone ? 'is-done' : ''}" data-stage-card="${escH(t.task_id)}">
@@ -2575,6 +3312,40 @@
                              placeholder="輸入行政備忘或卡關原因，失焦或按 Enter 即自動儲存">
                     </label>
                   </div>
+
+                  ${isPreTenderStage ? `
+                    <div class="pv2-redline-banner" style="padding:10px 12px;border-radius:9px;border:1.5px solid ${redlineCheckedCount === 8 ? 'var(--status-ok,#047857)' : 'var(--status-danger,#DC2626)'};background:${redlineCheckedCount === 8 ? 'var(--status-ok-bg,#ECFDF5)' : 'var(--status-danger-bg,#FEF2F2)'}">
+                      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+                        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                          <span style="font-size:13.5px;font-weight:800;color:${redlineCheckedCount === 8 ? 'var(--status-ok,#047857)' : 'var(--status-danger,#DC2626)'}">
+                            🛡️ 114–115 工程會 8 大紅線（R1–R8）招標上網前強制檢核
+                          </span>
+                          <span class="pv2-badge ${redlineCheckedCount === 8 ? 'is-ok' : 'is-danger'}">${redlineCheckedCount} / 8 項已確認</span>
+                        </div>
+                        <button type="button" class="pv2-btn" data-pv2-act="sync-redlines-to-task" data-task-id="${escH(t.task_id)}" data-proj-id="${escH(p.project_id)}">
+                          ⚡ 補寫 R1–R8 至下方檢核項
+                        </button>
+                      </div>
+                      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:6px">
+                        ${PCC_REDLINES_8.map(r => {
+                          const ok = Boolean(redlineState[r.code]);
+                          return `
+                            <label style="display:flex;align-items:flex-start;gap:6px;padding:6px 8px;border-radius:7px;border:1px solid var(--border-subtle,#E7DFD3);background:var(--bg-surface,#FFFFFF);cursor:pointer;font-size:12.5px;line-height:1.35">
+                              <input type="checkbox" ${ok ? 'checked' : ''}
+                                     style="width:16px;height:16px;margin-top:2px;flex-shrink:0;cursor:pointer"
+                                     data-pv2-redline="${escH(p.project_id)}"
+                                     data-code="${escH(r.code)}">
+                              <span>
+                                <strong style="color:${ok ? 'var(--status-ok,#047857)' : 'var(--status-danger,#DC2626)'}">[${escH(r.code)}・${escH(r.date)}]</strong>
+                                <strong>${escH(r.title)}</strong>
+                                <span style="display:block;font-size:12px;color:var(--text-muted,#57534E)">${escH(r.shortDesc)}</span>
+                              </span>
+                            </label>
+                          `;
+                        }).join('')}
+                      </div>
+                    </div>
+                  ` : ''}
 
                   <!-- 檢核細項清單 -->
                   ${items.length ? items.map((it, idx) => `
@@ -2727,20 +3498,30 @@
         m.projectToolbarActions.forEach((act, idx) => {
           try {
             if (!act.when || act.when(p)) {
-              extraToolbarBtns.push({ modId: m.id, idx, label: act.label });
+              extraToolbarBtns.push({ modId: m.id, idx, id: act.id || '', label: act.label });
             }
           } catch { /* noop */ }
         });
       });
     }
 
+    const spatialCode = String(p.spatial_code || flg.spatial_code || '').trim();
+    const spatialFocusMap = {
+      'FAC-TRACK': '跑道',
+      'FAC-COURT': '風雨球場',
+      'BLD-KITCHEN': '廚房',
+      'BLD-RESTROOM': '廁所',
+      'BLD-HALL': '穿堂'
+    };
+
     // 3D 施工模擬連結參數推導（純字串運算，不讀取任何禁區檔案）
-    const focusZone = /跑道|運動場/.test(p.project_name) ? '跑道'
+    const focusZone = spatialFocusMap[spatialCode]
+      || (/跑道|運動場/.test(p.project_name) ? '跑道'
       : /廁所/.test(p.project_name) ? '廁所'
       : /廚房/.test(p.project_name) ? '廚房'
       : /風雨球場|球場/.test(p.project_name) ? '風雨球場'
-      : '';
-    const sim3dUrl = `./campus-3d.html?sim=construction&project=${encodeURIComponent(p.project_id)}&focus=${encodeURIComponent(focusZone)}`;
+      : '');
+    const sim3dUrl = `./campus-3d.html?sim=construction&project=${encodeURIComponent(p.project_id)}&focus=${encodeURIComponent(focusZone)}${spatialCode ? `&spatial_code=${encodeURIComponent(spatialCode)}` : ''}`;
 
     return `
       <span id="tp-banner" hidden></span>
@@ -2750,6 +3531,7 @@
             <span class="pv2-badge ${microFlag ? 'is-micro' : 'is-tender'}">${microFlag ? '🔧 小額契約' : '🏛️ 上網招標'}</span>
             <span class="pv2-badge">${escH(caseNo)}</span>
             <span class="pv2-badge">${escH(p.procurement_type || '-')}・${escH(p.status || '籌備中')}</span>
+            ${spatialCode ? `<span class="pv2-badge is-warn" title="施工中將自動連動場地鎖場禁借">📍 ${escH(spatialCode)}</span>` : ''}
             <button type="button" class="pv2-btn pv2-btn-track"
                     data-pv2-act="toggle-track"
                     data-proj-id="${escH(p.project_id)}"
@@ -2769,21 +3551,23 @@
             ${presetBtnHTML}
             ${typeof window.openDocCopilotModal === 'function' ? `<button type="button" class="pv2-btn" data-pv2-act="open-doc-copilot" data-proj-id="${escH(p.project_id)}">📝 公文草稿</button>` : ''}
             ${typeof openEditProjectModal === 'function' ? `<button type="button" class="pv2-btn" onclick="openEditProjectModal('${escH(p.project_id)}')">✎ 基本資料</button>` : ''}
-            ${typeof window.openChangeCaseNoModal === 'function' ? `<button type="button" id="btn-change-caseno" class="pv2-btn" onclick="openChangeCaseNoModal('${escH(p.project_id)}')">🔢 更改案號</button>` : ''}
-            ${showMaintTools && typeof window.openBatchScheduleModal === 'function' ? `<button type="button" class="pv2-btn" onclick="openBatchScheduleModal('${escH(p.project_id)}')">📅 期程推估</button>` : ''}
-            ${showMaintTools && typeof window.openImportMaintSpecModal === 'function' ? `<button type="button" class="pv2-btn" onclick="openImportMaintSpecModal('${escH(p.project_id)}')">📥 匯入分期</button>` : ''}
+            <button type="button" class="pv2-btn" data-pv2-act="open-meta-modal" data-proj-id="${escH(p.project_id)}" title="設定空間代碼、決標日／竣工日／驗收日並推算法定死線">📍 空間／死線</button>
             ${typeof openSaveAsTemplateModal === 'function' ? `<button type="button" class="pv2-btn" onclick="openSaveAsTemplateModal('${escH(p.project_id)}')">🗂️ 存模板</button>` : ''}
             ${isEng ? `<button type="button" class="pv2-btn" data-pv2-act="open-3d-portal" data-url="${escH(sim3dUrl)}" data-title="${escH(p.project_name)}" title="開啟 3D 校舍施工圍籬與人車動線模擬">🏫 3D施工模擬 ↗</button>` : ''}
-            ${extraToolbarBtns.map(eb => `<button type="button" class="pv2-btn" data-pv2-act="ext-toolbar" data-mod-id="${escH(eb.modId)}" data-act-idx="${eb.idx}" data-proj-id="${escH(p.project_id)}">${escH(eb.label)}</button>`).join('')}
+            ${extraToolbarBtns.map(eb => `<button type="button" ${eb.id === 'change-case-no' ? 'id="btn-change-caseno"' : ''} class="pv2-btn" data-pv2-act="ext-toolbar" data-mod-id="${escH(eb.modId)}" data-act-idx="${eb.idx}" data-proj-id="${escH(p.project_id)}">${escH(eb.label)}</button>`).join('')}
             ${typeof printSingleProjectPDF === 'function' ? `<button type="button" class="pv2-btn" onclick="printSingleProjectPDF('${escH(p.project_id)}')">🖨️ 甘特PDF</button>` : ''}
             <button type="button" class="pv2-btn pv2-btn-danger-ghost" data-pv2-act="delete-proj" data-proj-id="${escH(p.project_id)}" title="刪除此案件（支援 8 秒復原）">🗑️ 刪除</button>
           </div>
         </div>
 
         <div style="display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap">
-          <div style="display:inline-flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap">
-            <h2 class="pv2-proj-title" title="${escH(p.project_name)}（點擊可直接改名）" style="cursor:pointer" onclick="window.pv2OpenRenameModal('${escH(p.project_id)}')">${escH(sm.cleanTitle)}</h2>
-            <button type="button" class="pv2-inline-pill" onclick="window.pv2OpenRenameModal('${escH(p.project_id)}')" title="直接修改此案件名稱">✎ 改名</button>
+          <div style="display:flex;flex-direction:column;gap:2px;min-width:0">
+            <div style="display:inline-flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap">
+              ${sm.yearBadge ? `<span class="pv2-badge">${escH(sm.yearBadge)}年</span>` : ''}
+              <h2 class="pv2-proj-title" title="${escH(p.project_name)}（點擊可直接改名）" style="cursor:pointer" onclick="window.pv2OpenRenameModal('${escH(p.project_id)}')">${escH(sm.cleanTitle)}</h2>
+              <button type="button" class="pv2-inline-pill" onclick="window.pv2OpenRenameModal('${escH(p.project_id)}')" title="直接修改此案件名稱">✎ 改名</button>
+            </div>
+            ${sm.fullTitle && sm.fullTitle !== sm.cleanTitle ? `<div class="pv2-proj-fulltitle" style="font-size:12px;color:var(--text-muted,#57534E);line-height:1.3">完整案名：${escH(p.project_name)}</div>` : ''}
           </div>
           <div class="tabular-nums" style="font-size:13px;color:var(--text-secondary,#44403C);display:flex;gap:10px;flex-wrap:wrap">
             <span>廠商：<strong>${escH(p.vendor_name || '尚未決標')}</strong>${p.vendor_contact ? `（${escH(p.vendor_contact)}）` : ''}</span>
@@ -3124,6 +3908,13 @@
       const el = ev.target;
       if (!el) return;
 
+      const redlinePid = el.getAttribute('data-pv2-redline');
+      if (redlinePid) {
+        const code = el.getAttribute('data-code');
+        togglePccRedline(redlinePid, code, el.checked);
+        return;
+      }
+
       const filterKey = el.getAttribute('data-pv2-filter');
       if (filterKey) {
         pv2State[filterKey] = el.value;
@@ -3159,19 +3950,6 @@
       if (!el) return;
       const dm = getDomain();
       const isSafeEnter = dm ? dm.isImeSafeEnter(ev) : (ev.key === 'Enter' && !ev.isComposing && ev.keyCode !== 229);
-
-      // 0. 案件標題原地改名
-      if (el.id === 'pv2-rename-input') {
-        if (isSafeEnter) {
-          ev.preventDefault();
-          saveInlineProjectName(el.getAttribute('data-proj-id'), el.value, container);
-        } else if (ev.key === 'Escape') {
-          ev.preventDefault();
-          pv2State.inlineEditKey = '';
-          renderView(container);
-        }
-        return;
-      }
 
       // 1. 階段預定迄日／完成日／備註原地編輯
       const inlineField = el.getAttribute('data-pv2-inline-commit');
@@ -3347,21 +4125,22 @@
           ev.stopPropagation();
           pv2State.inlineEditKey = actEl.getAttribute('data-edit-key') || '';
           renderView(container);
-          const rnInp = container.querySelector('#pv2-rename-input');
-          if (rnInp) { rnInp.focus(); rnInp.select(); }
           break;
         }
-        case 'rename-proj-save': {
-          ev.stopPropagation();
+        case 'apply-sla-deadlines': {
           const pid = actEl.getAttribute('data-proj-id');
-          const rnInp = container.querySelector('#pv2-rename-input');
-          await saveInlineProjectName(pid, rnInp ? rnInp.value : '', container);
+          if (pid) await applyStatutorySlaToTasks(pid);
           break;
         }
-        case 'rename-proj-cancel': {
-          ev.stopPropagation();
-          pv2State.inlineEditKey = '';
-          renderView(container);
+        case 'open-meta-modal': {
+          const pid = actEl.getAttribute('data-proj-id');
+          if (pid) openProjectMetaModal(pid);
+          break;
+        }
+        case 'sync-redlines-to-task': {
+          const tid = actEl.getAttribute('data-task-id');
+          const pid = actEl.getAttribute('data-proj-id');
+          if (tid && pid) await syncRedlinesToTaskChecklist(tid, pid);
           break;
         }
         case 'add-chk-btn': {
@@ -3474,11 +4253,7 @@
                 endDate: p.orig_end_date || '',
                 engCat: p.engineering_category || '不適用'
               });
-              let maxSeq = 0;
-              st.getTable('Project_Tasks').forEach(t => {
-                const m = String(t.task_id || '').match(/(\d+)$/);
-                if (m) maxSeq = Math.max(maxSeq, parseInt(m[1], 10));
-              });
+              const maxSeq = getMaxTaskSeq(st);
               const createdIds = [];
               for (let i = 0; i < stageDefs.length; i++) {
                 const tid = `TSK-${String(maxSeq + i + 1).padStart(4, '0')}`;
@@ -3513,16 +4288,27 @@
   // --------------------------------------------------------------------------
   // 11. 公開模組控制點與向 GA_V2.registry 註冊
   // --------------------------------------------------------------------------
+  window.GA_V2 = window.GA_V2 || {};
+  window.GA_V2.checkAwardMethodMutex = checkAwardMethodMutex;
+  window.GA_V2.computeStatutorySlaMap = computeStatutorySlaMap;
+
   window.GA_PROJECTS_V2 = {
     openGuidedNewProjectModal,
     onGuidedBudgetInput,
     onGuidedMethodChange,
+    onGuidedMaintToggle,
+    onGuidedAwardOrPricingChange,
     refreshGuidedPreview,
     handoffToFullWizard,
     submitGuidedProject,
     saveLinkedProject,
     toggleTrack,
     savePaidAmount,
+    checkAwardMethodMutex,
+    computeStatutorySlaMap,
+    applyStatutorySlaToTasks,
+    openProjectMetaModal,
+    saveProjectMetaModal,
     getSummaryTile,
     getAlerts,
     renderView
@@ -3535,7 +4321,7 @@
       title: '招標採購履約',
       navGroup: 'procurement',
       icon: 'building',
-      version: 'v2.0',
+      version: 'v2.1',
       getSummaryTile,
       getAlerts,
       renderView
@@ -3546,7 +4332,7 @@
       title: '招標採購履約',
       navGroup: 'procurement',
       icon: 'building',
-      version: 'v2.0',
+      version: 'v2.1',
       getSummaryTile,
       getAlerts,
       renderView
@@ -3554,6 +4340,6 @@
   }
 
   if (window.GA_REGISTRY && typeof window.GA_REGISTRY.registerModule === 'function') {
-    window.GA_REGISTRY.registerModule('src/modules/projects-v2.js', 'v2.0', '招標採購履約 100dvh 雙欄工作台 v2');
+    window.GA_REGISTRY.registerModule('src/modules/projects-v2.js', 'v2.1', '招標採購履約 100dvh 雙欄工作台 v2（含決標互斥／8紅線／SLA推算／母子喚醒）');
   }
 })();

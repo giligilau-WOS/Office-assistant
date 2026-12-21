@@ -56,7 +56,7 @@
   }
 
   // ==========================================================================
-  // 模組專屬樣式（嚴格封裝於 @layer modules、零 !important、全字級 >= 12.5px）
+  // 模組專屬樣式（嚴格封裝於 @layer modules、零強制優先權覆寫、全字級 >= 12.5px）
   // ==========================================================================
   function injectAssetsV2Styles() {
     if (typeof document === 'undefined' || document.getElementById('ga-assets-v2-styles')) return;
@@ -373,6 +373,133 @@
     margin-top: 4px;
   }
 
+  .dc-sec-banner {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 9px 12px;
+    border-radius: 9px;
+    margin-bottom: 10px;
+    font-size: 13.5px;
+    line-height: 1.45;
+    border: 1px solid var(--border-strong, #D6CBB9);
+    background: var(--bg-subtle, #FAF6F0);
+    color: var(--text-primary, #1C1917);
+  }
+
+  .dc-sec-banner.is-secret {
+    border-color: var(--status-danger, #DC2626);
+    background: var(--status-danger-bg, #FEF2F2);
+    color: var(--status-danger, #DC2626);
+  }
+
+  .dc-sec-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-weight: 800;
+  }
+
+  .dc-sec-cat {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 800;
+    background: var(--brand-soft, #F5EDE3);
+    color: var(--brand-primary, #7C4A21);
+    border: 1px solid var(--border-strong, #D6CBB9);
+  }
+
+  .dc-sec-banner.is-secret .dc-sec-cat {
+    background: #FEE2E2;
+    color: #991B1B;
+    border-color: #FCA5A5;
+  }
+
+  .saf-typhoon-box {
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--bg-subtle, #FAF6F0);
+    border: 1px solid var(--border-strong, #D6CBB9);
+    margin-bottom: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .saf-phase-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .saf-phase-title {
+    font-size: 13.5px;
+    font-weight: 800;
+    color: var(--brand-primary, #7C4A21);
+  }
+
+  .saf-phase-chk {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+    font-size: 13.5px;
+    line-height: 1.4;
+    color: var(--text-primary, #1C1917);
+    cursor: pointer;
+  }
+
+  .saf-phase-chk input {
+    width: 16px;
+    height: 16px;
+    margin-top: 2px;
+    flex-shrink: 0;
+  }
+
+  .saf-emergency-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 9px 12px;
+    border-radius: 10px;
+    margin-top: 10px;
+    border: 1px solid var(--status-warn, #B45309);
+    background: var(--status-warn-bg, #FFFBEB);
+    font-size: 13.5px;
+  }
+
+  .saf-emergency-bar.is-urgent {
+    border-color: var(--status-danger, #DC2626);
+    background: var(--status-danger-bg, #FEF2F2);
+  }
+
+  .ast-sync-preview-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 220px;
+    overflow-y: auto;
+    margin-top: 8px;
+  }
+
+  .ast-sync-preview-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 7px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border-subtle, #E7DFD3);
+    background: var(--bg-subtle, #FAF6F0);
+    font-size: 13.5px;
+    font-variant-numeric: tabular-nums;
+  }
+
   @media (max-height: 720px) {
     .ast-search-toolbar { padding: 7px 10px; gap: 6px; }
     .ast-card-list { padding: 8px 10px; gap: 6px; }
@@ -389,14 +516,202 @@
   // 【模組 F6】純前端零外洩「公文簽呈／驗收紀錄／廠商催辦詞」草稿助手
   // ==========================================================================
   const DOC_TEMPLATES = [
-    { id: 'VENDOR_NUDGE', label: '📲 廠商禮貌催辦詞（保單／租金明細／履約送件）' },
-    { id: 'REQ_SIGN', label: '📝 請購動支與招標方式簽呈（依金額自動判別法條）' },
-    { id: 'LIMIT_TENDER', label: '⚖️ 公開取得未達 3 家當場改採限制性招標簽呈段落' },
-    { id: 'ACCEPT_NOTE', label: '✅ 小額／分期維護驗收紀錄「驗收經過與結果」標準詞' },
-    { id: 'BUDGET_RESERVE', label: '🏦 跨年度工程／補助案歲出保留申請說明草稿' }
+    {
+      id: 'VENDOR_NUDGE',
+      category: '採購聯繫',
+      label: '📲 廠商禮貌催辦詞（保單／租金明細／履約送件）',
+      security: '普通（LINE／Email 聯繫廠商）'
+    },
+    {
+      id: 'REQ_SIGN',
+      category: '採購公文',
+      label: '📝 請購動支與招標方式簽呈（依金額自動判別法條）',
+      security: '普通｜檔號：採購類｜保存年限：15年｜會辦：會計室'
+    },
+    {
+      id: 'LIMIT_TENDER',
+      category: '採購公文',
+      label: '⚖️ 公開取得未達 3 家當場改採限制性招標簽呈段落',
+      security: '普通｜保存年限：15年｜適用未達公告金額採購招標辦法 §3'
+    },
+    {
+      id: 'ACCEPT_NOTE',
+      category: '驗收核銷',
+      label: '✅ 小額／分期維護驗收紀錄「驗收經過與結果」標準詞',
+      security: '普通｜檔號：採購類｜保存年限：15年｜主驗人員核章歸檔'
+    },
+    {
+      id: 'BUDGET_RESERVE',
+      category: '預算保留',
+      label: '🏦 跨年度工程／補助案歲出保留申請說明草稿',
+      security: '普通｜會辦：會計室｜保存年限：15年'
+    }
   ];
 
+  const FALLBACK_DOMAIN_QUICK_TEMPLATES = [
+    {
+      id: 'tpl-solar-ins',
+      category: '光電與保險',
+      title: '太陽能光電公共意外責任險／產險續保單催辦訊息',
+      security: '普通（LINE／Email 聯繫廠商）',
+      body: '您好，貴公司承攬本校「【標的名稱】」太陽光電標租案，依契約規定須維持有效之公共意外責任險（及相關保險）。經查現行保單將於民國【YYY】年【MM】月【DD】日屆期，敬請貴公司於【MM】月【DD】日前完成續保，並將新年度保單影本（含繳費證明）送交本校總務處備查，感謝配合！'
+    },
+    {
+      id: 'tpl-award-memo',
+      category: '採購公文',
+      title: '未達公告金額勞務／財物決標簽（三段式骨架）',
+      security: '普通｜檔號：採購類｜保存年限：15年｜會辦：會計室',
+      body: '主旨：為辦理「【標案全銜】」（案號：【案號】）決標一案，陳請鑒核。\n\n說明：\n一、旨揭採購案前奉核依政府採購法第49條及中央機關未達公告金額採購招標辦法第2條第1項第3款規定辦理公開取得書面報價或企劃書，參考最有利標精神採序位法評審。\n二、本案於民國【YYY】年【MM】月【DD】日辦理資格審查及評審小組會議，評定「【得標廠商名稱】」為第1符合需要（優勝）廠商，並經議價結果以新臺幣【決標金額】元整（在底價新臺幣【底價金額】元整以內）決標。\n三、檢陳開標／評審／議價／決標紀錄及相關附件各1份。\n\n擬辦：奉核後依政府採購法施行細則第84條規定於決標日起30日內刊登決標公告、通知投標廠商結果，並通知得標廠商依限辦理訂約事宜。'
+    },
+    {
+      id: 'tpl-committee-memo',
+      category: '採購公文',
+      title: '採購評審小組成立及底價核定授權簽（密件骨架）',
+      security: '密（本件於公布時解密）｜保存年限：15年｜後會：底價授權代理人',
+      body: '主旨：為辦理「【標案全銜】」（案號：【案號】）成立採購評審小組及底價核定授權一案，陳請鑒核。\n\n說明：\n一、旨揭採購案預算金額為新臺幣【預算金額】元整，依政府採購法第49條規定公開取得書面報價或企劃書，擬由本校內派人員【人數】人組成採購評審小組（正取【人數】名、備取【備取人數】名），檢陳建議名單（密件）請鈞長勾選並指定召集人及副召集人。\n二、本案訂於民國【YYY】年【MM】月【DD】日【時間】於【地點】辦理資格審查及評審小組會議。\n三、依政府採購法施行細則第54條第3項規定，本案底價於評定符合需要廠商後、議價前參考廠商報價訂定；倘當日鈞長因公不克即時核定，擬請核准授權職務代理人（或開標主持人）依法參考廠商報價核定底價。\n\n擬辦：擬請鈞長勾選委員名單並核准底價核定授權；奉核後通知各委員並檢送切結書及廉政相關規定告知書簽署。'
+    },
+    {
+      id: 'tpl-routine-renew',
+      category: '常態續約',
+      title: '次年度例行設備維護保養預簽（三段式骨架）',
+      security: '普通｜會辦：會計室',
+      body: '主旨：為辦理民國【YYY】年度「【維護標的名稱，如電梯／飲水機維護保養】」採購案，陳請鑒核。\n\n說明：\n一、本校現行【維護標的名稱】維護契約將於民國【前年度】年12月31日屆期，為確保次年度設備安全運作無空窗期，擬提前辦理民國【YYY】年度維護保養採購。\n二、本案預估年度經費新臺幣【預估金額】元整（由【預算科目】支應），經查同性質標的年度累計未達公告金額十分之一（15萬元），擬依中央機關未達公告金額採購招標辦法第5條規定逕洽廠商辦理（如逾15萬元則依第2條辦理公開取得）。\n三、檢陳廠商報價單、規格表及契約廠商廉政相關規定告知書各1份。\n\n擬辦：奉核後辦理議價訂約事宜，履約期間自民國【YYY】年1月1日起至同年12月31日止。'
+    },
+    {
+      id: 'tpl-typhoon-check',
+      category: '汛期防救',
+      title: '颱風／豪雨前校園防救安全巡檢通知',
+      security: '普通（校內行政群組／處室公告）',
+      body: '【防颱安全提醒】氣象署已發布颱風／豪雨特報，請各處室及相關承攬廠商協助於民國【YYY】年【MM】月【DD】日【時間】前完成以下整備：\n1. 各教室與辦公室門窗緊閉上鎖、陽台盆栽移入室內、拔除不必要電器插頭。\n2. 總務處巡檢頂樓落水頭、排水溝清淤、太陽能光電設施固定與高大喬木支撐。\n3. 施工中工程承攬商立即加固工地圍籬、防塵網、材料堆置與抽水機具，並回報緊急聯絡人。'
+    },
+    {
+      id: 'tpl-vendor-clarify',
+      category: '採購聯繫',
+      title: '投標廠商資格／服務建議書澄清通知話術',
+      security: '普通（電話／書面聯繫，依採購法 §51）',
+      body: '您好，這裡是【機關名稱】總務處，針對貴公司參與本校「【標案全銜】」投標文件，依政府採購法第51條及施行細則第60條規定，有關【澄清項目說明】尚須請貴公司協助提出書面說明（不涉及變更標價或實質內容），敬請於民國【YYY】年【MM】月【DD】日【時間】前以電子郵件或傳真回覆，謝謝配合！'
+    }
+  ];
+
+  function getDomainQuickTemplates() {
+    const live = window.GA_V2 && window.GA_V2.domainRules && Array.isArray(window.GA_V2.domainRules.quick_templates)
+      ? window.GA_V2.domainRules.quick_templates
+      : null;
+    const source = (live && live.length > 0) ? live : FALLBACK_DOMAIN_QUICK_TEMPLATES;
+    const seen = new Set();
+    const out = [];
+    source.forEach(item => {
+      if (!item || !item.id || seen.has(item.id)) return;
+      seen.add(item.id);
+      out.push({
+        id: String(item.id),
+        category: String(item.category || '總務範本'),
+        title: String(item.title || item.id),
+        label: `[${item.category || '總務範本'}] ${item.title || item.id}`,
+        security: String(item.security || '普通｜依檔案保存規範歸檔'),
+        body: String(item.body || ''),
+        isDomainRule: true
+      });
+    });
+    return out;
+  }
+
+  function getMergedDocTemplates() {
+    const domainTemplates = getDomainQuickTemplates();
+    const smartTemplates = DOC_TEMPLATES.map(t => ({
+      ...t,
+      title: t.label,
+      isDomainRule: false
+    }));
+    return { domainTemplates, smartTemplates, all: [...domainTemplates, ...smartTemplates] };
+  }
+
+  function normalizeDocTplId(tplId) {
+    if (tplId === 'ACCEPT_REC') return 'ACCEPT_NOTE';
+    return tplId || 'VENDOR_NUDGE';
+  }
+
+  function findDocTemplate(tplId) {
+    const norm = normalizeDocTplId(tplId);
+    const { all } = getMergedDocTemplates();
+    return all.find(t => t.id === norm) || all[0] || DOC_TEMPLATES[0];
+  }
+
+  function substituteDomainTemplateBody(rawBody, ctx) {
+    const d = store.getData();
+    const cfg = store.getConfig();
+    const school = (d && d.schoolName) || (cfg && cfg.schoolName) || '本校';
+    const title = String(ctx.title || '').trim();
+    const vendor = String(ctx.vendor || '').trim();
+    const amount = Number(ctx.amount) || 0;
+    const caseNo = String(ctx.caseNo || '').trim();
+    const hint = String(ctx.hint || '').trim();
+
+    let text = String(rawBody || '');
+    text = text.replace(/【機關名稱】/g, school);
+    if (title) {
+      text = text
+        .replace(/【標案全銜】/g, title)
+        .replace(/【標的名稱】/g, title)
+        .replace(/【維護標的名稱[^】]*】/g, title);
+    }
+    if (caseNo) text = text.replace(/【案號】/g, caseNo);
+    if (vendor) text = text.replace(/【得標廠商名稱】/g, vendor);
+    if (amount > 0) {
+      const amtFmt = amount.toLocaleString('zh-TW');
+      text = text
+        .replace(/【決標金額】/g, amtFmt)
+        .replace(/【預估金額】/g, amtFmt)
+        .replace(/【預算金額】/g, amtFmt);
+    }
+    if (ctx.dueDate && /^\d{4}-\d{2}-\d{2}/.test(String(ctx.dueDate))) {
+      const parts = String(ctx.dueDate).slice(0, 10).split('-');
+      const rocY = Number(parts[0]) - 1911;
+      text = text
+        .replace(/【YYY】/g, String(rocY))
+        .replace(/【前年度】/g, String(rocY - 1))
+        .replace(/【MM】/g, parts[1])
+        .replace(/【DD】/g, parts[2]);
+    }
+    if (hint) text = text.replace(/【澄清項目說明】/g, hint);
+    return text;
+  }
+
+  function renderDocSecurityBannerHtml(tpl) {
+    const sec = String((tpl && tpl.security) || '普通｜依檔案保存年限規定歸檔');
+    const cat = String((tpl && tpl.category) || '一般公文');
+    const isSecret = /密/.test(sec);
+    return `
+      <div class="dc-sec-row">
+        <span class="dc-sec-cat">${h(cat)}</span>
+        <span>${isSecret ? '🔒 密等與歸檔警戒：' : '🛡️ 密等與保存年限：'}${h(sec)}</span>
+      </div>
+      ${isSecret
+        ? '<div style="font-size:13px;font-weight:700">⚠️ 本件於核定／公布前屬密件（含評選委員名單及底價授權），嚴禁傳送至未授權外部 AI 或公開群組，並請依規定保存 15 年。</div>'
+        : '<div style="font-size:12.5px;color:var(--text-secondary,#44403C)">純本機端套印產製・絕不將未公開底價或承辦個資送往外部伺服器。</div>'}
+    `;
+  }
+
+  function renderDocTemplateSelectOptionsHtml(selectedId) {
+    const norm = normalizeDocTplId(selectedId);
+    const { domainTemplates, smartTemplates } = getMergedDocTemplates();
+    return `
+      <optgroup label="📚 總務領域標準公文／催辦範本（含密等與保存年限）">
+        ${domainTemplates.map(t => `<option value="${h(t.id)}" ${t.id === norm ? 'selected' : ''}>${h(t.label)}</option>`).join('')}
+      </optgroup>
+      <optgroup label="⚡ 情境智慧套印範本（依金額自動判別法條）">
+        ${smartTemplates.map(t => `<option value="${h(t.id)}" ${t.id === norm ? 'selected' : ''}>${h(t.label)}</option>`).join('')}
+      </optgroup>
+    `;
+  }
+
   function buildDocDraftText(tplId, ctx) {
+    const normId = normalizeDocTplId(tplId);
+    const matched = findDocTemplate(normId);
+    if (matched && matched.isDomainRule) {
+      return substituteDomainTemplateBody(matched.body, ctx || {});
+    }
+
     const d = store.getData();
     const cfg = store.getConfig();
     const school = (d && d.schoolName) || (cfg && cfg.schoolName) || '本校';
@@ -407,11 +722,11 @@
     const dueRoc = ctx.dueDate ? roc(ctx.dueDate) : '115/○○/○○';
     const todayRoc = roc(domain.todayIso());
 
-    if (tplId === 'VENDOR_NUDGE') {
+    if (normId === 'VENDOR_NUDGE') {
       return `【${school}總務處公務聯繫】\n${vendor} 承辦夥伴您好：\n感謝貴公司持續協助本校「${title}」相關業務。\n溫馨提醒本案近期應辦事項：${ctx.hint || '請依契約規定提送本期相關文件／續保保單影本／參考年租金明細表'}（預定期限：${dueRoc}）。\n再請協助於期限前寄送或傳真／電子郵件提供本處憑辦，倘已寄出請忽略本訊息並惠予告知單號，感謝您的配合！\n\n${school} 總務處 敬上（${todayRoc}）`;
     }
 
-    if (tplId === 'REQ_SIGN') {
+    if (normId === 'REQ_SIGN') {
       let lawBasis = '本案預估金額未達公告金額十分之一（新臺幣 15 萬元以下），擬依《政府採購法》第 23 條及《中央機關未達公告金額採購招標辦法》第 5 條規定，逕洽妥適廠商辦理採購。';
       if (amount > 150000 && amount < 1500000) {
         lawBasis = '本案預算金額逾公告金額十分之一未達公告金額，擬依《政府採購法》第 49 條及《中央機關未達公告金額採購招標辦法》第 2 條第 1 項第 3 款規定，公開取得 3 家以上廠商之書面報價或企劃書，擇最符合需要者辦理議價。';
@@ -421,11 +736,11 @@
       return `主旨：為辦理本校「${title}」採購案（預估經費 ${amtStr}），簽請核示。\n說明：\n一、依據本校教學及校務設施維運實際需求辦理。\n二、本案所需經費計 ${amtStr}，擬由本校年度相關預算（或上級核定補助款）項下支應。\n三、招標方式法令依據：${lawBasis}\n四、檢附本案經費概算表、需求規範（或估價單）各 1 份。\n擬辦：奉核後依規定辦理後續採購及履約驗收核銷事宜。`;
     }
 
-    if (tplId === 'LIMIT_TENDER') {
+    if (normId === 'LIMIT_TENDER') {
       return `【併案簽請核准未達三家改採限制性招標段落】\n說明：\n為爭取時效、避免流標影響校務及補助執行期程，本案（「${title}」）倘第一次公告結果，未能取得 3 家以上廠商之書面報價或企劃書時，擬請准予依《中央機關未達公告金額採購招標辦法》第 3 條規定，於開標當場改採限制性招標，就已投標且合於招標文件規定之廠商辦理議價（或比價）。`;
     }
 
-    if (tplId === 'ACCEPT_NOTE') {
+    if (normId === 'ACCEPT_NOTE') {
       return `【驗收經過】：\n一、本案「${title}」（承攬廠商：${vendor}，本次驗收金額：${amtStr}），廠商已依約履行完畢並檢附相關履約佐證資料（維護保養紀錄表／照片／出廠證明）報請驗收。\n二、本日（${todayRoc}）由主驗人員會同相關單位依契約規範及數量辦理現場抽查與書面查驗。\n\n【驗收結果】：\n經查驗結果，規格、數量及功能運作均與契約規定相符，擬准予驗收合格，並依約辦理價金核付事宜。`;
     }
 
@@ -434,15 +749,42 @@
 
   let docModalCtx = {};
 
+  function triggerHandbookRulesPreload() {
+    const loader = window.GA_HANDBOOK_V2 && typeof window.GA_HANDBOOK_V2.ensureLoaded === 'function'
+      ? window.GA_HANDBOOK_V2.ensureLoaded()
+      : (window.GA_V2 && window.GA_V2.handbook && typeof window.GA_V2.handbook.ensureLoaded === 'function'
+        ? window.GA_V2.handbook.ensureLoaded()
+        : null);
+    if (loader && typeof loader.then === 'function') {
+      loader.then(() => {
+        const sel = document.getElementById('dc-tpl');
+        if (!sel) return;
+        const curVal = sel.value;
+        sel.innerHTML = renderDocTemplateSelectOptionsHtml(curVal);
+        sel.value = curVal;
+        const secEl = document.getElementById('dc-security-banner');
+        if (secEl) {
+          const tpl = findDocTemplate(curVal);
+          secEl.className = `dc-sec-banner ${/密/.test(tpl?.security || '') ? 'is-secret' : ''}`;
+          secEl.innerHTML = renderDocSecurityBannerHtml(tpl);
+        }
+      }).catch(() => { /* fallback already active */ });
+    }
+  }
+
   window.openDocCopilotModal = function(opts = {}) {
+    triggerHandbookRulesPreload();
+    const initTplId = normalizeDocTplId(opts.tplId || 'VENDOR_NUDGE');
     docModalCtx = {
-      tplId: opts.tplId || 'VENDOR_NUDGE',
+      tplId: initTplId,
       title: opts.title || '',
       vendor: opts.vendor || '',
       amount: opts.amount || '',
       dueDate: opts.dueDate || '',
+      caseNo: opts.caseNo || '',
       hint: opts.hint || ''
     };
+    const activeTpl = findDocTemplate(docModalCtx.tplId);
     const draft = buildDocDraftText(docModalCtx.tplId, docModalCtx);
     if (typeof openModal !== 'function') return;
     openModal('📝 公文簽呈・驗收紀錄・廠商催辦草稿助手（純本機產生・零外洩）', `
@@ -450,7 +792,7 @@
         <div class="field full">
           <label>選擇公務文書／催辦範本</label>
           <select id="dc-tpl" onchange="dcRefreshDraft()">
-            ${DOC_TEMPLATES.map(t => `<option value="${t.id}" ${t.id === docModalCtx.tplId ? 'selected' : ''}>${h(t.label)}</option>`).join('')}
+            ${renderDocTemplateSelectOptionsHtml(docModalCtx.tplId)}
           </select>
         </div>
         <div class="field">
@@ -470,6 +812,9 @@
           <input id="dc-due" type="date" value="${h(docModalCtx.dueDate)}" oninput="dcRefreshDraft()">
         </div>
       </div>
+      <div id="dc-security-banner" class="dc-sec-banner ${/密/.test(activeTpl?.security || '') ? 'is-secret' : ''}" role="status">
+        ${renderDocSecurityBannerHtml(activeTpl)}
+      </div>
       <div class="field full">
         <label>即時產生草稿（可直接微調後一鍵複製貼入公文系統或公務通訊）</label>
         <textarea id="dc-output" rows="9" style="font-size:15px;line-height:1.6;font-family:inherit">${h(draft)}</textarea>
@@ -486,9 +831,16 @@
       vendor: document.getElementById('dc-vendor')?.value || '',
       amount: document.getElementById('dc-amount')?.value || '',
       dueDate: document.getElementById('dc-due')?.value || '',
+      caseNo: docModalCtx.caseNo || '',
       hint: docModalCtx.hint || ''
     };
-    const tplId = document.getElementById('dc-tpl')?.value || 'VENDOR_NUDGE';
+    const tplId = normalizeDocTplId(document.getElementById('dc-tpl')?.value || 'VENDOR_NUDGE');
+    const tpl = findDocTemplate(tplId);
+    const secEl = document.getElementById('dc-security-banner');
+    if (secEl) {
+      secEl.className = `dc-sec-banner ${/密/.test(tpl?.security || '') ? 'is-secret' : ''}`;
+      secEl.innerHTML = renderDocSecurityBannerHtml(tpl);
+    }
     const out = document.getElementById('dc-output');
     if (out) out.value = buildDocDraftText(tplId, ctx);
   };
@@ -546,14 +898,49 @@
   // 【模組 F3】🛡️ 校園法定安檢合規證照牆 (safety-wall)
   // ==========================================================================
   const STATUTORY_ITEMS = [
-    { id: 'SAF-FIRE', icon: '🧯', name: '消防安全設備檢修申報', cycleLabel: '每年 1 次（5月底前）', law: '消防法第 9 條', matchRegex: /消防.*申報|消防.*檢修/ },
-    { id: 'SAF-ELEC', icon: '⚡', name: '高低壓用電設備定期檢驗', cycleLabel: '每半年／每年定期檢驗', law: '電業法第 32 條', matchRegex: /高低壓.*檢|用電設備.*檢/ },
-    { id: 'SAF-WATER', icon: '🚰', name: '飲用水設備水質檢測', cycleLabel: '每季抽驗 1/4 台數', law: '飲用水條例第 12 條', matchRegex: /水質檢驗|飲用水.*檢驗/ },
-    { id: 'SAF-ELEV', icon: '🛗', name: '昇降設備（電梯）許可證', cycleLabel: '每年換證＋每月保養', law: '建築法第 77-4 條', matchRegex: /電梯.*許可|昇降.*許可|電梯.*安檢/ },
-    { id: 'SAF-BLDG', icon: '🏢', name: '建築物公共安全檢查申報', cycleLabel: '每 2～4 年簽證申報', law: '建築法第 77 條', matchRegex: /建築物公共安全|公安申報/ },
-    { id: 'SAF-PLAY', icon: '🏃', name: '兒童遊戲場與運動設施檢核', cycleLabel: '每學期開學前檢核', law: '遊戲場安全管理規範', matchRegex: /遊戲場.*檢|遊具.*檢|運動設施.*安檢/ },
-    { id: 'SAF-TANK', icon: '💧', name: '蓄水池與水塔清洗消毒', cycleLabel: '每年寒暑假清洗消毒', law: '學校衛生法規範', matchRegex: /水塔.*清洗|蓄水池/ },
-    { id: 'SAF-DRILL', icon: '🚨', name: '自衛消防編組演練計畫', cycleLabel: '每半年至少演練 1 次', law: '消防法第 13 條', matchRegex: /自衛消防|防災演練/ }
+    { id: 'SAF-FIRE', icon: '🧯', name: '消防安全設備檢修申報', cycleLabel: '每年 1 次（5月底前）', law: '消防法第 9 條', spatialCode: 'BLD-MAIN', matchRegex: /消防.*申報|消防.*檢修/ },
+    { id: 'SAF-ELEC', icon: '⚡', name: '高低壓用電設備定期檢驗', cycleLabel: '每半年／每年定期檢驗', law: '電業法第 32 條', spatialCode: 'BLD-ELEC', matchRegex: /高低壓.*檢|用電設備.*檢/ },
+    { id: 'SAF-WATER', icon: '🚰', name: '飲用水設備水質檢測', cycleLabel: '每季抽驗 1/4 台數', law: '飲用水條例第 12 條', spatialCode: 'BLD-WATER', matchRegex: /水質檢驗|飲用水.*檢驗/ },
+    { id: 'SAF-ELEV', icon: '🛗', name: '昇降設備（電梯）許可證', cycleLabel: '每年換證＋每月保養', law: '建築法第 77-4 條', spatialCode: 'BLD-MAIN', matchRegex: /電梯.*許可|昇降.*許可|電梯.*安檢/ },
+    { id: 'SAF-BLDG', icon: '🏢', name: '建築物公共安全檢查申報', cycleLabel: '每 2～4 年簽證申報', law: '建築法第 77 條', spatialCode: 'BLD-MAIN', matchRegex: /建築物公共安全|公安申報/ },
+    { id: 'SAF-PLAY', icon: '🏃', name: '兒童遊戲場與運動設施檢核', cycleLabel: '每學期開學前檢核', law: '遊戲場安全管理規範', spatialCode: 'FAC-TRACK', matchRegex: /遊戲場.*檢|遊具.*檢|運動設施.*安檢/ },
+    { id: 'SAF-TANK', icon: '💧', name: '蓄水池與水塔清洗消毒', cycleLabel: '每年寒暑假清洗消毒', law: '學校衛生法規範', spatialCode: 'BLD-WATER', matchRegex: /水塔.*清洗|蓄水池/ },
+    { id: 'SAF-DRILL', icon: '🚨', name: '自衛消防編組演練計畫', cycleLabel: '每半年至少演練 1 次', law: '消防法第 13 條', spatialCode: 'BLD-MAIN', matchRegex: /自衛消防|防災演練/ },
+    {
+      id: 'SAF-TYPHOON',
+      icon: '🌀',
+      name: '汛期防颱／豪雨三階段巡檢',
+      cycleLabel: '事前整備・事中災情巡查・事後復原檢核',
+      law: '災害防救／校園防汛整備',
+      spatialCode: 'CAMPUS-ALL',
+      matchRegex: /防颱|防汛|豪雨|汛期|排水清淤|喬木.*修剪/,
+      phases: [
+        {
+          key: 'pre',
+          label: '① 事前整備（防颱／豪雨前）',
+          items: [
+            { key: 'pre_drain', label: '排水溝清淤與抽水機試運轉（含頂樓落水頭）' },
+            { key: 'pre_solar', label: '光電板支架壓塊與教室門窗固定檢查' },
+            { key: 'pre_tree', label: '高大喬木修剪與支撐加固' },
+            { key: 'pre_fence', label: '施工中工地圍籬防風與防災沙包整備' }
+          ]
+        },
+        {
+          key: 'during',
+          label: '② 事中應變（風雨期間）',
+          items: [
+            { key: 'during_patrol', label: '門窗緊閉與低窪處／地下室積水災情巡查及緊急聯絡待命' }
+          ]
+        },
+        {
+          key: 'post',
+          label: '③ 事後復原（颱風／豪雨過後）',
+          items: [
+            { key: 'post_recover', label: '事後環境障礙清除與復原安全檢核（若有災損可一鍵轉開搶修採購）' }
+          ]
+        }
+      ]
+    }
   ];
 
   const safetyState = { selectedId: 'SAF-FIRE' };
@@ -591,12 +978,31 @@
       ...raw,
       expiry_date: raw.expiry_date || raw.next_due_date || '',
       inspector: raw.inspector || raw.vendor_name || '',
-      note: raw.note !== undefined ? raw.note : (raw.status_note || '')
+      note: raw.note !== undefined ? raw.note : (raw.status_note || ''),
+      has_defect: raw.has_defect === true || String(raw.has_defect || '').toUpperCase() === 'TRUE'
     };
   }
 
+  function parseSafetyPhases(saved) {
+    if (!saved) return {};
+    if (saved.phases_json && typeof saved.phases_json === 'object') return { ...saved.phases_json };
+    if (typeof saved.phases_json === 'string' && saved.phases_json.trim()) {
+      try {
+        const parsed = JSON.parse(saved.phases_json);
+        if (parsed && typeof parsed === 'object') return parsed;
+      } catch (_e) { /* noop */ }
+    }
+    return {};
+  }
+
+  function hasSafetyDefect(saved) {
+    if (!saved) return false;
+    if (saved.has_defect) return true;
+    return /缺失|複檢|災損|損壞|待修|漏水|積水|異常|不合格|改善中/.test(String(saved.note || ''));
+  }
+
   function buildSafetyCards(opts = {}) {
-    const tdy = domain.todayIso();
+    const tdy = opts.today || domain.todayIso();
     const savedMap = Object.fromEntries(
       store.getTable('Safety_Compliance').map(x => [x.id, normalizeSafetySaved(x)])
     );
@@ -621,11 +1027,29 @@
       const expiryYmd = saved.expiry_date || sch?.dueDate || '';
       const lastCheckYmd = saved.last_check_date || linkedRtn?.last_done_date || '';
       const dLeft = expiryYmd ? domain.daysBetween(tdy, expiryYmd) : null;
+      const hasDefect = hasSafetyDefect(saved);
+      const phasesMap = parseSafetyPhases(saved);
+      let phaseDone = 0;
+      let phaseTotal = 0;
+      if (Array.isArray(item.phases)) {
+        item.phases.forEach(ph => {
+          (ph.items || []).forEach(pi => {
+            phaseTotal += 1;
+            if (phasesMap[pi.key]) phaseDone += 1;
+          });
+        });
+      }
 
       let statusTone = 'teal';
       let statusLabel = '🟢 合規有效';
       let shortStatus = '🟢 有效';
-      if (dLeft !== null) {
+      if (hasDefect) {
+        statusTone = 'red';
+        statusLabel = (dLeft !== null && dLeft < 0)
+          ? `🔴 逾期 ${Math.abs(dLeft)} 天・有缺失待修`
+          : '🔴 複檢缺失／災損待修';
+        shortStatus = (dLeft !== null && dLeft < 0) ? '🔴 逾期缺失' : '🔴 缺失待修';
+      } else if (dLeft !== null) {
         if (dLeft < 0) {
           statusTone = 'red';
           statusLabel = `🔴 逾期 ${Math.abs(dLeft)} 天`;
@@ -639,6 +1063,10 @@
           statusLabel = `🟢 有效（剩 ${dLeft} 天）`;
           shortStatus = `🟢 ${dLeft}天`;
         }
+      } else if (phaseTotal > 0 && phaseDone > 0) {
+        statusTone = phaseDone === phaseTotal ? 'teal' : 'amber';
+        statusLabel = phaseDone === phaseTotal ? '🟢 三階段巡檢已完成' : `🟡 三階段巡檢 ${phaseDone}/${phaseTotal}`;
+        shortStatus = phaseDone === phaseTotal ? `🟢 ${phaseDone}/${phaseTotal}` : `🟡 ${phaseDone}/${phaseTotal}`;
       } else if (!saved.cert_no && !linkedRtn) {
         statusTone = 'gray';
         statusLabel = '⚪ 待設效期';
@@ -653,6 +1081,10 @@
         expiryYmd,
         lastCheckYmd,
         dLeft,
+        hasDefect,
+        phasesMap,
+        phaseDone,
+        phaseTotal,
         statusTone,
         statusLabel,
         shortStatus
@@ -755,11 +1187,82 @@
     safeToast(editId ? `✅ 已更新「${name}」卡片設定` : `✅ 已新增「${name}」安檢卡`);
   };
 
+  window.safToggleTyphoonCheck = async function(itemId, key, checked) {
+    const item = getAllSafetyItems({ includeHidden: true }).find(x => x.id === itemId);
+    if (!item) return;
+    const prevSaved = store.getExtRecord('Safety_Compliance', itemId);
+    const base = prevSaved ? normalizeSafetySaved(JSON.parse(JSON.stringify(prevSaved))) : {};
+    const phasesMap = parseSafetyPhases(base);
+    phasesMap[key] = Boolean(checked);
+    const rec = {
+      ...base,
+      id: itemId,
+      title: item.name,
+      authority: item.law || '',
+      cycle_label: item.cycleLabel || '',
+      last_check_date: checked ? (base.last_check_date || domain.todayIso()) : (base.last_check_date || ''),
+      phases_json: JSON.stringify(phasesMap)
+    };
+    await store.upsert('Safety_Compliance', rec, 'id', {
+      summary: `法定安檢｜${item.name}｜三階段巡檢`,
+      subType: itemId
+    });
+  };
+
+  window.safTriggerEmergencyPurchase = function(itemId) {
+    const card = buildSafetyCards({ includeHidden: true }).find(c => c.id === (itemId || safetyState.selectedId));
+    const liveNote = (document.getElementById('saf-f-note')?.value || '').trim();
+    const liveSpatial = (document.getElementById('saf-f-spatial')?.value || '').trim();
+    const defectNote = liveNote || (card && card.saved && card.saved.note) || (card ? `${card.name}（${card.law}）巡檢缺失／災損緊急改善` : '校園安檢缺失緊急搶修');
+    const spatialCode = liveSpatial || (card && card.saved && card.saved.spatial_code) || (card && card.spatialCode) || 'CAMPUS-ALL';
+    const title = card
+      ? (card.id === 'SAF-TYPHOON' ? '汛期防颱／豪雨災損緊急搶修' : `${card.name}缺失改善搶修`)
+      : '校園安檢緊急搶修採購';
+    const payload = {
+      title,
+      category: '水電零星修繕',
+      defectNote,
+      spatialCode
+    };
+    if (window.GA_STAT_V2 && typeof window.GA_STAT_V2.prefillEmergencyPurchase === 'function') {
+      return window.GA_STAT_V2.prefillEmergencyPurchase(payload);
+    }
+    if (window.GA_PROJECTS_V2 && typeof window.GA_PROJECTS_V2.openGuidedNewProjectModal === 'function') {
+      return window.GA_PROJECTS_V2.openGuidedNewProjectModal('15萬以下逕洽');
+    }
+    safeToast('⚠️ 小額採購模組尚未就緒，請切換至「小額與綠優採」登錄搶修');
+    return null;
+  };
+
+  window.safTriggerOver150kProject = function(itemId) {
+    const card = buildSafetyCards({ includeHidden: true }).find(c => c.id === (itemId || safetyState.selectedId));
+    const spatialCode = (document.getElementById('saf-f-spatial')?.value || '').trim()
+      || (card && card.saved && card.saved.spatial_code)
+      || (card && card.spatialCode)
+      || '';
+    const title = card
+      ? (card.id === 'SAF-TYPHOON' ? '汛期災損復原修繕工程（逾15萬）' : `${card.name}改善採購案`)
+      : '校園安全改善採購案';
+    if (window.GA_PROJECTS_V2 && typeof window.GA_PROJECTS_V2.openGuidedNewProjectModal === 'function') {
+      window.GA_PROJECTS_V2.openGuidedNewProjectModal('公開取得報價');
+      const nameEl = document.getElementById('pv2-gd-name');
+      const spEl = document.getElementById('pv2-gd-spatial');
+      if (nameEl && !nameEl.value) nameEl.value = title;
+      if (spEl && spatialCode) spEl.value = spatialCode;
+      if (typeof window.GA_PROJECTS_V2.refreshGuidedPreview === 'function') {
+        window.GA_PROJECTS_V2.refreshGuidedPreview();
+      }
+      return;
+    }
+    if (typeof openProjectWizard === 'function') openProjectWizard('', title);
+  };
+
   window.safSaveCert = async function() {
     const id = safetyState.selectedId;
     const item = getAllSafetyItems({ includeHidden: true }).find(x => x.id === id);
     if (!item) return;
     const prevSaved = store.getExtRecord('Safety_Compliance', id);
+    const prevSnapshot = prevSaved ? JSON.parse(JSON.stringify(prevSaved)) : null;
     const rawExp = (document.getElementById('saf-f-exp')?.value || '').trim();
     const rawLast = (document.getElementById('saf-f-last')?.value || '').trim();
     const expYmd = domain.parseRoc(rawExp) || rawExp;
@@ -769,6 +1272,8 @@
     const noteVal = (document.getElementById('saf-f-note')?.value || '').trim();
     const certVal = (document.getElementById('saf-f-cert')?.value || '').trim();
     const urlVal = (document.getElementById('saf-f-url')?.value || '').trim();
+    const hasDefect = Boolean(document.getElementById('saf-f-defect')?.checked);
+    const spatialVal = (document.getElementById('saf-f-spatial')?.value || '').trim() || item.spatialCode || '';
 
     // 同步寫入 v1 (SAFETY_CERT) 與 v2 (Safety_Compliance) 欄位，確保雙軌無損相容
     const rec = {
@@ -785,16 +1290,21 @@
       linked_routine_id: rtnVal,
       drive_url: urlVal,
       note: noteVal,
-      status_note: noteVal
+      status_note: noteVal,
+      has_defect: hasDefect,
+      spatial_code: spatialVal,
+      phases_json: (prevSnapshot && prevSnapshot.phases_json) || ''
     };
     await store.upsert('Safety_Compliance', rec, 'id', {
       summary: `法定安檢｜${item.name}｜效期 ${expYmd || '-'}`,
       subType: id
     });
-    if (prevSaved) {
-      const snap = { ...prevSaved };
+    if (prevSnapshot) {
       store.pushUndo(`已更新「${item.name}」合規證照`, async () => {
-        await store.upsert('Safety_Compliance', snap, 'id', { summary: `法定安檢｜${item.name}`, subType: id });
+        await store.upsert('Safety_Compliance', JSON.parse(JSON.stringify(prevSnapshot)), 'id', {
+          summary: `法定安檢｜${item.name}`,
+          subType: id
+        });
       });
     }
     safeToast(`✅ 已更新「${item.name}」合規證照資訊`);
@@ -816,6 +1326,7 @@
     const okCnt = cards.filter(c => c.statusTone === 'teal').length;
     const waitCnt = cards.filter(c => c.statusTone === 'gray').length;
     const routines = store.getTable('Annual_Routines').filter(r => r.is_active !== false);
+    const isUrgentRepair = cur && (cur.id === 'SAF-TYPHOON' || cur.hasDefect || cur.statusTone === 'red');
 
     container.innerHTML = `
       <div class="ga-split-shell" id="saf-module-root">
@@ -824,7 +1335,7 @@
             <span style="font-size:18px;font-weight:800;color:var(--brand-primary,#7C4A21)">🛡️ 校園法定安檢與許可證合規牆</span>
             <span class="tag tag-green num-mono">🟢 合規有效 ${okCnt}/${cards.length}</span>
             ${ambCnt ? `<span class="tag tag-amber num-mono">🟡 30日內到期 ${ambCnt}</span>` : ''}
-            ${redCnt ? `<span class="tag tag-red num-mono">🔴 已逾期 ${redCnt}</span>` : ''}
+            ${redCnt ? `<span class="tag tag-red num-mono">🔴 逾期／缺失 ${redCnt}</span>` : ''}
             ${waitCnt ? `<span class="tag tag-gray num-mono">⚪ 待設定效期 ${waitCnt}</span>` : ''}
           </div>
           <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
@@ -846,13 +1357,18 @@
                   : c.expiryYmd
                   ? 'var(--text-primary,#1C1917)'
                   : 'var(--text-muted,#57534E)';
-                const infoLine = (c.saved.cert_no || c.saved.inspector)
+                const infoLine = c.hasDefect && c.saved.note
+                  ? `⚠️ 缺失：${c.saved.note}`
+                  : (c.saved.cert_no || c.saved.inspector)
                   ? `📄 ${c.saved.cert_no || '已登錄'}${c.saved.inspector ? '｜' + c.saved.inspector : ''}`
+                  : c.phaseTotal > 0
+                  ? `🌀 三階段巡檢進度：${c.phaseDone}/${c.phaseTotal} 項（事前／事中／事後）`
                   : c.linkedRtn
                   ? `🔗 例行：${c.linkedRtn.title}`
                   : '📝 點選於右側補登合格證號或效期';
                 return `
                   <div class="saf-cert-card tone-${h(c.statusTone)} ${isSel ? 'is-selected' : ''}"
+                       data-saf-card="${h(c.id)}"
                        onclick="safSelectCard('${h(c.id)}')">
                     <div class="saf-card-r1">
                       <div class="saf-card-title" title="${h(c.name)}">${c.icon} ${h(c.name)}</div>
@@ -906,6 +1422,27 @@
                 </div>
               </div>
               <div class="ga-pane-scroll" style="padding:12px 14px">
+                ${Array.isArray(cur.phases) ? `
+                  <div class="saf-typhoon-box" aria-label="汛期防颱豪雨三階段檢核">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+                      <span style="font-size:14px;font-weight:800;color:var(--brand-primary,#7C4A21)">🌀 防颱／豪雨三階段巡檢檢核（${cur.phaseDone}/${cur.phaseTotal}）</span>
+                      <button type="button" class="btn-xs" onclick="openDocCopilotModal({tplId:'tpl-typhoon-check',title:'${h(cur.name)}',dueDate:'${h(cur.expiryYmd || '')}'})">📝 產製防颱通知稿</button>
+                    </div>
+                    ${cur.phases.map(ph => `
+                      <div class="saf-phase-group">
+                        <div class="saf-phase-title">${h(ph.label)}</div>
+                        ${(ph.items || []).map(pi => `
+                          <label class="saf-phase-chk">
+                            <input type="checkbox" ${cur.phasesMap && cur.phasesMap[pi.key] ? 'checked' : ''}
+                                   onchange="safToggleTyphoonCheck('${h(cur.id)}','${h(pi.key)}',this.checked)">
+                            <span>${h(pi.label)}</span>
+                          </label>
+                        `).join('')}
+                      </div>
+                    `).join('')}
+                  </div>
+                ` : ''}
+
                 ${cur.linkedRtn ? `
                   <div style="padding:9px 12px;border-radius:10px;background:var(--brand-soft,#F5EDE3);border:1px solid var(--border-strong,#D6CBB9);margin-bottom:10px">
                     <div style="font-size:13.5px;font-weight:800;color:var(--brand-primary,#7C4A21)">🔗 已連動例行事務：${h(cur.linkedRtn.title)}</div>
@@ -926,9 +1463,13 @@
                       ${routines.map(r => `<option value="${h(r.routine_id)}" ${cur.saved.linked_routine_id === r.routine_id ? 'selected' : ''}>${h(r.title)}（${h(r.category || '例行')}）</option>`).join('')}
                     </select>
                   </div>
-                  <div class="field full">
+                  <div class="field">
                     <label>合格證字號／申報受理文號</label>
                     <input id="saf-f-cert" type="text" value="${h(cur.saved.cert_no || '')}" placeholder="例：消安檢字第 11500XXXX 號">
+                  </div>
+                  <div class="field">
+                    <label>關聯空間代碼（選填）</label>
+                    <input id="saf-f-spatial" type="text" value="${h(cur.saved.spatial_code || cur.spatialCode || '')}" placeholder="例：CAMPUS-ALL、BLD-MAIN">
                   </div>
                   <div class="field">
                     <label>最近檢測日（${h(cur.lastCheckYmd ? roc(cur.lastCheckYmd) : '未填')}）</label>
@@ -947,13 +1488,34 @@
                     <input id="saf-f-url" type="url" value="${h(cur.saved.drive_url || '')}" placeholder="https://drive.google.com/...">
                   </div>
                   <div class="field full">
+                    <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;font-size:13.5px;color:${cur.hasDefect ? 'var(--status-danger,#DC2626)' : 'var(--text-primary,#1C1917)'}">
+                      <input id="saf-f-defect" type="checkbox" ${cur.hasDefect ? 'checked' : ''} style="width:16px;height:16px">
+                      <span>標記為「複查缺失／災損待修」（將亮紅燈推播首頁並建議轉開搶修採購）</span>
+                    </label>
+                  </div>
+                  <div class="field full">
                     <label>複查缺失改善或備註</label>
-                    <textarea id="saf-f-note" rows="2" placeholder="記錄缺失改善期限或檢查重點...">${h(cur.saved.note || '')}</textarea>
+                    <textarea id="saf-f-note" rows="2" placeholder="記錄缺失改善期限、災損項目或檢查重點...">${h(cur.saved.note || '')}</textarea>
                   </div>
                 </div>
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px;flex-wrap:wrap">
                   ${cur.saved.drive_url ? `<a href="${h(cur.saved.drive_url)}" target="_blank" rel="noopener" style="font-size:14px;font-weight:700;color:var(--brand-primary,#7C4A21)">📂 開啟證書掃描檔 ↗</a>` : '<span></span>'}
                   <button type="button" class="btn-primary" onclick="safSaveCert()">💾 儲存證照紀錄</button>
+                </div>
+
+                <div class="saf-emergency-bar ${isUrgentRepair ? 'is-urgent' : ''}">
+                  <div style="flex:1 1 200px;min-width:0">
+                    <strong style="color:${isUrgentRepair ? 'var(--status-danger,#DC2626)' : 'var(--status-warn,#B45309)'}">
+                      ${cur.id === 'SAF-TYPHOON' ? '🌀 防颱／豪雨災損搶修通道' : (cur.hasDefect || cur.statusTone === 'red' ? '⚠️ 安檢缺失／逾期改善採購通道' : '🛠️ 巡檢異常快速請購通道')}
+                    </strong>
+                    <div style="font-size:12.5px;color:var(--text-secondary,#44403C);margin-top:2px">
+                      15 萬元以下一鍵帶入小額台帳；若預估逾 15 萬元請改開公開取得採購案。
+                    </div>
+                  </div>
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;flex-shrink:0">
+                    <button type="button" id="saf-btn-emergency" class="btn-sm btn-primary" onclick="safTriggerEmergencyPurchase('${h(cur.id)}')">🚨 轉開小額搶修採購</button>
+                    <button type="button" id="saf-btn-over150k" class="btn-xs" onclick="safTriggerOver150kProject('${h(cur.id)}')">🏛️ 逾15萬改開公開取得</button>
+                  </div>
                 </div>
               </div>
             ` : getFx().emptyStateSvg('safety', '請選擇左側安檢項目')}
@@ -968,7 +1530,7 @@
     title: '法定安檢牆',
     navGroup: 'ops',
     icon: '🛡️',
-    version: 'v2.3',
+    version: 'v2.4',
     getSummaryTile() {
       const cards = buildSafetyCards();
       const redCount = cards.filter(c => c.statusTone === 'red').length;
@@ -988,6 +1550,49 @@
           ? `最近：${nextDue.name.slice(0, 6)}（${nextDue.dLeft < 0 ? `逾期${Math.abs(nextDue.dLeft)}天` : `剩${nextDue.dLeft}天`}）`
           : '可自由隱藏不適用項目'
       };
+    },
+    getAlerts(_data, today) {
+      const tdy = today || domain.todayIso();
+      const cards = buildSafetyCards({ today: tdy });
+      const alerts = [];
+      cards.forEach(c => {
+        const goCard = () => {
+          safetyState.selectedId = c.id;
+          if (typeof switchTab === 'function') switchTab('safety-wall');
+        };
+        if (c.hasDefect) {
+          alerts.push({
+            id: `saf-defect-${c.id}`,
+            module: 'safety-wall',
+            level: 'red',
+            badge: '安檢缺失',
+            title: `${c.name} — 複檢缺失／災損待改善`,
+            dueDate: c.expiryYmd || tdy,
+            detail: c.saved.note || '已標記缺失待修，請點選進入安檢牆辦理改善或轉開搶修採購',
+            actionHint: '點選進入安檢牆，可一鍵「🚨 轉開小額搶修採購」辦理改善',
+            action: goCard,
+            onAction: goCard
+          });
+          return;
+        }
+        if (c.dLeft !== null && c.dLeft <= 30 && (!c.linkedRtn || c.saved.expiry_date || c.id === 'SAF-TYPHOON')) {
+          alerts.push({
+            id: `saf-due-${c.id}`,
+            module: 'safety-wall',
+            level: c.dLeft <= 7 ? 'red' : 'amber',
+            badge: c.id === 'SAF-TYPHOON' ? '安檢防汛' : '安檢到期',
+            title: `${c.name}（${c.dLeft < 0 ? `逾期 ${Math.abs(c.dLeft)} 天` : c.dLeft === 0 ? '今日到期' : `剩 ${c.dLeft} 天`}）`,
+            dueDate: c.expiryYmd,
+            detail: `${c.law}｜${c.cycleLabel}`,
+            actionHint: c.id === 'SAF-TYPHOON'
+              ? '請落實防颱前中後三階段巡檢；若有災損可一鍵轉開小額搶修採購'
+              : '請安排專業檢測機構申報複檢並更新合格證效期',
+            action: goCard,
+            onAction: goCard
+          });
+        }
+      });
+      return alerts;
     },
     renderView: renderSafetyWallView
   });
@@ -1430,6 +2035,164 @@
     });
   };
 
+  function isBillingPaid(b) {
+    if (!b) return false;
+    return b.workflow_stage === '已撥款入帳' || Boolean(String(b.paid_date || '').trim());
+  }
+
+  function getProjectBillingsList(projectId) {
+    return store.getTable('Project_Billings').filter(
+      b => b && String(b.project_id) === String(projectId) && b.is_deleted !== true && String(b.is_deleted || '').toLowerCase() !== 'true'
+    );
+  }
+
+  window.astJumpToLinkedProject = function(projectId) {
+    if (!projectId) return;
+    if (typeof closeModal === 'function') closeModal();
+    if (store && typeof store.setSelectedProjectId === 'function') {
+      store.setSelectedProjectId(projectId);
+    }
+    try {
+      if (typeof selectedProjectSubtab !== 'undefined') selectedProjectSubtab = 'billings';
+      else window.selectedProjectSubtab = 'billings';
+    } catch (_e) { /* noop */ }
+    if (typeof switchTab === 'function') {
+      switchTab('projects');
+    } else if (typeof openProjectDetail === 'function') {
+      openProjectDetail(projectId);
+    }
+  };
+
+  window.astConfirmBillingSync = async function(_assetId, projectId, oldQty, newQty) {
+    const oq = Number(oldQty) || 0;
+    const nq = Math.max(0, Number(newQty) || 0);
+    if (!(oq > 0)) {
+      safeToast('⚠️ 原設備數量為 0，無法自動等比例重算，請至維護契約分期頁手動調整');
+      return null;
+    }
+    const allBillings = getProjectBillingsList(projectId);
+    const unpaid = allBillings.filter(b => !isBillingPaid(b));
+    if (!unpaid.length) {
+      safeToast('ℹ️ 此關聯標案目前無「未撥款」分期請款紀錄可調整');
+      if (typeof closeModal === 'function') closeModal();
+      return [];
+    }
+
+    const ratio = nq / oq;
+    const prevSnapshots = unpaid.map(b => JSON.parse(JSON.stringify(b)));
+    const unpaidIds = new Set(unpaid.map(b => String(b.billing_id)));
+    let runningCum = 0;
+    const updates = [];
+
+    allBillings.forEach(b => {
+      if (!unpaidIds.has(String(b.billing_id))) {
+        runningCum += Number(b.period_amount) || 0;
+        return;
+      }
+      const nextPeriod = Math.round((Number(b.period_amount) || 0) * ratio);
+      const nextRet = Math.round((Number(b.retention_deduct) || 0) * ratio);
+      const adv = Number(b.advance_recoup) || 0;
+      const pen = Number(b.penalty_deduct) || 0;
+      const nextNet = Math.max(0, nextPeriod - nextRet - adv - pen);
+      runningCum += nextPeriod;
+      const baseAmt = Number(b.base_contract_amount) || 0;
+      const nextPct = baseAmt > 0 ? Number(((runningCum / baseAmt) * 100).toFixed(1)) : (Number(b.cum_progress_pct) || 0);
+
+      const rec = JSON.parse(JSON.stringify(b));
+      rec.period_amount = nextPeriod;
+      rec.retention_deduct = nextRet;
+      rec.net_payable = nextNet;
+      rec.cum_billed_amount = runningCum;
+      rec.cum_progress_pct = nextPct;
+      updates.push(rec);
+    });
+
+    if (typeof closeModal === 'function') closeModal();
+
+    for (let i = 0; i < updates.length; i++) {
+      await store.upsert('Project_Billings', updates[i], 'billing_id', {
+        silent: i < updates.length - 1,
+        summary: `${projectId}｜${updates[i].billing_seq || updates[i].billing_id} 同步調整`
+      });
+    }
+
+    store.pushUndo(`已依設備台數（${oq}→${nq}）同步調整 ${updates.length} 期未撥款金額`, async () => {
+      for (let i = 0; i < prevSnapshots.length; i++) {
+        await store.upsert('Project_Billings', JSON.parse(JSON.stringify(prevSnapshots[i])), 'billing_id', {
+          silent: i < prevSnapshots.length - 1,
+          summary: `${projectId}｜復原分期請款金額`
+        });
+      }
+    });
+
+    safeToast(`✅ 已依設備台數比例（${oq} → ${nq}）同步重算 ${updates.length} 期未撥款請款金額（支援 8 秒復原）`);
+    return updates;
+  };
+
+  function openAssetBillingSyncModal(asset, oldQty, newQty) {
+    if (!asset || !asset.linked_project_id) return;
+    if (typeof openModal !== 'function') {
+      safeToast(`⚠️ 設備台數已變更為 ${newQty} ${asset.unit}！請確認關聯維護標案（${asset.linked_project_id}）各期保養金額是否需辦理契約變更`);
+      return;
+    }
+
+    const linkedProj = store.getTable('Projects').find(p => String(p.project_id) === String(asset.linked_project_id));
+    const projTitle = linkedProj
+      ? `${domain.smartTitle(linkedProj.project_name).cleanTitle}（${asset.linked_project_id}）`
+      : asset.linked_project_id;
+    const allBillings = getProjectBillingsList(asset.linked_project_id);
+    const unpaid = allBillings.filter(b => !isBillingPaid(b));
+    const paidCount = allBillings.length - unpaid.length;
+    const oq = Number(oldQty) || 0;
+    const nq = Math.max(0, Number(newQty) || 0);
+    const canScale = oq > 0 && unpaid.length > 0;
+    const ratio = oq > 0 ? nq / oq : 1;
+    const ratioPct = Math.round(ratio * 1000) / 10;
+
+    const previewHtml = canScale
+      ? `
+        <div class="ast-sync-preview-list">
+          ${unpaid.map(b => {
+            const oldPer = Number(b.period_amount) || 0;
+            const newPer = Math.round(oldPer * ratio);
+            return `
+              <div class="ast-sync-preview-row">
+                <span><strong>${h(b.billing_seq || b.billing_id)}</strong>（${h(b.workflow_stage || '待請款')}）</span>
+                <span>NT$ ${oldPer.toLocaleString('zh-TW')} → <strong style="color:var(--brand-primary,#7C4A21)">NT$ ${newPer.toLocaleString('zh-TW')}</strong></span>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `
+      : `
+        <div style="font-size:13.5px;color:var(--text-secondary,#44403C);padding:8px 10px;border-radius:8px;background:var(--bg-subtle,#FAF6F0);border:1px solid var(--border-subtle,#E7DFD3);margin-top:8px">
+          ${oq <= 0
+            ? '原設備數量為 0，無法自動計算等比例係數；建議直接前往維護契約分期頁檢視或重產各期請款金額。'
+            : allBillings.length === 0
+            ? '此關聯維護契約尚未建立分期請款草稿（<code>Project_Billings</code>）；您可前往標案工作台「💰 分期付款核銷」頁籤建立或調整。'
+            : `此關聯維護契約共 ${paidCount} 期皆已撥款入帳，無尚未撥款期別可自動調額；建議前往標案工作台檢視。`}
+        </div>
+      `;
+
+    openModal('⚖️ 設備台數變動 — 關聯維護契約分期同步確認', `
+      <div class="gate-banner amber" style="font-size:14.5px;line-height:1.5;margin-bottom:10px">
+        此設備台數變動將影響關聯維護契約（<strong>${h(projTitle)}</strong>），是否同步調整後續分期金額？
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;font-size:13.5px;margin-bottom:6px">
+        <span class="tag tag-blue num-mono">設備：${h(asset.name)}</span>
+        <span class="tag tag-amber num-mono">台數：${oq} → ${nq} ${h(asset.unit)}（${ratioPct}%）</span>
+        <span class="tag tag-gray num-mono">已撥款鎖定 ${paidCount} 期｜未撥款待調 ${unpaid.length} 期</span>
+      </div>
+      ${previewHtml}
+    `, `
+      <button type="button" onclick="closeModal()">稍後手動處理</button>
+      <button type="button" id="ast-btn-jump-proj" class="btn-sm" onclick="astJumpToLinkedProject('${h(asset.linked_project_id)}')">🏛️ 前往維護契約工作台 →</button>
+      ${canScale
+        ? `<button type="button" id="ast-btn-sync-billings" class="btn-primary" onclick="astConfirmBillingSync('${h(asset.id)}','${h(asset.linked_project_id)}',${oq},${nq})">⚖️ 同步調整後續 ${unpaid.length} 期未撥款金額</button>`
+        : ''}
+    `);
+  }
+
   window.astAdjustQty = async function(id, delta) {
     const list = getAssetsList();
     const cur = list.find(x => x.id === id);
@@ -1438,20 +2201,21 @@
     const nextQty = Math.max(0, prevQty + delta);
     if (nextQty === prevQty) return;
 
-    const updated = { ...cur, qty: nextQty, is_sample: false };
+    const prevSnapshot = JSON.parse(JSON.stringify(cur));
+    const updated = { ...prevSnapshot, qty: nextQty, is_sample: false };
     await store.upsert('Asset_Inventory', updated, 'id', {
       summary: `${updated.kind}｜${updated.name} (${nextQty}${updated.unit})`,
       subType: updated.kind
     });
     store.pushUndo(`已調整「${updated.name}」數量：${prevQty} → ${nextQty} ${updated.unit}`, async () => {
-      await store.upsert('Asset_Inventory', { ...updated, qty: prevQty }, 'id', {
-        summary: `${updated.kind}｜${updated.name} (${prevQty}${updated.unit})`,
-        subType: updated.kind
+      await store.upsert('Asset_Inventory', JSON.parse(JSON.stringify(prevSnapshot)), 'id', {
+        summary: `${prevSnapshot.kind}｜${prevSnapshot.name} (${prevQty}${prevSnapshot.unit})`,
+        subType: prevSnapshot.kind
       });
     });
 
     if (updated.kind === '設備履歷' && updated.linked_project_id) {
-      safeToast(`⚠️ 設備台數已變更為 ${nextQty} ${updated.unit}！請確認關聯維護標案（${updated.linked_project_id}）各期保養金額是否需辦理契約變更`);
+      openAssetBillingSyncModal(updated, prevQty, nextQty);
     } else if (updated.kind === '庶務耗材' && nextQty <= Number(updated.safety_qty || 0)) {
       safeToast(`📦 「${updated.name}」庫存剩 ${nextQty} ${updated.unit}，已達安全水位，建議列入小額綠採／優採請購`);
     }
@@ -1466,7 +2230,7 @@
       ? store.nextId('Asset_Inventory', 'id', 'AST', 4)
       : assetState.selectedId;
     const prev = !isCreating ? getAssetsList().find(x => x.id === id) : null;
-    const prevSnapshot = prev ? { ...prev } : null;
+    const prevSnapshot = prev ? JSON.parse(JSON.stringify(prev)) : null;
 
     const qty = Math.max(0, Number(document.getElementById('ast-f-qty')?.value || 0));
     const rec = {
@@ -1501,7 +2265,7 @@
 
     if (prevSnapshot && !prevSnapshot.is_sample) {
       store.pushUndo(`已儲存「${rec.name}」變更`, async () => {
-        await store.upsert('Asset_Inventory', prevSnapshot, 'id', {
+        await store.upsert('Asset_Inventory', JSON.parse(JSON.stringify(prevSnapshot)), 'id', {
           summary: `${prevSnapshot.kind}｜${prevSnapshot.name}`,
           subType: prevSnapshot.kind
         });
@@ -1512,7 +2276,9 @@
       });
     }
 
-    if (prev && Number(prev.qty) !== qty && rec.linked_project_id) {
+    if (prev && Number(prev.qty) !== qty && rec.kind === '設備履歷' && rec.linked_project_id) {
+      openAssetBillingSyncModal(rec, Number(prev.qty) || 0, qty);
+    } else if (prev && Number(prev.qty) !== qty && rec.linked_project_id) {
       safeToast(`💡 貼心提醒：「${rec.name}」數量由 ${prev.qty} 變更為 ${qty} ${rec.unit}，請同步檢視關聯維護契約（${rec.linked_project_id}）單價與分期金額！`);
     } else {
       safeToast(isCreating ? `✅ 已新增「${rec.name}」，可於下方繼續設定定期保養排程` : `✅ 已儲存「${rec.name}」`);
@@ -2063,11 +2829,23 @@
     renderView: renderAssetInvView
   });
 
+  window.GA_ASSETS_V2 = {
+    openDocCopilotModal: window.openDocCopilotModal,
+    getMergedDocTemplates,
+    buildDocDraftText,
+    buildSafetyCards,
+    safTriggerEmergencyPurchase: window.safTriggerEmergencyPurchase,
+    safTriggerOver150kProject: window.safTriggerOver150kProject,
+    openAssetBillingSyncModal,
+    astConfirmBillingSync: window.astConfirmBillingSync,
+    astJumpToLinkedProject: window.astJumpToLinkedProject
+  };
+
   if (window.GA_REGISTRY && typeof window.GA_REGISTRY.registerModule === 'function') {
     window.GA_REGISTRY.registerModule(
       'src/modules/assets-v2.js',
-      'v2.3',
-      '公文催辦助手、法定安檢牆與設備耗材 Master-Detail 工作台（共用 Annual_Routines 保養引擎）'
+      'v2.4',
+      '公文催辦助手（含domainRules與密等提醒）、法定安檢牆（含SAF-TYPHOON與搶修連動）與設備耗材工作台（含分期重算同步）'
     );
   }
 })();

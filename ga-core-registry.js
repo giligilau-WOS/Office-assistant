@@ -669,12 +669,32 @@
     };
   }
 
+  function mapRuleModuleToTab(modId) {
+    const m = {
+      projects: 'projects',
+      statutory: 'statutory-proc',
+      venues: 'venue-board',
+      assets: 'asset-inv',
+      utilities: 'utilities',
+      solar: 'solar',
+      routines: 'routines',
+      safety: 'safety-wall',
+      handbook: 'handbook'
+    };
+    return m[modId] || 'routines';
+  }
+
   function getSchoolSeasonHint(today = null) {
     const tdy = today || (typeof todayStr === 'function' ? todayStr() : new Date().toISOString().slice(0, 10));
     const [, m, d] = tdy.split('-').map(Number);
     const md = m * 100 + d;
     const routines = (appData?.tables?.Annual_Routines || []).filter(r => r.is_active !== false);
     const acc = getAccountingCloseInfo(tdy);
+    const rhythmList = Array.isArray(window.GA_V2?.domainRules?.monthly_rhythm)
+      ? window.GA_V2.domainRules.monthly_rhythm
+      : [];
+    const monthRhythm = rhythmList.find(x => Number(x.month) === m) || null;
+    const nextMonthRhythm = rhythmList.find(x => Number(x.month) === (m === 12 ? 1 : m + 1)) || null;
 
     const inAccWindow = !acc.hidden && (
       (md >= 1101 && md <= 1231) ||
@@ -691,24 +711,48 @@
       return {
         icon: '🏦',
         text: `會計關帳 ${acc.rocShort}（${leftTxt}）✎`,
-        title: `本年度會計關帳日：民國 ${acc.rocWithWeekday}${decRenewals.length ? `｜另有 ${decRenewals.length} 件下年度續約待辦` : ''}（點擊可修改關帳日）`,
+        title: `本年度會計關帳日：民國 ${acc.rocWithWeekday}${monthRhythm ? `｜${m}月：${monthRhythm.theme}` : ''}${decRenewals.length ? `｜另有 ${decRenewals.length} 件下年度續約待辦` : ''}（點擊檢視本月節奏／修改關帳日）`,
         actionType: 'accounting-close',
         actionTab: 'routines',
         closeDate: acc.closeDate,
         daysLeft: acc.daysLeft,
-        renewalCount: decRenewals.length
+        renewalCount: decRenewals.length,
+        month: m,
+        monthRhythm,
+        nextMonthRhythm,
+        acc
       };
     }
+
+    if (monthRhythm && monthRhythm.capsule) {
+      const capStr = String(monthRhythm.capsule).trim();
+      const firstSpace = capStr.indexOf(' ');
+      const icon = firstSpace > 0 && firstSpace <= 4 ? capStr.slice(0, firstSpace) : '📅';
+      const text = firstSpace > 0 && firstSpace <= 4 ? capStr.slice(firstSpace + 1).trim() : capStr;
+      const firstMod = Array.isArray(monthRhythm.modules) && monthRhythm.modules[0];
+      return {
+        icon,
+        text,
+        title: `${m}月主題：${monthRhythm.theme}（點擊查看本月總務重點與快速跳轉）`,
+        actionType: 'season-rhythm',
+        actionTab: mapRuleModuleToTab(firstMod),
+        month: m,
+        monthRhythm,
+        nextMonthRhythm,
+        acc
+      };
+    }
+
     if ((md >= 120 && md <= 218) || (md >= 805 && md <= 831)) {
-      return { icon: '🏫', text: '開學前校園安檢與水塔／環境整備期', actionTab: 'safety-wall' };
+      return { icon: '🏫', text: '開學前校園安檢與水塔／環境整備期', actionTab: 'safety-wall', month: m, monthRhythm, nextMonthRhythm, acc };
     }
     if (md >= 625 && md <= 825) {
-      return { icon: '🏗️', text: '暑假校舍修繕與大型工程施工黃金期', actionTab: 'projects' };
+      return { icon: '🏗️', text: '暑假校舍修繕與大型工程施工黃金期', actionTab: 'projects', month: m, monthRhythm, nextMonthRhythm, acc };
     }
     if (md >= 501 && md <= 531) {
-      return { icon: '🧯', text: '5月防汛整備與消防安全設備申報期', actionTab: 'safety-wall' };
+      return { icon: '🧯', text: '5月防汛整備與消防安全設備申報期', actionTab: 'safety-wall', month: m, monthRhythm, nextMonthRhythm, acc };
     }
-    return { icon: '🌿', text: '學期常態維運・小額綠採與優採即時控管中', actionTab: 'statutory-proc' };
+    return { icon: '🌿', text: '學期常態維運・小額綠採與優採即時控管中', actionTab: 'statutory-proc', month: m, monthRhythm, nextMonthRhythm, acc };
   }
 
   // --------------------------------------------------------------------------
@@ -740,6 +784,9 @@
       { tag: '導覽', title: '🏟️ 場地與教室借用看板（卡片式空間時段）', act: "closeModal();switchTab('venue-board')" },
       { tag: '導覽', title: '🛡️ 校園法定安檢合規證照牆', act: "closeModal();switchTab('safety-wall')" },
       { tag: '導覽', title: '📦 設備履歷與耗材安全庫存', act: "closeModal();switchTab('asset-inv')" },
+      { tag: '導覽', title: '📚 採購SOP與雙曆節奏手冊（50階段・法定死線・公文範本）', act: "closeModal();switchTab('handbook')" },
+      { tag: '輸出', title: '📦 產製總務處職務交接清冊（純本機彙整／列印 PDF）', act: "closeModal();if(window.GA_V2?.handover)window.GA_V2.handover.openHandoverModal()" },
+      { tag: '輸出', title: '👔 產製校長／主管總務一頁簡報（單頁 A4 PDF）', act: "closeModal();if(window.GA_V2?.handover)window.GA_V2.handover.openPrincipalBriefModal()" },
       { tag: '設定', title: `🏦 設定年度會計關帳日（目前：民國 ${acc.rocCloseDate}）`, act: "closeModal();if(window.openAccountingCloseModal)openAccountingCloseModal()" },
       { tag: '設定', title: '🎛️ 自訂首頁業務卡片與隱藏不用模組', act: "closeModal();if(window.openCustomizeCardsModal)openCustomizeCardsModal()" },
       { tag: '助手', title: '📝 開啟公文簽呈／驗收紀錄／催辦草稿助手', act: "closeModal();if(window.openDocCopilotModal)openDocCopilotModal()" },

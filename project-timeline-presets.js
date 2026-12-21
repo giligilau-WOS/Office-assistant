@@ -152,12 +152,14 @@
     toast(`✅ 已${st.mode === 'fill' ? '補上' : '匯入'} ${taskRecs.length} 個階段${addRoutine ? '＋每月填報例行事務' : ''}`);
   };
 
-  // 標案詳情頁：符合且尚未匯入時，於頁首顯示匯入提示
-  const _prevRenderView_tp = renderCurrentView;
-  renderCurrentView = function() {
-    _prevRenderView_tp();
-    if (typeof currentTab === 'undefined' || currentTab !== 'projects' || !selectedProjectId) return;
-    const p = (appData.tables.Projects || []).find(x => x.project_id === selectedProjectId);
+  // 標案詳情頁：符合且尚未匯入時，透過乾淨 onAfterRender 插槽顯示匯入提示（嚴禁覆寫 renderCurrentView）
+  function renderTimelinePresetBanner(tab) {
+    if (tab !== 'projects') return;
+    const pid = (window.GA_V2 && window.GA_V2.store && typeof window.GA_V2.store.getSelectedProjectId === 'function')
+      ? window.GA_V2.store.getSelectedProjectId()
+      : (typeof selectedProjectId !== 'undefined' ? selectedProjectId : '');
+    if (!pid) return;
+    const p = (appData.tables.Projects || []).find(x => x.project_id === pid);
     const main = document.getElementById('main-view');
     if (!p || !main || document.getElementById('tp-banner')) return;
     const preset = getTimelinePresets().find(pr => pr.match(p));
@@ -177,9 +179,14 @@
       : `<span>📅 已有核定期程：${esc(preset.label)}</span>
         <button class="btn-sm btn-primary" onclick="openTimelinePresetModal('${esc(p.project_id)}','${esc(preset.key)}')">匯入 ${preset.stages.length} 個階段</button>`;
     main.prepend(div);
-  };
+  }
+
+  const hookReg = (window.GA_V2 && window.GA_V2.registry) || window.GA_CORE;
+  if (hookReg && typeof hookReg.onAfterRender === 'function') {
+    hookReg.onAfterRender(renderTimelinePresetBanner);
+  }
 
   if (window.GA_REGISTRY && typeof window.GA_REGISTRY.registerModule === 'function') {
-    window.GA_REGISTRY.registerModule('project-timeline-presets.js', 'v1.0', '標案核定期程一鍵匯入（階段、死線、檢核清單）');
+    window.GA_REGISTRY.registerModule('project-timeline-presets.js', 'v1.1', '標案核定期程一鍵匯入（階段、死線、檢核清單・零覆寫）');
   }
 })();

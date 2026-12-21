@@ -34,22 +34,65 @@
 
   // 既有 F5 預設全校 15 處場地與專科／普通教室清單（完整保留空間代碼、3D 錨點與工程關鍵字）
   const DEFAULT_SPACES = [
-    { id: 'SP-GYM',    name: 'D4 風雨球場',       floor: '戶外館',  category: '戶外與球場',    room3d: '風雨球場',   keywords: ['風雨球場', '活動中心'] },
-    { id: 'SP-TRACK',  name: '戶外運動場＆跑道',   floor: '戶外區',  category: '戶外與球場',    room3d: '運動場',     keywords: ['跑道', '運動場', '操場'] },
-    { id: 'SP-BASKET', name: '戶外籃球場',         floor: '戶外區',  category: '戶外與球場',    room3d: '籃球場',     keywords: ['籃球場'] },
-    { id: 'SP-HALL',   name: '1F 中央穿堂',        floor: '主棟 1F', category: '1F 教室與空間', room3d: '穿堂',       keywords: ['穿堂'] },
-    { id: 'SP-101',    name: '1F 101 班教室',      floor: '主棟 1F', category: '1F 教室與空間', room3d: '101',        keywords: ['101班', '101教室'] },
-    { id: 'SP-102',    name: '1F 102 班教室',      floor: '主棟 1F', category: '1F 教室與空間', room3d: '102',        keywords: ['102班', '102教室'] },
-    { id: 'SP-LIB',    name: '1F 圖書室',          floor: '主棟 1F', category: '1F 教室與空間', room3d: '圖書室',     keywords: ['圖書室'] },
-    { id: 'SP-FOOD',   name: '央廚 2-7 食育教室',  floor: '央廚 1F', category: '專科與會議室',  room3d: '食育教室',   keywords: ['食育教室'] },
-    { id: 'SP-MTG',    name: '2F 會議室',          floor: '主棟 2F', category: '專科與會議室',  room3d: '會議室',     keywords: ['會議室'] },
-    { id: 'SP-301',    name: '2F 301 班教室',      floor: '主棟 2F', category: '2F–3F 普通教室', room3d: '301',       keywords: ['301班', '301教室'] },
-    { id: 'SP-302',    name: '2F 302 班教室',      floor: '主棟 2F', category: '2F–3F 普通教室', room3d: '302',       keywords: ['302班', '302教室'] },
-    { id: 'SP-201',    name: '3F 201 班教室',      floor: '主棟 3F', category: '2F–3F 普通教室', room3d: '201',       keywords: ['201班', '201教室'] },
-    { id: 'SP-202',    name: '3F 202 班教室',      floor: '主棟 3F', category: '2F–3F 普通教室', room3d: '202',       keywords: ['202班', '202教室'] },
-    { id: 'SP-INFO',   name: '3F 資訊教室',        floor: '主棟 3F', category: '專科與會議室',  room3d: '資訊教室',   keywords: ['資訊教室', '電腦教室'] },
-    { id: 'SP-SCI',    name: '3F 理化實驗室',      floor: '主棟 3F', category: '專科與會議室',  room3d: '理化實驗室', keywords: ['理化實驗室'] }
+    { id: 'SP-GYM',    spatial_code: 'FAC-COURT',   spatial_aliases: ['FAC-COURT', 'SP-GYM'],     name: 'D4 風雨球場',       floor: '戶外館',  category: '戶外與球場',    room3d: '風雨球場',   keywords: ['風雨球場', '活動中心'] },
+    { id: 'SP-TRACK',  spatial_code: 'FAC-TRACK',   spatial_aliases: ['FAC-TRACK', 'SP-TRACK'],   name: '戶外運動場＆跑道',   floor: '戶外區',  category: '戶外與球場',    room3d: '運動場',     keywords: ['跑道', '運動場', '操場'] },
+    { id: 'SP-BASKET', spatial_code: 'FAC-COURT',   spatial_aliases: ['FAC-COURT', 'SP-BASKET'],  name: '戶外籃球場',         floor: '戶外區',  category: '戶外與球場',    room3d: '籃球場',     keywords: ['籃球場'] },
+    { id: 'SP-HALL',   spatial_code: 'BLD-HALL',    spatial_aliases: ['BLD-HALL', 'SP-HALL'],     name: '1F 中央穿堂',        floor: '主棟 1F', category: '1F 教室與空間', room3d: '穿堂',       keywords: ['穿堂'] },
+    { id: 'SP-101',    spatial_code: 'SP-101',      spatial_aliases: ['SP-101'],                  name: '1F 101 班教室',      floor: '主棟 1F', category: '1F 教室與空間', room3d: '101',        keywords: ['101班', '101教室'] },
+    { id: 'SP-102',    spatial_code: 'SP-102',      spatial_aliases: ['SP-102'],                  name: '1F 102 班教室',      floor: '主棟 1F', category: '1F 教室與空間', room3d: '102',        keywords: ['102班', '102教室'] },
+    { id: 'SP-LIB',    spatial_code: 'SP-LIB',      spatial_aliases: ['SP-LIB'],                  name: '1F 圖書室',          floor: '主棟 1F', category: '1F 教室與空間', room3d: '圖書室',     keywords: ['圖書室'] },
+    { id: 'SP-FOOD',   spatial_code: 'BLD-KITCHEN', spatial_aliases: ['BLD-KITCHEN', 'SP-FOOD'],  name: '央廚 2-7 食育教室',  floor: '央廚 1F', category: '專科與會議室',  room3d: '食育教室',   keywords: ['食育教室'] },
+    { id: 'SP-MTG',    spatial_code: 'BLD-HALL',    spatial_aliases: ['BLD-HALL', 'SP-MTG'],      name: '2F 會議室',          floor: '主棟 2F', category: '專科與會議室',  room3d: '會議室',     keywords: ['會議室'] },
+    { id: 'SP-301',    spatial_code: 'SP-301',      spatial_aliases: ['SP-301'],                  name: '2F 301 班教室',      floor: '主棟 2F', category: '2F–3F 普通教室', room3d: '301',       keywords: ['301班', '301教室'] },
+    { id: 'SP-302',    spatial_code: 'SP-302',      spatial_aliases: ['SP-302'],                  name: '2F 302 班教室',      floor: '主棟 2F', category: '2F–3F 普通教室', room3d: '302',       keywords: ['302班', '302教室'] },
+    { id: 'SP-201',    spatial_code: 'SP-201',      spatial_aliases: ['SP-201'],                  name: '3F 201 班教室',      floor: '主棟 3F', category: '2F–3F 普通教室', room3d: '201',       keywords: ['201班', '201教室'] },
+    { id: 'SP-202',    spatial_code: 'SP-202',      spatial_aliases: ['SP-202'],                  name: '3F 202 班教室',      floor: '主棟 3F', category: '2F–3F 普通教室', room3d: '202',       keywords: ['202班', '202教室'] },
+    { id: 'SP-INFO',   spatial_code: 'SP-INFO',     spatial_aliases: ['SP-INFO'],                 name: '3F 資訊教室',        floor: '主棟 3F', category: '專科與會議室',  room3d: '資訊教室',   keywords: ['資訊教室', '電腦教室'] },
+    { id: 'SP-SCI',    spatial_code: 'SP-SCI',      spatial_aliases: ['SP-SCI'],                  name: '3F 理化實驗室',      floor: '主棟 3F', category: '專科與會議室',  room3d: '理化實驗室', keywords: ['理化實驗室'] }
   ];
+
+  const SPATIAL_CANONICAL = {
+    'SP-TRACK': 'FAC-TRACK',
+    'SP-GYM': 'FAC-COURT',
+    'SP-BASKET': 'FAC-COURT',
+    'SP-HALL': 'BLD-HALL',
+    'SP-MTG': 'BLD-HALL',
+    'SP-FOOD': 'BLD-KITCHEN'
+  };
+
+  function parseSpatialCodes(raw) {
+    if (!raw) return [];
+    if (Array.isArray(raw)) {
+      return raw.map(v => String(v || '').trim().toUpperCase()).filter(Boolean);
+    }
+    return String(raw)
+      .split(/[,\s;、|]+/)
+      .map(v => v.trim().toUpperCase())
+      .filter(Boolean);
+  }
+
+  function getSpaceSpatialCodes(sp) {
+    const out = new Set();
+    const addCode = (code) => {
+      const c = String(code || '').trim().toUpperCase();
+      if (!c) return;
+      out.add(c);
+      if (SPATIAL_CANONICAL[c]) out.add(SPATIAL_CANONICAL[c]);
+    };
+    addCode(sp.id);
+    parseSpatialCodes(sp.spatial_code).forEach(addCode);
+    if (Array.isArray(sp.spatial_aliases)) sp.spatial_aliases.forEach(addCode);
+    return out;
+  }
+
+  function getProjectSpatialCodes(project, flags) {
+    const flg = flags || safeJson(project && project.flags_json, {});
+    const codes = new Set([
+      ...parseSpatialCodes(project && project.spatial_code),
+      ...parseSpatialCodes(flg && flg.spatial_code)
+    ]);
+    return [...codes];
+  }
 
   const CATEGORIES = ['全部空間', '只看使用中', '戶外與球場', '1F 教室與空間', '2F–3F 普通教室', '專科與會議室'];
 
@@ -901,10 +944,27 @@
     customList.forEach(c => {
       if (!c || !c.id) return;
       const kws = Array.isArray(c.keywords) ? c.keywords : safeJson(c.keywords_json, [c.name]);
-      customById[c.id] = { ...c, keywords: Array.isArray(kws) && kws.length ? kws : [c.name] };
+      const aliases = Array.isArray(c.spatial_aliases)
+        ? c.spatial_aliases
+        : safeJson(c.spatial_aliases_json, parseSpatialCodes(c.spatial_code));
+      customById[c.id] = {
+        ...c,
+        spatial_code: String(c.spatial_code || '').trim(),
+        spatial_aliases: Array.isArray(aliases) ? aliases : [],
+        keywords: Array.isArray(kws) && kws.length ? kws : [c.name]
+      };
     });
     const hidden = getHiddenSpaceIds();
-    const merged = DEFAULT_SPACES.map(d => customById[d.id] ? { ...d, ...customById[d.id] } : { ...d });
+    const merged = DEFAULT_SPACES.map(d => {
+      const cust = customById[d.id];
+      if (!cust) return { ...d };
+      return {
+        ...d,
+        ...cust,
+        spatial_code: cust.spatial_code || d.spatial_code || d.id,
+        spatial_aliases: cust.spatial_aliases && cust.spatial_aliases.length ? cust.spatial_aliases : (d.spatial_aliases || [d.id])
+      };
+    });
     customList.forEach(c => {
       if (c && c.id && !DEFAULT_SPACES.some(d => d.id === c.id)) {
         merged.push(customById[c.id]);
@@ -957,30 +1017,51 @@
     const projs = (data && data.tables && data.tables.Projects) || [];
     const tasks = (data && data.tables && data.tables.Project_Tasks) || [];
     const spaces = getAllSpaces({ includeHidden: true });
+    const isDeletedRow = r => Boolean(r && (r.is_deleted === true || String(r.is_deleted).toUpperCase() === 'TRUE'));
+    const lockedProjSpaceKeys = new Set();
 
     for (const p of projs) {
-      if (!p || ['已結案', '廢標撤案'].includes(p.status)) continue;
+      if (!p || isDeletedRow(p) || ['已結案', '廢標撤案', '解約'].includes(p.status)) continue;
       const pName = String(p.project_name || '');
       const cleanProj = domain.smartTitle(pName).cleanTitle || pName;
-      const pTasks = tasks.filter(t => t && t.project_id === p.project_id && t.status !== '已完成');
+      const flg = safeJson(p.flags_json, {});
+      const projCodes = getProjectSpatialCodes(p, flg);
+      const matchesSpace = (sp, stName = '') => {
+        if (projCodes.length) {
+          const spCodes = getSpaceSpatialCodes(sp);
+          if (projCodes.some(c => spCodes.has(c))) return true;
+        }
+        return (sp.keywords || []).some(kw => kw && (pName.includes(kw) || (stName && stName.includes(kw))));
+      };
+      const pushConstructionLock = (sp, periodLabel) => {
+        const key = `${sp.id}::${p.project_id || cleanProj}`;
+        if (lockedProjSpaceKeys.has(key)) return;
+        lockedProjSpaceKeys.add(key);
+        locks.push({
+          space_id: sp.id,
+          start_time: '00:00',
+          end_time: '23:59',
+          all_day: true,
+          project_id: p.project_id,
+          project_name: cleanProj,
+          period_label: periodLabel,
+          status_badge: '🚧 工程施工鎖場禁借',
+          title: `🚧 工程施工鎖場禁借：${cleanProj}`,
+          source: 'PROJECT'
+        });
+      };
+
+      const pTasks = tasks.filter(t => t && !isDeletedRow(t) && t.project_id === p.project_id && t.status !== '已完成');
 
       for (const t of pTasks) {
         const stName = String(t.stage_name || '');
-        // 1. 工程施工階段工期內自動鎖定對應場地（全天施工管制）
-        if (/施工|整建工程施工|修繕施工|工程施作/.test(stName) && t.plan_start && t.plan_end && ymd >= t.plan_start && ymd <= t.plan_end) {
+        const tStart = String(t.plan_start || t.planned_start || '').slice(0, 10);
+        const tEnd = String(t.plan_end || t.planned_end || '').slice(0, 10);
+        // 1a. 工程施工階段工期內自動鎖定對應場地（全天施工管制）
+        if (/施工|整建工程施工|修繕施工|工程施作/.test(stName) && tStart && tEnd && ymd >= tStart && ymd <= tEnd) {
           spaces.forEach(sp => {
-            if ((sp.keywords || []).some(kw => kw && (pName.includes(kw) || stName.includes(kw)))) {
-              locks.push({
-                space_id: sp.id,
-                start_time: '00:00',
-                end_time: '23:59',
-                all_day: true,
-                project_id: p.project_id,
-                project_name: cleanProj,
-                period_label: `${roc(t.plan_start)} ～ ${roc(t.plan_end)}`,
-                title: `工程施工鎖場：${cleanProj}`,
-                source: 'PROJECT'
-              });
+            if (matchesSpace(sp, stName)) {
+              pushConstructionLock(sp, `${roc(tStart)} ～ ${roc(tEnd)}`);
             }
           });
         }
@@ -1012,6 +1093,25 @@
               }
             });
           }
+        }
+      }
+
+      // 1b. 主檔狀態為「施工中」且工期 [start_date, orig_end_date || plan_end] 涵蓋查詢日
+      if (p.status === '施工中') {
+        const pStart = String(p.start_date || '').slice(0, 10);
+        const pEnd = String(p.orig_end_date || p.plan_end || '').slice(0, 10);
+        const coversDate = (!pStart && !pEnd)
+          ? true
+          : ((!pStart || ymd >= pStart) && (!pEnd || ymd <= pEnd));
+        if (coversDate) {
+          const pPeriodLabel = (pStart || pEnd)
+            ? `${pStart ? roc(pStart) : '未定'} ～ ${pEnd ? roc(pEnd) : '施工中'}`
+            : '施工中';
+          spaces.forEach(sp => {
+            if (matchesSpace(sp)) {
+              pushConstructionLock(sp, pPeriodLabel);
+            }
+          });
         }
       }
     }
@@ -1158,13 +1258,13 @@
     if (chk.level === 'LOCK') {
       return `
         <div class="vb2-lock-banner" role="alert">
-          <div class="vb2-lock-banner-hd">🚧 工程施工鎖場 — 嚴禁借用登記</div>
+          <div class="vb2-lock-banner-hd">🚧 工程施工鎖場禁借 — 嚴禁借用登記</div>
           <ul class="vb2-lock-list">
             ${chk.locks.map(l => `
               <li>${h(l.project_name || l.title)}（期間：${h(l.period_label || roc(state.formDate))}）</li>
             `).join('')}
           </ul>
-          <div style="font-size:12px;font-weight:700">此場地於所選日期處於工程施工或公務管制鎖場狀態，系統已強制鎖定儲存按鈕。</div>
+          <div style="font-size:12.5px;font-weight:700">此場地於所選日期處於工程施工或公務管制鎖場狀態，系統已強制鎖定儲存按鈕。</div>
         </div>
       `;
     }
@@ -1797,6 +1897,7 @@
           </select>
         </div>
         <div class="field"><label>工程鎖場比對關鍵字（逗號分隔）</label><input id="vb2-sp-kw" type="text" value="${h((existing?.keywords || []).join('、'))}" placeholder="例：視聽教室、禮堂"></div>
+        <div class="field full"><label>空間代碼 spatial_code（選填，連動標案施工鎖場與 3D）</label><input id="vb2-sp-code" type="text" value="${h(existing?.spatial_code || '')}" placeholder="例：FAC-TRACK、FAC-COURT、BLD-HALL、BLD-KITCHEN"></div>
       </div>
     `, `
       ${existing ? `<button type="button" class="btn-danger" style="margin-right:auto" onclick="vb2HideSingleSpace('${h(existing.id)}')">🙈 隱藏此空間</button>` : ''}
@@ -1829,14 +1930,20 @@
     const category = document.getElementById('vb2-sp-cat')?.value || '專科與會議室';
     const rawKw = String(document.getElementById('vb2-sp-kw')?.value || '').trim();
     const kwList = [...new Set([name, ...rawKw.split(/[、,，\s]+/).filter(Boolean)])];
+    const rawSpatialCode = String(document.getElementById('vb2-sp-code')?.value || '').trim().toUpperCase();
 
     const id = editId || store.nextId(TABLE_SPACES, 'id', 'VSP', 3);
     const prev = getAllSpaces({ includeHidden: true }).find(s => s.id === id);
+    const spatialCode = rawSpatialCode || prev?.spatial_code || id;
+    const aliases = parseSpatialCodes(spatialCode);
     const rec = {
       id,
       name,
       floor,
       category,
+      spatial_code: spatialCode,
+      spatial_aliases: aliases,
+      spatial_aliases_json: JSON.stringify(aliases),
       room3d: prev?.room3d || name,
       keywords: kwList,
       keywords_json: JSON.stringify(kwList)
@@ -1898,7 +2005,9 @@
     if (cellLocks.length) {
       const lk = cellLocks[0];
       const shortProj = lk.project_name || lk.title;
-      const tip = `🚧 ${lk.title}（${lk.period_label || roc(ymd)}）— 點選檢視鎖場阻擋詳情`;
+      const rawTitle = String(lk.title || '');
+      const titleText = rawTitle.startsWith('🚧') ? rawTitle : `🚧 ${rawTitle}`;
+      const tip = `${titleText}（${lk.period_label || roc(ymd)}）— 點選檢視鎖場阻擋詳情`;
       return `
         <div class="vb2-cell is-locked" role="gridcell" tabindex="0"
              title="${h(tip)}" aria-label="${h(tip)}"
@@ -2118,7 +2227,7 @@
                             <span>${h(sp.floor)}</span>
                             <span style="display:inline-flex;gap:4px">
                               <button type="button" class="vb2-mini-link" title="編輯空間名稱與分類" onclick="vb2OpenSpaceModal('${h(sp.id)}', event)">✎</button>
-                              <a class="vb2-mini-link" href="./campus-3d.html?room=${encodeURIComponent(sp.room3d || sp.name)}"
+                              <a class="vb2-mini-link" href="./campus-3d.html?focus=${encodeURIComponent(sp.spatial_code || sp.id)}&room=${encodeURIComponent(sp.room3d || sp.name)}"
                                  target="_blank" rel="noopener" title="開啟 3D 校舍定位">3D↗</a>
                             </span>
                           </div>

@@ -80,6 +80,10 @@
     p.updated_at = nowStr();
 
     if (typeof selectedProjectId !== 'undefined' && selectedProjectId === oldId) selectedProjectId = newId;
+    if (window.GA_V2 && window.GA_V2.store && typeof window.GA_V2.store.getSelectedProjectId === 'function'
+      && window.GA_V2.store.getSelectedProjectId() === oldId) {
+      window.GA_V2.store.setSelectedProjectId(newId);
+    }
     closeModal();
     renderCurrentView();
 
@@ -91,21 +95,25 @@
     toast(`✅ 案號已更正為 ${newId}`);
   };
 
-  // 標案詳情頁：於「編輯基本資料」旁加入「更改案號」
-  window.GA_CORE.onAfterRender(tab => {
-    if (tab !== 'projects' || !selectedProjectId) return;
-    if (document.getElementById('btn-change-caseno')) return;
-    const editBtn = Array.from(document.querySelectorAll('#main-view button')).find(b => (b.getAttribute('onclick') || '').startsWith('openEditProjectModal('));
-    if (!editBtn) return;
-    const b = document.createElement('button');
-    b.id = 'btn-change-caseno';
-    b.className = 'btn-sm';
-    b.textContent = '🔢 更改案號';
-    b.onclick = () => window.openChangeCaseNoModal(selectedProjectId);
-    editBtn.insertAdjacentElement('afterend', b);
-  });
+  // 透過乾淨插槽註冊表 (projectToolbarActions) 掛載「🔢 更改案號」至標案詳情頁工具列
+  const reg = (window.GA_V2 && window.GA_V2.registry) || window.GA_CORE;
+  if (reg && typeof reg.registerModule === 'function') {
+    reg.registerModule({
+      id: 'project-case-number',
+      title: '標案案號更正',
+      version: 'v1.1',
+      projectToolbarActions: [
+        {
+          id: 'change-case-no',
+          label: '🔢 更改案號',
+          when: p => Boolean(p && p.project_id),
+          onClick: p => window.openChangeCaseNoModal(p.project_id)
+        }
+      ]
+    });
+  }
 
   if (window.GA_REGISTRY && typeof window.GA_REGISTRY.registerModule === 'function') {
-    window.GA_REGISTRY.registerModule('project-case-number.js', 'v1.0', '標案案號更正（連動子資料）');
+    window.GA_REGISTRY.registerModule('project-case-number.js', 'v1.1', '標案案號更正（連動子資料・Slot Registry）');
   }
 })();

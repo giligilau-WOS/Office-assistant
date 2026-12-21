@@ -910,7 +910,7 @@
 <title>${escHtml(d.schoolName)} 民國${d.curRocYear}年度水電費歷年分析報表（A4橫式）</title>
 <style>
   @page { size: A4 landscape; margin: 9mm 10mm; }
-  * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   body { margin: 0; font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif; background: #E7E5E4; color: #1C1917; font-size: 11px; }
   .num { font-variant-numeric: tabular-nums; font-feature-settings: "tnum"; }
   .no-print-bar {
@@ -954,7 +954,7 @@
   .signoff-grid > div { border: 1px solid #D6CBB9; border-radius: 6px; height: 52px; padding: 4px 8px; font-size: 10.5px; color: #57534E; background: #FBF8F3; }
   @media print {
     body { background: #fff; }
-    .no-print-bar { display: none !important; }
+    html body > .no-print-bar { display: none; }
     .report-page { width: 100%; min-height: auto; margin: 0; padding: 0; box-shadow: none; }
   }
 </style>
@@ -1086,18 +1086,761 @@
     launchUtilitiesReportWindow(opts);
   }
 
+  // --------------------------------------------------------------------------
+  // 5. 互動式「年度溫室氣體碳盤查與四省節能」頁籤引擎（P1-2b）
+  // --------------------------------------------------------------------------
+  function injectCarbonTabStyles() {
+    if (typeof document === 'undefined' || !document.head || document.getElementById('ga-util-carbon-styles')) return;
+    const st = document.createElement('style');
+    st.id = 'ga-util-carbon-styles';
+    st.textContent = `
+@layer modules {
+  .urpt-ghg-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1 1 auto;
+    min-height: 0;
+    min-width: 0;
+    overflow: hidden;
+  }
+  .urpt-ghg-kpis {
+    flex: 0 0 auto;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .urpt-ghg-kpi {
+    background: var(--bg-surface, #FFFFFF);
+    border: 1px solid var(--border-subtle, #E7DFD3);
+    border-top: 4px solid var(--brand-primary, #7C4A21);
+    border-radius: 12px;
+    padding: 9px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+  }
+  .urpt-ghg-kpi.tone-ok { border-top-color: var(--status-ok, #047857); }
+  .urpt-ghg-kpi.tone-warn { border-top-color: var(--status-warn, #B45309); }
+  .urpt-ghg-kpi.tone-danger { border-top-color: var(--status-danger, #DC2626); }
+  .urpt-ghg-kpi.tone-info { border-top-color: var(--brand-accent, #0D9488); }
+  .urpt-ghg-kpi-lbl {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-muted, #57534E);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .urpt-ghg-kpi-val {
+    font-size: 23px;
+    font-weight: 800;
+    color: var(--text-primary, #1C1917);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+  }
+  .urpt-ghg-kpi-val small {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-secondary, #44403C);
+  }
+  .urpt-ghg-kpi-sub {
+    font-size: 12.5px;
+    color: var(--text-secondary, #44403C);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.35;
+  }
+  .urpt-ghg-split {
+    flex: 1 1 auto;
+    min-height: 0;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);
+    gap: 10px;
+    overflow: hidden;
+  }
+  .urpt-ghg-pane {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+    background: var(--bg-surface, #FFFFFF);
+    border: 1px solid var(--border-subtle, #E7DFD3);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .urpt-ghg-pane-hd {
+    flex: 0 0 auto;
+    padding: 8px 12px;
+    background: var(--bg-subtle, #FAF6F0);
+    border-bottom: 1px solid var(--border-subtle, #E7DFD3);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .urpt-ghg-pane-hd h3 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--brand-primary, #7C4A21);
+  }
+  .urpt-ghg-pane-bd {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .urpt-ghg-summer-bar {
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 1px solid var(--border-subtle, #E7DFD3);
+    background: var(--bg-subtle, #FAF6F0);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 13px;
+  }
+  .urpt-ghg-meter-track {
+    height: 10px;
+    border-radius: 999px;
+    background: #CBD5E1;
+    overflow: hidden;
+    display: flex;
+  }
+  .urpt-ghg-meter-summer {
+    background: #D97706;
+    height: 100%;
+  }
+  .urpt-ghg-meter-nonsummer {
+    background: #0D9488;
+    height: 100%;
+  }
+  .urpt-ghg-tbl {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+  }
+  .urpt-ghg-tbl th {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--bg-subtle, #FAF6F0);
+    color: var(--text-primary, #1C1917);
+    border-bottom: 1.5px solid var(--border-strong, #D6CBB9);
+    padding: 6px 8px;
+    text-align: left;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .urpt-ghg-tbl td {
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--border-subtle, #E7DFD3);
+    vertical-align: middle;
+  }
+  .urpt-ghg-tbl tr.is-spike {
+    background: var(--status-danger-bg, #FEF2F2);
+  }
+  .urpt-ghg-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .urpt-ghg-pill.ok { background: var(--status-ok-bg, #ECFDF5); color: var(--status-ok, #047857); }
+  .urpt-ghg-pill.warn { background: var(--status-warn-bg, #FFFBEB); color: var(--status-warn, #B45309); }
+  .urpt-ghg-pill.danger { background: var(--status-danger-bg, #FEF2F2); color: var(--status-danger, #DC2626); }
+  .urpt-ghg-pill.neutral { background: var(--bg-subtle, #FAF6F0); color: var(--text-muted, #57534E); }
+  .urpt-ghg-anomaly-card {
+    border: 1px solid var(--border-subtle, #E7DFD3);
+    border-left: 4px solid var(--status-danger, #DC2626);
+    border-radius: 10px;
+    padding: 9px 11px;
+    background: var(--bg-surface, #FFFFFF);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .urpt-ghg-anomaly-row {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .urpt-note-input {
+    flex: 1 1 180px;
+    min-width: 0;
+    padding: 6px 9px;
+    border-radius: 8px;
+    border: 1px solid var(--border-strong, #D6CBB9);
+    background: var(--bg-surface, #FFFFFF);
+    color: var(--text-primary, #1C1917);
+    font-size: 13.5px;
+  }
+  .urpt-ghg-portal-box {
+    border: 1px solid var(--border-subtle, #E7DFD3);
+    border-radius: 10px;
+    padding: 10px 12px;
+    background: var(--bg-subtle, #FAF6F0);
+    font-size: 13px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  @media (max-width: 1023px), (max-height: 599px) {
+    .urpt-ghg-wrap { overflow: visible; }
+    .urpt-ghg-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .urpt-ghg-split { grid-template-columns: 1fr; overflow: visible; }
+  }
+}
+    `;
+    document.head.appendChild(st);
+  }
+
+  function isRowDeleted(r) {
+    return Boolean(r && (r.is_deleted === true || String(r.is_deleted).toUpperCase() === 'TRUE'));
+  }
+
+  function calcDaysSpan(startYmd, endYmd, fallbackDays) {
+    const s = String(startYmd || '').slice(0, 10);
+    const e = String(endYmd || '').slice(0, 10);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(s) && /^\d{4}-\d{2}-\d{2}$/.test(e)) {
+      const dt1 = new Date(s + 'T00:00:00');
+      const dt2 = new Date(e + 'T00:00:00');
+      const diff = Math.round((dt2 - dt1) / 86400000) + 1;
+      if (diff > 0 && diff < 400) return diff;
+    }
+    return fallbackDays;
+  }
+
+  function evaluateBillFallback(bill, meter, allBills) {
+    const isElec = (meter?.utility_type || bill?.utility_type || '電費') === '電費';
+    const defDays = isElec ? 30 : 60;
+    const days = calcDaysSpan(bill.bill_start, bill.bill_end, defDays);
+    const usage = Number(bill.usage_units) || 0;
+    const daily = days > 0 ? Number((usage / days).toFixed(2)) : 0;
+    let prevBill = null;
+    if (bill.billing_ym && /^\d{4}-\d{2}/.test(String(bill.billing_ym))) {
+      const prevYm = `${parseInt(String(bill.billing_ym).slice(0, 4), 10) - 1}-${String(bill.billing_ym).slice(5, 7)}`;
+      prevBill = allBills.find(b => b.bill_id !== bill.bill_id && b.meter_id === bill.meter_id && String(b.billing_ym || '').slice(0, 7) === prevYm) || null;
+    }
+    let yoyPct = null;
+    if (prevBill) {
+      const pDays = calcDaysSpan(prevBill.bill_start, prevBill.bill_end, defDays);
+      const prevDaily = pDays > 0 ? (Number(prevBill.usage_units) || 0) / pDays : 0;
+      if (prevDaily > 0) yoyPct = Number((((daily - prevDaily) / prevDaily) * 100).toFixed(1));
+    }
+    const flags = [];
+    let level = 'ok';
+    if (yoyPct !== null && yoyPct > 20) {
+      flags.push(`同期增 ${yoyPct > 0 ? '+' : ''}${yoyPct}% (>20%)`);
+      level = yoyPct > 25 ? 'red' : 'amber';
+    }
+    const capKw = Number(meter?.contract_kw) || 0;
+    const maxKw = Number(bill.max_demand_kw) || 0;
+    if (isElec && capKw > 0 && maxKw > 0) {
+      const dp = (maxKw / capKw) * 100;
+      if (dp > 100) { flags.push(`超約(${dp.toFixed(1)}%)`); level = 'red'; }
+      else if (dp >= 90) { flags.push(`需量預警(${dp.toFixed(1)}%)`); if (level === 'ok') level = 'amber'; }
+    }
+    return { days, daily, yoyPct, flags, alertText: flags.length ? flags.join('；') : '正常', level };
+  }
+
+  function calcCarbonInventory(appDataInput, state = {}) {
+    const data = (appDataInput && appDataInput.tables) ? appDataInput : getAppData();
+    const tables = data.tables || {};
+    const allMetersRaw = (tables.Utilities_Meters || []).filter(m => m && !isRowDeleted(m));
+    const activeMeters = allMetersRaw.filter(m => m.is_active !== false);
+    const allBillsRaw = (tables.Utilities_Bills || []).filter(b => b && !isRowDeleted(b) && /^\d{4}-\d{2}/.test(String(b.billing_ym || '')));
+
+    const rocYear = Number(state?.rocYear || state?.year || getCurRocYear());
+    const adYear = rocYear + 1911;
+    const prevAdYear = adYear - 1;
+    const scope = state?.scope || 'ALL';
+
+    const allMeterById = {};
+    allMetersRaw.forEach(m => { allMeterById[m.meter_id] = m; });
+
+    const scopedMeters = activeMeters.filter(m => {
+      if (scope === 'ALL') return true;
+      if (scope === 'ELEC') return m.utility_type === '電費';
+      if (scope === 'WATER') return m.utility_type === '水費';
+      return m.meter_id === scope;
+    });
+    const scopedMeterMap = {};
+    scopedMeters.forEach(m => { scopedMeterMap[m.meter_id] = m; });
+
+    const resolveMeter = (b) => {
+      if (scopedMeterMap[b.meter_id]) return scopedMeterMap[b.meter_id];
+      if (!allMeterById[b.meter_id] && scope === 'ALL' && (b.utility_type === '電費' || b.utility_type === '水費')) {
+        return { meter_id: b.meter_id || 'DEFAULT', meter_label: b.meter_label || b.meter_id || '校區錶號', utility_type: b.utility_type };
+      }
+      return null;
+    };
+
+    const curMonthAgg = {};
+    const prevMonthAgg = {};
+    for (let m = 1; m <= 12; m++) {
+      curMonthAgg[m] = { elecKwh: 0, elecAmt: 0, elecCnt: 0, waterM3: 0, waterAmt: 0, waterCnt: 0 };
+      prevMonthAgg[m] = { elecKwh: 0, elecAmt: 0, elecCnt: 0, waterM3: 0, waterAmt: 0, waterCnt: 0 };
+    }
+
+    const curBillsEnriched = [];
+    const evalExtFn = typeof window !== 'undefined' && typeof window.evaluateUtilityBill === 'function'
+      ? window.evaluateUtilityBill
+      : null;
+
+    allBillsRaw.forEach(b => {
+      const mt = resolveMeter(b);
+      if (!mt) return;
+      const y = parseInt(String(b.billing_ym).slice(0, 4), 10);
+      const m = parseInt(String(b.billing_ym).slice(5, 7), 10);
+      if (m < 1 || m > 12) return;
+      const qty = Number(b.usage_units) || 0;
+      const amt = Number(b.bill_amount) || 0;
+      const isElec = mt.utility_type === '電費';
+
+      if (y === adYear) {
+        const cell = curMonthAgg[m];
+        if (isElec) { cell.elecKwh += qty; cell.elecAmt += amt; cell.elecCnt++; }
+        else { cell.waterM3 += qty; cell.waterAmt += amt; cell.waterCnt++; }
+
+        const fbEval = evaluateBillFallback(b, mt, allBillsRaw);
+        const extEv = evalExtFn ? evalExtFn(b, mt, allBillsRaw) : null;
+        const yoyPct = fbEval.yoyPct !== null ? fbEval.yoyPct : (extEv && extEv.yoyPct !== null ? extEv.yoyPct : null);
+        const isSpike20 = yoyPct !== null && yoyPct > 20;
+        const combinedFlags = [...new Set([...(extEv?.flags || []), ...(isSpike20 ? [`同期增 +${yoyPct}% (>20%)`] : [])])];
+        let level = extEv?.level || fbEval.level;
+        if (isSpike20 && level === 'ok') level = 'amber';
+        curBillsEnriched.push({
+          ...b,
+          _month: m,
+          _meter: mt,
+          _eval: {
+            ...(extEv || fbEval),
+            yoyPct,
+            isSpike20,
+            flags: combinedFlags,
+            alertText: combinedFlags.length ? combinedFlags.join('；') : (extEv?.alertText || fbEval.alertText),
+            level
+          }
+        });
+      } else if (y === prevAdYear) {
+        const pcell = prevMonthAgg[m];
+        if (isElec) { pcell.elecKwh += qty; pcell.elecAmt += amt; pcell.elecCnt++; }
+        else { pcell.waterM3 += qty; pcell.waterAmt += amt; pcell.waterCnt++; }
+      }
+    });
+
+    let totalElecKwh = 0, totalWaterM3 = 0, summerElecKwh = 0, nonSummerElecKwh = 0;
+    let prevFullElecKwh = 0, prevFullWaterM3 = 0;
+    let curElecCompSum = 0, prevElecCompSum = 0;
+    let curWaterCompSum = 0, prevWaterCompSum = 0;
+
+    const monthlyRows = [];
+    for (let m = 1; m <= 12; m++) {
+      const c = curMonthAgg[m];
+      const p = prevMonthAgg[m];
+      const isSummer = m >= 5 && m <= 10;
+      totalElecKwh += c.elecKwh;
+      totalWaterM3 += c.waterM3;
+      prevFullElecKwh += p.elecKwh;
+      prevFullWaterM3 += p.waterM3;
+      if (isSummer) summerElecKwh += c.elecKwh;
+      else nonSummerElecKwh += c.elecKwh;
+
+      if (c.elecCnt > 0 && p.elecCnt > 0) {
+        curElecCompSum += c.elecKwh;
+        prevElecCompSum += p.elecKwh;
+      }
+      if (c.waterCnt > 0 && p.waterCnt > 0) {
+        curWaterCompSum += c.waterM3;
+        prevWaterCompSum += p.waterM3;
+      }
+
+      const elecYoyPct = (c.elecCnt > 0 && p.elecKwh > 0)
+        ? Number((((c.elecKwh - p.elecKwh) / p.elecKwh) * 100).toFixed(1))
+        : null;
+      const waterYoyPct = (c.waterCnt > 0 && p.waterM3 > 0)
+        ? Number((((c.waterM3 - p.waterM3) / p.waterM3) * 100).toFixed(1))
+        : null;
+      const carbonTons = ((c.elecKwh * ELEC_CO2_FACTOR) + (c.waterM3 * WATER_CO2_FACTOR)) / 1000;
+      const monthHasSpike = (elecYoyPct !== null && elecYoyPct > 20)
+        || (waterYoyPct !== null && waterYoyPct > 20)
+        || curBillsEnriched.some(b => b._month === m && (b._eval.isSpike20 || b._eval.level !== 'ok'));
+
+      monthlyRows.push({
+        month: m,
+        rocYm: `${rocYear}/${String(m).padStart(2, '0')}`,
+        isSummer,
+        elecKwh: c.elecKwh,
+        prevElecKwh: p.elecKwh,
+        elecCnt: c.elecCnt,
+        elecYoyPct,
+        waterM3: c.waterM3,
+        prevWaterM3: p.waterM3,
+        waterCnt: c.waterCnt,
+        waterYoyPct,
+        carbonTons,
+        hasData: c.elecCnt > 0 || c.waterCnt > 0,
+        isSpike: monthHasSpike
+      });
+    }
+
+    const elecYoyPct = prevElecCompSum > 0
+      ? Number((((curElecCompSum - prevElecCompSum) / prevElecCompSum) * 100).toFixed(1))
+      : null;
+    const waterYoyPct = prevWaterCompSum > 0
+      ? Number((((curWaterCompSum - prevWaterCompSum) / prevWaterCompSum) * 100).toFixed(1))
+      : null;
+
+    const elecCarbonTons = (totalElecKwh * ELEC_CO2_FACTOR) / 1000;
+    const waterCarbonTons = (totalWaterM3 * WATER_CO2_FACTOR) / 1000;
+    const totalCarbonTons = elecCarbonTons + waterCarbonTons;
+    const prevCarbonTons = ((prevFullElecKwh * ELEC_CO2_FACTOR) + (prevFullWaterM3 * WATER_CO2_FACTOR)) / 1000;
+
+    const elecSplitTotal = summerElecKwh + nonSummerElecKwh;
+    const summerPct = elecSplitTotal > 0 ? Number(((summerElecKwh / elecSplitTotal) * 100).toFixed(1)) : 0;
+    const nonSummerPct = elecSplitTotal > 0 ? Number((100 - summerPct).toFixed(1)) : 0;
+
+    const spikeBills = curBillsEnriched
+      .filter(b => b._eval.isSpike20 || b._eval.level !== 'ok')
+      .sort((a, b) => String(b.billing_ym || '').localeCompare(String(a.billing_ym || '')));
+
+    let fourSavingsStatus;
+    if (curBillsEnriched.length === 0) {
+      fourSavingsStatus = { label: '尚無帳單資料', tone: 'neutral', hint: '請先於帳單監控頁登錄本年度水電帳單，系統將自動計算碳排與四省指標。' };
+    } else if (spikeBills.some(b => b._eval.isSpike20 || b._eval.level === 'red')) {
+      fourSavingsStatus = { label: '⚠️ 有異常增幅 (>20%)', tone: 'danger', hint: `偵測 ${spikeBills.length} 筆同期增幅逾 20% 或需量／水質異常，請補充原因說明備查。` };
+    } else if (elecYoyPct === null && waterYoyPct === null) {
+      fourSavingsStatus = { label: '🔵 建立基準年度中', tone: 'info', hint: '尚無去年同期帳單可比對，已累計本年度用電與用水碳排基準。' };
+    } else if ((elecYoyPct === null || elecYoyPct <= 0) && (waterYoyPct === null || waterYoyPct <= 0)) {
+      fourSavingsStatus = { label: '✅ 四省節能達標', tone: 'ok', hint: '用電與用水皆較去年同期持平或減量，符合四省專案節能目標。' };
+    } else {
+      fourSavingsStatus = { label: '🟡 略高於去年同期', tone: 'warn', hint: '年度總量略高於去年同期（未逾 20% 異常線），請持續落實空調與查漏節能。' };
+    }
+
+    return {
+      schoolName: data.schoolName || getSchoolName(),
+      rocYear,
+      adYear,
+      prevRocYear: rocYear - 1,
+      prevAdYear,
+      scope,
+      billCount: curBillsEnriched.length,
+      totalElecKwh,
+      prevFullElecKwh,
+      elecYoyPct,
+      totalWaterM3,
+      prevFullWaterM3,
+      waterYoyPct,
+      elecCarbonTons,
+      waterCarbonTons,
+      totalCarbonTons,
+      prevCarbonTons,
+      summerElecKwh,
+      nonSummerElecKwh,
+      summerPct,
+      nonSummerPct,
+      fourSavingsStatus,
+      monthlyRows,
+      spikeBills
+    };
+  }
+
+  function fmtYoyBadge(yoyPct) {
+    if (yoyPct === null || yoyPct === undefined || Number.isNaN(yoyPct)) {
+      return '<span class="urpt-ghg-pill neutral">無同期</span>';
+    }
+    const sign = yoyPct > 0 ? '+' : '';
+    const cls = yoyPct > 20 ? 'danger' : yoyPct > 0 ? 'warn' : 'ok';
+    return `<span class="urpt-ghg-pill ${cls}">${sign}${yoyPct}%</span>`;
+  }
+
+  function renderCarbonTabHTML(appDataInput, state = {}) {
+    injectCarbonTabStyles();
+    const inv = calcCarbonInventory(appDataInput, state);
+    const carbonDisplay = inv.totalCarbonTons === 0 ? '0.0' : inv.totalCarbonTons.toFixed(2);
+    const elecCarbonDisplay = inv.elecCarbonTons === 0 ? '0.0' : inv.elecCarbonTons.toFixed(2);
+    const waterCarbonDisplay = inv.waterCarbonTons === 0 ? '0.0' : inv.waterCarbonTons.toFixed(2);
+    const prevCarbonDisplay = inv.prevCarbonTons === 0 ? '0.0' : inv.prevCarbonTons.toFixed(2);
+    const elecYoyStr = inv.elecYoyPct === null ? '無同期' : `${inv.elecYoyPct > 0 ? '+' : ''}${inv.elecYoyPct}%`;
+    const waterYoyStr = inv.waterYoyPct === null ? '無同期' : `${inv.waterYoyPct > 0 ? '+' : ''}${inv.waterYoyPct}%`;
+    const explainedCnt = inv.spikeBills.filter(b => String(b.handling_note || '').trim().length > 0).length;
+
+    const kpiToneElec = inv.elecYoyPct === null ? 'info' : inv.elecYoyPct > 20 ? 'danger' : inv.elecYoyPct > 0 ? 'warn' : 'ok';
+    const kpiToneWater = inv.waterYoyPct === null ? 'info' : inv.waterYoyPct > 20 ? 'danger' : inv.waterYoyPct > 0 ? 'warn' : 'ok';
+
+    return `
+      <div class="urpt-ghg-wrap" id="urpt-ghg-root" data-roc-year="${inv.rocYear}">
+        <div class="urpt-ghg-kpis">
+          <div class="urpt-ghg-kpi tone-${kpiToneElec}">
+            <div class="urpt-ghg-kpi-lbl">
+              <span>⚡ ${inv.rocYear} 年總用電度數</span>
+              ${fmtYoyBadge(inv.elecYoyPct)}
+            </div>
+            <div class="urpt-ghg-kpi-val">${fmtInt(inv.totalElecKwh)} <small>kWh</small></div>
+            <div class="urpt-ghg-kpi-sub">較去年同期：<strong>${escHtml(elecYoyStr)}</strong>（係數 ${ELEC_CO2_FACTOR}）</div>
+          </div>
+
+          <div class="urpt-ghg-kpi tone-${kpiToneWater}">
+            <div class="urpt-ghg-kpi-lbl">
+              <span>💧 ${inv.rocYear} 年總用水度數</span>
+              ${fmtYoyBadge(inv.waterYoyPct)}
+            </div>
+            <div class="urpt-ghg-kpi-val">${fmtInt(inv.totalWaterM3)} <small>m³</small></div>
+            <div class="urpt-ghg-kpi-sub">較去年同期：<strong>${escHtml(waterYoyStr)}</strong>（係數 ${WATER_CO2_FACTOR}）</div>
+          </div>
+
+          <div class="urpt-ghg-kpi tone-info">
+            <div class="urpt-ghg-kpi-lbl">
+              <span>🌿 年度溫室氣體碳排當量</span>
+              <span class="urpt-ghg-pill neutral">${inv.billCount} 筆帳單</span>
+            </div>
+            <div class="urpt-ghg-kpi-val">${carbonDisplay} <small>tCO₂e</small></div>
+            <div class="urpt-ghg-kpi-sub">電 ${elecCarbonDisplay} ＋ 水 ${waterCarbonDisplay} tCO₂e${inv.prevCarbonTons > 0 ? `｜去年 ${prevCarbonDisplay}` : ''}</div>
+          </div>
+
+          <div class="urpt-ghg-kpi tone-${inv.fourSavingsStatus.tone}">
+            <div class="urpt-ghg-kpi-lbl">
+              <span>🎯 四省節能達標狀態</span>
+              <span class="urpt-ghg-pill ${inv.fourSavingsStatus.tone === 'neutral' ? 'neutral' : inv.fourSavingsStatus.tone === 'info' ? 'neutral' : inv.fourSavingsStatus.tone}">${inv.rocYear}年度</span>
+            </div>
+            <div class="urpt-ghg-kpi-val" style="font-size:18px;padding:3px 0">${escHtml(inv.fourSavingsStatus.label)}</div>
+            <div class="urpt-ghg-kpi-sub">夏月 ${inv.summerPct}% ／ 非夏月 ${inv.nonSummerPct}%</div>
+          </div>
+        </div>
+
+        <div class="urpt-ghg-split">
+          <!-- 左欄：1~12 月用電／用水同期比較 ＋ 夏月／非夏月結構 ＋ >20% 突波標記 -->
+          <section class="urpt-ghg-pane" aria-label="年度各月用電用水碳排明細">
+            <div class="urpt-ghg-pane-hd">
+              <h3>📊 年度溫室氣體碳盤查與四省節能（${inv.rocYear} 年逐月對照）</h3>
+              <span class="urpt-ghg-pill neutral">電 ${ELEC_CO2_FACTOR} ／ 水 ${WATER_CO2_FACTOR} kgCO₂e</span>
+            </div>
+            <div class="urpt-ghg-pane-bd ga-pane-scroll">
+              <div class="urpt-ghg-summer-bar">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+                  <strong>☀️ 夏月 (5–10月) vs ❄️ 非夏月 (11–4月) 用電結構</strong>
+                  <span>夏月 <strong>${fmtInt(inv.summerElecKwh)}</strong> kWh (${inv.summerPct}%) ｜ 非夏月 <strong>${fmtInt(inv.nonSummerElecKwh)}</strong> kWh (${inv.nonSummerPct}%)</span>
+                </div>
+                <div class="urpt-ghg-meter-track" aria-hidden="true">
+                  <div class="urpt-ghg-meter-summer" style="width:${inv.summerPct}%"></div>
+                  <div class="urpt-ghg-meter-nonsummer" style="width:${inv.nonSummerPct}%"></div>
+                </div>
+              </div>
+
+              <table class="urpt-ghg-tbl">
+                <thead>
+                  <tr>
+                    <th>民國年月</th>
+                    <th style="text-align:right">用電 (kWh)</th>
+                    <th>電 YoY</th>
+                    <th style="text-align:right">用水 (m³)</th>
+                    <th>水 YoY</th>
+                    <th style="text-align:right">碳排 (tCO₂e)</th>
+                    <th>狀態</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${inv.monthlyRows.map(r => {
+                    const rowTone = r.isSpike ? 'danger' : (r.hasData ? 'ok' : 'neutral');
+                    const statusTxt = r.isSpike ? '🚨 異常>20%' : (r.hasData ? '✅ 正常' : '-');
+                    const mCarbon = r.carbonTons === 0 ? '0.0' : r.carbonTons.toFixed(2);
+                    return `
+                      <tr class="${r.isSpike ? 'is-spike' : ''}">
+                        <td>
+                          <strong>${escHtml(r.rocYm)}</strong>
+                          ${r.isSummer ? '<span class="urpt-ghg-pill warn" style="margin-left:4px">夏月</span>' : ''}
+                        </td>
+                        <td style="text-align:right">${r.elecCnt > 0 ? fmtInt(r.elecKwh) : '-'}</td>
+                        <td>${r.elecCnt > 0 ? fmtYoyBadge(r.elecYoyPct) : '<span class="urpt-ghg-pill neutral">無同期</span>'}</td>
+                        <td style="text-align:right">${r.waterCnt > 0 ? fmtInt(r.waterM3) : '-'}</td>
+                        <td>${r.waterCnt > 0 ? fmtYoyBadge(r.waterYoyPct) : '<span class="urpt-ghg-pill neutral">無同期</span>'}</td>
+                        <td style="text-align:right"><strong>${mCarbon}</strong></td>
+                        <td><span class="urpt-ghg-pill ${rowTone}">${statusTxt}</span></td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- 右欄：>20% 異常說明填報 ＋ 年度四省與碳盤查申報助手 -->
+          <section class="urpt-ghg-pane" aria-label="異常原因說明與年度申報">
+            <div class="urpt-ghg-pane-hd">
+              <h3>📝 異常說明 (>20%) 與年度申報備查</h3>
+              <div style="display:flex;gap:6px;flex-wrap:wrap">
+                <button type="button" class="btn-xs" onclick="window.GA_UTIL_REPORT.copyCarbonSummary(${inv.rocYear})">📋 複製申報摘要</button>
+                <button type="button" class="btn-xs btn-primary" onclick="window.GA_UTIL_REPORT.launchUtilitiesReportWindow({ rocYear: ${inv.rocYear}, historyRange: '2022', scope: 'ALL' })">🖨️ 列印報表</button>
+              </div>
+            </div>
+            <div class="urpt-ghg-pane-bd ga-pane-scroll">
+              <div class="urpt-ghg-portal-box">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+                  <strong>🏛️ ${inv.rocYear} 年度四省／能源署填報摘要</strong>
+                  <span class="urpt-ghg-pill ${inv.spikeBills.length === 0 || explainedCnt === inv.spikeBills.length ? 'ok' : 'warn'}">已說明 ${explainedCnt} / ${inv.spikeBills.length} 筆</span>
+                </div>
+                <div>${escHtml(inv.fourSavingsStatus.hint)}</div>
+                <div style="color:var(--text-secondary,#44403C)">
+                  建議填報項目：① 年度總用電 <strong>${fmtInt(inv.totalElecKwh)} kWh</strong>（YoY ${escHtml(elecYoyStr)}）
+                  ② 年度總用水 <strong>${fmtInt(inv.totalWaterM3)} m³</strong>（YoY ${escHtml(waterYoyStr)}）
+                  ③ 碳排總量 <strong>${carbonDisplay} tCO₂e</strong>
+                </div>
+              </div>
+
+              ${inv.spikeBills.length ? inv.spikeBills.map((b, idx) => {
+                const rocYm = fmtRocYm(b.billing_ym);
+                const mLbl = b._meter?.meter_label || b.meter_id || '錶號';
+                const uType = b._meter?.utility_type || b.utility_type || '電費';
+                const unitUnit = uType === '水費' ? 'm³' : 'kWh';
+                const safeDomId = `b${idx}_${Array.from(String(b.bill_id || idx), ch => (/[a-zA-Z0-9_-]/.test(ch) ? ch : '_')).join('')}`;
+                return `
+                  <div class="urpt-ghg-anomaly-card">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap">
+                      <strong style="font-size:14px">${escHtml(rocYm)}｜[${escHtml(uType)}] ${escHtml(mLbl)}</strong>
+                      <span class="urpt-ghg-pill danger">${escHtml(b._eval.alertText)}</span>
+                    </div>
+                    <div style="font-size:13px;color:var(--text-secondary,#44403C)">
+                      用量：<strong>${fmtInt(b.usage_units)} ${unitUnit}</strong> ｜ 金額：<strong>${fmtMoneyNtd(b.bill_amount)}</strong>
+                      ${b._eval.yoyPct !== null ? ` ｜ 同期：<strong>${b._eval.yoyPct > 0 ? '+' : ''}${b._eval.yoyPct}%</strong>` : ''}
+                    </div>
+                    <div class="urpt-ghg-anomaly-row">
+                      <input type="text"
+                             id="urpt-note-${safeDomId}"
+                             class="urpt-note-input"
+                             value="${escHtml(b.handling_note || '')}"
+                             placeholder="填寫異常原因（例：暑期冷氣增開、管線滲漏已修復）"
+                             aria-label="${escHtml(rocYm + ' ' + mLbl)} 異常原因說明">
+                      <button type="button"
+                              class="btn-sm btn-primary"
+                              data-bill-id="${escHtml(b.bill_id)}"
+                              data-dom-id="${safeDomId}"
+                              onclick="window.GA_UTIL_REPORT.saveUtilityAnomalyNote(this.dataset.billId, document.getElementById('urpt-note-' + this.dataset.domId)?.value ?? '')">
+                        💾 儲存說明
+                      </button>
+                    </div>
+                  </div>
+                `;
+              }).join('') : `
+                <div class="urpt-ghg-portal-box" style="background:var(--status-ok-bg,#ECFDF5);border-color:var(--status-ok,#047857)">
+                  <strong style="color:var(--status-ok,#047857)">✅ 本年度尚無同期暴增 (>20%) 或異常帳單</strong>
+                  <div>若後續登錄水電單據出現較去年同期增加逾 20%、超約或疑似漏水，將自動顯示於此供補充異常說明。</div>
+                </div>
+              `}
+            </div>
+          </section>
+        </div>
+      </div>
+    `;
+  }
+
+  async function saveUtilityAnomalyNote(billId, note, appDataOverride) {
+    const data = (appDataOverride && appDataOverride.tables) ? appDataOverride : getAppData();
+    const bills = (data && data.tables && data.tables.Utilities_Bills) || [];
+    const idx = bills.findIndex(b => String(b.bill_id) === String(billId));
+    const toastFn = (typeof toast === 'function') ? toast : (typeof window !== 'undefined' && typeof window.toast === 'function' ? window.toast : null);
+    if (idx < 0) {
+      if (toastFn) toastFn('找不到指定水電帳單紀錄');
+      return { ok: false };
+    }
+    const prevRec = { ...bills[idx] };
+    const cleanNote = String(note == null ? '' : note).trim();
+    const nowFn = (typeof nowStr === 'function') ? nowStr : (typeof window !== 'undefined' && typeof window.nowStr === 'function' ? window.nowStr : null);
+    const stamp = nowFn ? nowFn() : new Date().toISOString().slice(0, 19).split('T').join(' ');
+    const updated = { ...prevRec, handling_note: cleanNote, updated_at: stamp };
+
+    const upsertFn = !appDataOverride
+      ? ((typeof upsertLocal === 'function') ? upsertLocal : (typeof window !== 'undefined' && typeof window.upsertLocal === 'function' ? window.upsertLocal : null))
+      : null;
+    if (upsertFn) upsertFn('Utilities_Bills', updated, 'bill_id');
+    else bills[idx] = updated;
+
+    const persistFn = (typeof persistCache === 'function') ? persistCache : (typeof window !== 'undefined' && typeof window.persistCache === 'function' ? window.persistCache : null);
+    if (persistFn) persistFn();
+
+    const pushFn = (typeof pushToCloud === 'function') ? pushToCloud : (typeof window !== 'undefined' && typeof window.pushToCloud === 'function' ? window.pushToCloud : null);
+    const renderFn = (typeof renderCurrentView === 'function') ? renderCurrentView : (typeof window !== 'undefined' && typeof window.renderCurrentView === 'function' ? window.renderCurrentView : null);
+
+    if (typeof window !== 'undefined' && window.GA_V2?.store?.pushUndo) {
+      window.GA_V2.store.pushUndo('已更新水電異常說明', async () => {
+        if (upsertFn) upsertFn('Utilities_Bills', prevRec, 'bill_id');
+        else {
+          const curIdx = bills.findIndex(b => String(b.bill_id) === String(billId));
+          if (curIdx >= 0) bills[curIdx] = prevRec;
+        }
+        if (persistFn) persistFn();
+        if (renderFn) renderFn();
+        if (pushFn) await pushFn({ action: 'upsert', table: 'Utilities_Bills', record: prevRec });
+      });
+    }
+
+    if (renderFn) renderFn();
+    if (pushFn) await pushFn({ action: 'upsert', table: 'Utilities_Bills', record: updated });
+    if (toastFn) toastFn('✅ 已儲存水電異常說明');
+    return { ok: true, record: updated };
+  }
+
+  function copyCarbonSummary(rocYear) {
+    const inv = calcCarbonInventory(getAppData(), { rocYear: rocYear || getCurRocYear() });
+    const carbonDisplay = inv.totalCarbonTons === 0 ? '0.0' : inv.totalCarbonTons.toFixed(2);
+    const elecYoy = inv.elecYoyPct === null ? '無同期' : `${inv.elecYoyPct > 0 ? '+' : ''}${inv.elecYoyPct}%`;
+    const waterYoy = inv.waterYoyPct === null ? '無同期' : `${inv.waterYoyPct > 0 ? '+' : ''}${inv.waterYoyPct}%`;
+    const spikeLines = inv.spikeBills.map(b =>
+      `- ${fmtRocYm(b.billing_ym)} ${b._meter?.meter_label || b.meter_id}：${b._eval.alertText}${b.handling_note ? `（說明：${b.handling_note}）` : '（待補充說明）'}`
+    );
+    const text = [
+      `【${inv.schoolName} 民國 ${inv.rocYear} 年度溫室氣體碳盤查與四省節能摘要】`,
+      `1. 年度總用電：${fmtInt(inv.totalElecKwh)} kWh（較去年同期 ${elecYoy}；夏月占比 ${inv.summerPct}%）`,
+      `2. 年度總用水：${fmtInt(inv.totalWaterM3)} m³（較去年同期 ${waterYoy}）`,
+      `3. 碳排當量：${carbonDisplay} tCO₂e（電力係數 ${ELEC_CO2_FACTOR}、自來水係數 ${WATER_CO2_FACTOR}）`,
+      `4. 四省狀態：${inv.fourSavingsStatus.label}`,
+      spikeLines.length ? `5. 異常月份與說明：\n${spikeLines.join('\n')}` : '5. 異常月份：無 >20% 異常突波'
+    ].join('\n');
+    const toastFn = (typeof toast === 'function') ? toast : (typeof window !== 'undefined' && typeof window.toast === 'function' ? window.toast : null);
+    if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => {
+        if (toastFn) toastFn('📋 已複製年度碳盤查與四省節能申報摘要');
+      }).catch(() => {
+        if (toastFn) toastFn('⚠️ 無法自動存取剪貼簿，請手動複製');
+      });
+    } else if (toastFn) {
+      toastFn('📋 已產生年度碳盤查摘要');
+    }
+    return text;
+  }
+
   window.GA_UTIL_REPORT = {
+    ELEC_CO2_FACTOR,
+    WATER_CO2_FACTOR,
     buildUtilitiesReportData,
     buildReportDocumentHTML,
     launchUtilitiesReportWindow,
     openUtilitiesReportModal,
-    submitFromModal
+    submitFromModal,
+    calcCarbonInventory,
+    renderCarbonTabHTML,
+    saveUtilityAnomalyNote,
+    copyCarbonSummary
   };
 
   // 接管原本的陽春 printUtilitiesPDF()，讓全站所有「報表PDF」按鈕一律升級為 A4 橫式專業報表
   window.printUtilitiesPDF = openUtilitiesReportModal;
 
   if (window.GA_REGISTRY && typeof window.GA_REGISTRY.registerModule === 'function') {
-    window.GA_REGISTRY.registerModule('utilities-report-pdf.js', 'v1.0', '水電費歷年分析（111年起）與預算控管 A4 橫式向量 PDF 報表引擎');
+    window.GA_REGISTRY.registerModule('utilities-report-pdf.js', 'v1.1', '水電費歷年分析 A4 橫式向量 PDF 與年度碳盤查／四省節能互動頁籤');
   }
 })();

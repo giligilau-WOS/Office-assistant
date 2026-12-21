@@ -78,6 +78,10 @@
     return (window.GA_V2 && window.GA_V2.registry) || window.GA_CORE || null;
   }
 
+  function cloneDeep(obj) {
+    return obj ? JSON.parse(JSON.stringify(obj)) : obj;
+  }
+
   function esc(val) {
     const dom = getDomain();
     if (dom && typeof dom.escHtml === 'function') return dom.escHtml(val);
@@ -138,6 +142,23 @@
     } catch (_e) {
       return fallback;
     }
+  }
+
+  function cloneDeep(obj) {
+    if (obj === null || typeof obj !== 'object') return obj;
+    try {
+      return JSON.parse(JSON.stringify(obj));
+    } catch (_e) {
+      return Array.isArray(obj) ? obj.slice() : { ...obj };
+    }
+  }
+
+  function toSafeAmount(val) {
+    if (val === null || val === undefined || val === '') return 0;
+    const cleaned = typeof val === 'string' ? val.replace(/[,\s]/g, '') : val;
+    const n = Number(cleaned);
+    if (!Number.isFinite(n) || n <= 0) return 0;
+    return n;
   }
 
   function notifyToast(msg) {
@@ -222,6 +243,7 @@
   }
 
   function normalizeManualRecord(r, fallbackFy) {
+    if (!r || typeof r !== 'object') return null;
     const rawDate = String(r.purchase_date || '').slice(0, 10);
     const fy = String(r.fiscal_year || inferFiscalYear(rawDate) || fallbackFy || '');
     const title = String(r.item_name || r.item_title || '').trim();
@@ -238,7 +260,7 @@
       item_title: title,
       category: cat,
       vendor_name: String(r.vendor_name || '').trim(),
-      amount: Number(r.amount) || 0,
+      amount: toSafeAmount(r.amount),
       count_in_sec14: normalizeCountInSec14(r.count_in_sec14),
       green_track: greenTrack,
       is_green: greenTrack === 'CERTIFIED' ? true : (greenTrack === 'NONE' ? false : greenTrack),
@@ -270,6 +292,7 @@
     qaCatDirty: false,
     formCatDirty: false,
     qaAutoHint: '',
+    newFormDraft: null,    // 用於安全牆轉開搶修等預填新增表單草稿
     qaDraft: {
       dateRoc: formatRoc(todayIso()),
       itemName: '',
@@ -284,29 +307,34 @@
   // --------------------------------------------------------------------------
   // 讀取與合併雲端資料（Statutory_Purchases + Projects 小額／共契勾稽）
   // --------------------------------------------------------------------------
+  function isSoftDeleted(row) {
+    if (!row || typeof row !== 'object') return true;
+    return row.is_deleted === true || String(row.is_deleted || '').trim().toUpperCase() === 'TRUE';
+  }
+
   function readRawManualList() {
     const store = getStore();
+    let list = [];
     if (store && typeof store.getTable === 'function') {
-      return store.getTable(TABLE_NAME) || [];
+      list = store.getTable(TABLE_NAME) || [];
+    } else if (window.GA_CORE && window.GA_CORE.extStore) {
+      list = window.GA_CORE.extStore.list(EXT_KEY) || [];
     }
-    if (window.GA_CORE && window.GA_CORE.extStore) {
-      return window.GA_CORE.extStore.list(EXT_KEY) || [];
-    }
-    return [];
+    return (Array.isArray(list) ? list : []).filter(r => !isSoftDeleted(r));
   }
 
   function readProjectsList() {
     const store = getStore();
     const d = store ? store.getData() : (typeof appData !== 'undefined' ? appData : null);
     const list = (d && d.tables && Array.isArray(d.tables.Projects)) ? d.tables.Projects : [];
-    return list.filter(p => p && p.is_deleted !== true && String(p.is_deleted).toUpperCase() !== 'TRUE');
+    return list.filter(p => !isSoftDeleted(p));
   }
 
   function getUnifiedRecordsWithExcluded(fiscalYear) {
     const fy = String(fiscalYear || state.fiscalYear);
     const manual = readRawManualList()
       .map(r => normalizeManualRecord(r, fy))
-      .filter(r => r.fiscal_year === fy);
+      .filter(r => r && r.fiscal_year === fy);
 
     const linkedProjIds = new Set(manual.map(m => m.linked_project_id).filter(Boolean));
     const excludedProjects = [];
@@ -325,7 +353,7 @@
       // 上網公開招標案若無標記綠優採，不混入小額台帳
       if (!isMicroProj && greenTrack === 'NONE' && prioTrack === 'NONE') return;
 
-      const amt = Number(p.award_amount) || Number(p.contract_amount) || Number(p.budget_amount) || 0;
+      const amt = toSafeAmount(p.award_amount) || toSafeAmount(p.contract_amount) || toSafeAmount(p.budget_amount) || 0;
       const isCoSupply = String(p.award_method || '').includes('共同供應契約');
       const countSec14 = flg.count_in_sec14 !== undefined
         ? Boolean(flg.count_in_sec14)
@@ -384,11 +412,12 @@
       ? baseRecords.filter(r => String(r.id) !== excludeId)
       : baseRecords.slice();
 
-    if (simRecord && Number(simRecord.amount) > 0) {
+    const simAmt = simRecord ? toSafeAmount(simRecord.amount) : 0;
+    if (simRecord && simAmt > 0) {
       working.push({
         id: '__SIM__',
         fiscal_year: fy,
-        amount: Number(simRecord.amount) || 0,
+        amount: simAmt,
         category: CATEGORIES.includes(simRecord.category) ? simRecord.category : '其他庶務採購',
         count_in_sec14: simRecord.count_in_sec14 !== undefined ? Boolean(simRecord.count_in_sec14) : true,
         green_track: simRecord.green_track || 'NONE',
@@ -413,7 +442,8 @@
     let prioDenom = 0;
 
     for (const r of working) {
-      const amt = Number(r.amount) || 0;
+      if (!r || isSoftDeleted(r)) continue;
+      const amt = toSafeAmount(r.amount);
       if (amt <= 0) continue;
 
       const isSec14 = r.count_in_sec14 !== false && (r.source === 'PROJECT' ? amt <= 150000 : true);
@@ -455,20 +485,28 @@
     const topCat = catList[0] || { category: '尚無紀錄', sum: 0, pct: 0, rawPct: 0, remain: 150000, tone: 'green' };
 
     const greenTarget = 95;
-    const greenPct = greenDenom > 0 ? Math.round((greenNumer / greenDenom) * 1000) / 10 : 100;
-    const greenPass = greenDenom === 0 || greenPct >= greenTarget;
+    const greenPass = greenDenom === 0 || (greenNumer * 100 >= greenTarget * greenDenom - 1e-9);
+    const greenPct = greenDenom === 0
+      ? 100
+      : greenPass
+      ? Math.round((greenNumer / greenDenom) * 1000) / 10
+      : Math.min(94.9, Math.floor((greenNumer / greenDenom) * 1000) / 10);
     const greenNeedAdd = (!greenPass && greenDenom > 0)
-      ? Math.max(0, Math.ceil((0.95 * greenDenom - greenNumer) / 0.05))
+      ? Math.max(0, Math.ceil((95 * greenDenom - 100 * greenNumer) / 5))
       : 0;
 
     const prioTarget = 5;
-    const prioPct = prioDenom > 0 ? Math.round((prioNumer / prioDenom) * 1000) / 10 : 100;
-    const prioPass = prioDenom === 0 || prioPct >= prioTarget;
+    const prioPass = prioDenom === 0 || (prioNumer * 100 >= prioTarget * prioDenom - 1e-9);
+    const prioPct = prioDenom === 0
+      ? 100
+      : prioPass
+      ? Math.round((prioNumer / prioDenom) * 1000) / 10
+      : Math.min(4.9, Math.floor((prioNumer / prioDenom) * 1000) / 10);
     const prioShortfallDirect = (!prioPass && prioDenom > 0)
-      ? Math.max(0, Math.ceil(prioDenom * 0.05 - prioNumer))
+      ? Math.max(0, Math.ceil((5 * prioDenom - 100 * prioNumer) / 100))
       : 0;
     const prioNeedNewPurchase = (!prioPass && prioDenom > 0)
-      ? Math.max(0, Math.ceil((0.05 * prioDenom - prioNumer) / 0.95))
+      ? Math.max(0, Math.ceil((5 * prioDenom - 100 * prioNumer) / 95))
       : 0;
 
     return {
@@ -504,7 +542,7 @@
   // §14 即時超限防拆單預警橫條計算器
   // --------------------------------------------------------------------------
   function evaluateSec14Live({ fiscalYear, category, amount, countInSec14 = true, greenTrack = 'NONE', prioTrack = 'NONE', excludeId = '' }) {
-    const amt = Number(amount) || 0;
+    const amt = toSafeAmount(amount);
     const cat = CATEGORIES.includes(category) ? category : '其他庶務採購';
     const fy = String(fiscalYear || state.fiscalYear);
 
@@ -780,7 +818,8 @@
     const greenTrack = payload.green_track || 'NONE';
     const prioTrack = payload.priority_track || 'NONE';
 
-    const prevSnapshot = !isNew && store ? store.getExtRecord(TABLE_NAME, id) : null;
+    const prevRaw = !isNew && store ? store.getExtRecord(TABLE_NAME, id) : null;
+    const prevSnapshot = prevRaw ? cloneDeep(prevRaw) : null;
 
     const record = {
       id,
@@ -791,7 +830,7 @@
       item_title: title,
       category: CATEGORIES.includes(payload.category) ? payload.category : '其他庶務採購',
       vendor_name: String(payload.vendor_name || '').trim(),
-      amount: Math.round(Number(payload.amount) || 0),
+      amount: Math.round(toSafeAmount(payload.amount)),
       count_in_sec14: payload.count_in_sec14 !== false,
       green_track: greenTrack,
       is_green: greenTrack === 'CERTIFIED' ? true : (greenTrack === 'NONE' ? false : greenTrack),
@@ -806,6 +845,7 @@
     if (state.fiscalYear !== fy) state.fiscalYear = fy;
     state.selectedId = id;
     state.rightTab = 'DETAIL';
+    state.newFormDraft = null;
 
     const upsertPromise = store
       ? store.upsert(TABLE_NAME, record, 'id', {
@@ -820,9 +860,10 @@
       if (qaItem) qaItem.focus();
     }
     const fx = getFx();
+    const safeIdSel = (typeof CSS !== 'undefined' && typeof CSS.escape === 'function') ? CSS.escape(id) : id;
     const targetForFx = celebrateEl && document.body.contains(celebrateEl)
       ? celebrateEl
-      : (document.getElementById('sp2-qa-submit') || document.querySelector(`[data-sp2-row="${CSS.escape(id)}"]`));
+      : (document.getElementById('sp2-qa-submit') || document.querySelector(`[data-sp2-row="${safeIdSel}"]`));
     if (fx && typeof fx.celebrateCheck === 'function' && targetForFx) {
       fx.celebrateCheck(targetForFx);
     }
@@ -840,9 +881,9 @@
           await undoNewlyInsertedRecord(id);
         });
       } else if (prevSnapshot) {
-        const snapCopy = { ...prevSnapshot };
+        const snapCopy = cloneDeep(prevSnapshot);
         store.pushUndo(`已更新「${record.item_name}」（${fmtNt(record.amount)}）`, async () => {
-          await store.upsert(TABLE_NAME, snapCopy, 'id', {
+          await store.upsert(TABLE_NAME, cloneDeep(snapCopy), 'id', {
             summary: `${snapCopy.fiscal_year || fy}小額｜${snapCopy.item_name || snapCopy.item_title || id}`,
             subType: snapCopy.category || ''
           });
@@ -872,7 +913,10 @@
     if (state.filterTab === 'SEC14') {
       const catRank = new Map(stats.catList.map(c => [c.category, c.sum]));
       list = list
-        .filter(r => r.count_in_sec14 !== false && (r.source !== 'PROJECT' || r.amount <= 150000))
+        .filter(r => {
+          const amt = toSafeAmount(r.amount);
+          return amt > 0 && r.count_in_sec14 !== false && (r.source !== 'PROJECT' || amt <= 150000);
+        })
         .sort((a, b) => {
           const diff = (catRank.get(b.category) || 0) - (catRank.get(a.category) || 0);
           if (diff !== 0) return diff;
@@ -1191,7 +1235,7 @@
           align-items: center;
           padding: 1px 7px;
           border-radius: 999px;
-          font-size: 12px;
+          font-size: 12.5px;
           font-weight: 800;
           font-variant-numeric: tabular-nums;
           white-space: nowrap;
@@ -1214,7 +1258,7 @@
         }
         .sp2-chips-strip::-webkit-scrollbar { display: none; }
         .sp2-chip-lbl {
-          font-size: 12px;
+          font-size: 12.5px;
           font-weight: 800;
           color: var(--text-muted, #57534E);
           white-space: nowrap;
@@ -1232,7 +1276,7 @@
           border: 1px solid var(--border-strong, #D6CBB9);
           background: var(--bg-surface, #FFFFFF);
           color: var(--text-secondary, #44403C);
-          font-size: 12px;
+          font-size: 12.5px;
           font-weight: 700;
           cursor: pointer;
           white-space: nowrap;
@@ -1363,7 +1407,7 @@
           line-height: 1.25;
         }
         .sp2-row-qtr {
-          font-size: 12px;
+          font-size: 12.5px;
           color: var(--text-muted, #57534E);
           margin-top: 2px;
           font-variant-numeric: tabular-nums;
@@ -1408,7 +1452,7 @@
           gap: 3px;
           padding: 1px 7px;
           border-radius: 999px;
-          font-size: 12px;
+          font-size: 12.5px;
           font-weight: 700;
           white-space: nowrap;
           line-height: 1.35;
@@ -1508,6 +1552,17 @@
           border: 1px dashed var(--border-strong, #D6CBB9);
           background: var(--bg-subtle, #FAF6F0);
         }
+        .sp2-emergency-draft {
+          margin-bottom: 10px;
+          padding: 9px 12px;
+          border-radius: var(--radius-sm, 8px);
+          border: 1.5px solid var(--status-danger, #DC2626);
+          background: var(--status-danger-bg, #FEF2F2);
+          color: var(--status-danger, #DC2626);
+          font-size: 13.5px;
+          font-weight: 800;
+          line-height: 1.45;
+        }
 
         /* 響應式降級：窄螢幕或矮視窗 (<600px) 保護 */
         @media (max-width: 1180px) {
@@ -1549,7 +1604,7 @@
   function refreshQuickSimDom() {
     const banner = document.getElementById('sp2-qa-sim-banner');
     if (!banner) return;
-    const amt = Number(document.getElementById('sp2-qa-amount')?.value || 0);
+    const amt = toSafeAmount(document.getElementById('sp2-qa-amount')?.value);
     const cat = document.getElementById('sp2-qa-cat')?.value || state.qaDraft.category;
     const isGreen = Boolean(document.getElementById('sp2-qa-green')?.checked);
     const isPrio = Boolean(document.getElementById('sp2-qa-prio')?.checked);
@@ -1576,7 +1631,7 @@
   function refreshFormSimDom(excludeId = '') {
     const banner = document.getElementById('sp2-form-sim-banner');
     if (!banner) return;
-    const amt = Number(document.getElementById('sp2-f-amount')?.value || 0);
+    const amt = toSafeAmount(document.getElementById('sp2-f-amount')?.value);
     const cat = document.getElementById('sp2-f-category')?.value || '其他庶務採購';
     const sec14 = document.getElementById('sp2-f-sec14') ? Boolean(document.getElementById('sp2-f-sec14').checked) : true;
     const grn = document.getElementById('sp2-f-green')?.value || 'NONE';
@@ -1731,7 +1786,7 @@
                   <div class="sp2-prog-track" style="height:7px;margin:5px 0 4px">
                     <div class="sp2-prog-fill tone-${c.tone}" style="width:${c.pct}%"></div>
                   </div>
-                  <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-muted,#57534E)" class="tabular-nums">
+                  <div style="display:flex;justify-content:space-between;font-size:12.5px;color:var(--text-muted,#57534E)" class="tabular-nums">
                     <span>${c.tone === 'red' ? '不得再以小額逕洽拆單' : c.tone === 'amber' ? '⚠️ 達 80% 警戒區' : '安全額度內'}</span>
                     <span>${statusTxt}</span>
                   </div>
@@ -1832,12 +1887,19 @@
 
     // 選中手動紀錄 (SP-XXXX) 或 新增完整紀錄 (__NEW__)
     const editing = selectedRec && selectedRec.source === 'MANUAL' ? selectedRec : null;
-    const defaultDateRoc = editing ? formatRoc(editing.purchase_date) : formatRoc(todayIso());
-    const initCat = editing ? editing.category : '資訊耗材設備';
-    const initAmt = editing ? editing.amount : 0;
-    const initSec14 = editing ? editing.count_in_sec14 !== false : true;
-    const initGreen = editing ? editing.green_track : 'NONE';
-    const initPrio = editing ? editing.priority_track : 'NONE';
+    const draft = !editing && state.newFormDraft ? state.newFormDraft : null;
+    const defaultDateRoc = editing
+      ? formatRoc(editing.purchase_date)
+      : (draft && draft.purchase_date ? formatRoc(draft.purchase_date) : formatRoc(todayIso()));
+    const initCat = editing
+      ? editing.category
+      : (draft && CATEGORIES.includes(draft.category) ? draft.category : '資訊耗材設備');
+    const initAmt = editing ? editing.amount : (draft ? toSafeAmount(draft.amount) : 0);
+    const initSec14 = editing
+      ? editing.count_in_sec14 !== false
+      : (draft ? draft.count_in_sec14 !== false : true);
+    const initGreen = editing ? editing.green_track : (draft?.green_track || 'NONE');
+    const initPrio = editing ? editing.priority_track : (draft?.priority_track || 'NONE');
     const simRes = evaluateSec14Live({
       fiscalYear: st.fiscalYear,
       category: initCat,
@@ -1848,8 +1910,13 @@
       excludeId: editing ? editing.id : ''
     });
 
+    const emergencyDraftBanner = draft && draft.isEmergencyHighlight
+      ? `<div id="sp2-emergency-draft-banner" class="sp2-emergency-draft" role="status">🚨 已由安全牆／防颱檢核帶入緊急搶修採購草稿${draft.spatialCode ? `（空間：${esc(draft.spatialCode)}）` : ''} — 請確認金額與廠商後儲存入帳</div>`
+      : '';
+
     return {
       bodyHtml: `
+        ${emergencyDraftBanner}
         <div id="sp2-form-sim-banner" class="sp2-sim-banner tone-${simRes.tone}" style="margin-bottom:10px">
           ${simRes.html}
         </div>
@@ -1866,14 +1933,14 @@
           <div class="sp2-field">
             <label for="sp2-f-voucher">動支單號／傳票號</label>
             <input id="sp2-f-voucher" type="text"
-                   value="${esc(editing?.voucher_no || '')}"
+                   value="${esc(editing?.voucher_no ?? draft?.voucher_no ?? '')}"
                    placeholder="例：115-動-082">
           </div>
 
           <div class="sp2-field full">
             <label for="sp2-f-title">採購品名／動支事由 *</label>
             <input id="sp2-f-title" type="text" list="sp2-dl-items"
-                   value="${esc(editing?.item_name || '')}"
+                   value="${esc(editing?.item_name ?? draft?.item_name ?? '')}"
                    placeholder="例：辦公室環保影印紙、校慶志工餐盒、水龍頭零件更換"
                    oninput="window.GA_STAT_V2.onFormItemInput(this.value, '${esc(editing?.id || '')}')">
           </div>
@@ -1881,7 +1948,7 @@
           <div class="sp2-field">
             <label for="sp2-f-amount">核銷／決標金額 (NT$) *</label>
             <input id="sp2-f-amount" class="tabular-nums" type="number" min="1" step="1"
-                   value="${esc(editing ? editing.amount : '')}"
+                   value="${esc(editing ? editing.amount : (draft && draft.amount ? draft.amount : ''))}"
                    placeholder="輸入正整數金額"
                    oninput="window.GA_STAT_V2.onFormSimInput('${esc(editing?.id || '')}')">
           </div>
@@ -1889,7 +1956,7 @@
           <div class="sp2-field">
             <label for="sp2-f-vendor">廠商名稱</label>
             <input id="sp2-f-vendor" type="text" list="sp2-dl-vendors"
-                   value="${esc(editing?.vendor_name || '')}"
+                   value="${esc(editing?.vendor_name ?? draft?.vendor_name ?? '')}"
                    placeholder="例：合格庇護工場、庶務供應商">
           </div>
 
@@ -1915,19 +1982,19 @@
           <div class="sp2-field">
             <label for="sp2-f-green-no">環保標章字號／不統計專簽文號</label>
             <input id="sp2-f-green-no" type="text"
-                   value="${esc(editing?.green_mark_no || '')}"
+                   value="${esc(editing?.green_mark_no ?? draft?.green_mark_no ?? '')}"
                    placeholder="例：環保標章第 12345 號">
           </div>
 
           <div class="sp2-field">
             <label for="sp2-f-prio-org">優採機構別</label>
             <select id="sp2-f-prio-org">
-              ${PRIO_ORG_TYPES.map(t => `<option value="${esc(t)}" ${(editing?.priority_org_type || '') === t ? 'selected' : ''}>${esc(t || '— 未指定／一般廠商 —')}</option>`).join('')}
+              ${PRIO_ORG_TYPES.map(t => `<option value="${esc(t)}" ${(editing?.priority_org_type ?? draft?.priority_org_type ?? '') === t ? 'selected' : ''}>${esc(t || '— 未指定／一般廠商 —')}</option>`).join('')}
             </select>
           </div>
 
           <div class="sp2-field full">
-            <label for="sp2-f-prio">🤝 身心障礙優先採購統計軌跡（餐盒／印刷／清潔／禮品等義務品項計入分母）</label>
+            <label for="sp2-f-prio">🤝 身障優先採購統計軌跡（餐盒／印刷／清潔／禮品等義務品項計入分母）</label>
             <select id="sp2-f-prio" onchange="window.GA_STAT_V2.onFormSimInput('${esc(editing?.id || '')}')">
               ${PRIO_OPTIONS.map(o => `<option value="${o.value}" ${initPrio === o.value ? 'selected' : ''}>${esc(o.label)}</option>`).join('')}
             </select>
@@ -1936,7 +2003,7 @@
           <div class="sp2-field full">
             <label for="sp2-f-note">備註說明（選填）</label>
             <input id="sp2-f-note" type="text"
-                   value="${esc(editing?.note || '')}"
+                   value="${esc(editing?.note ?? draft?.note ?? '')}"
                    placeholder="例：二樓影印室紙張補充、附核銷單據影本">
           </div>
         </div>
@@ -1983,7 +2050,10 @@
       state.selectedId = selectedRec.id;
     }
 
-    const sec14Count = st.records.filter(r => r.count_in_sec14 !== false && (r.source !== 'PROJECT' || r.amount <= 150000)).length;
+    const sec14Count = st.records.filter(r => {
+      const amt = toSafeAmount(r.amount);
+      return amt > 0 && r.count_in_sec14 !== false && (r.source !== 'PROJECT' || amt <= 150000);
+    }).length;
     const greenCount = st.records.filter(r => r.green_track && r.green_track !== 'NONE').length;
     const prioCount = st.records.filter(r => r.priority_track && r.priority_track !== 'NONE').length;
     const projCount = st.records.filter(r => r.source === 'PROJECT').length;
@@ -1991,7 +2061,7 @@
     const qaSim = evaluateSec14Live({
       fiscalYear: inferFiscalYear(parseRoc(state.qaDraft.dateRoc)) || state.fiscalYear,
       category: state.qaDraft.category,
-      amount: Number(state.qaDraft.amount) || 0,
+      amount: toSafeAmount(state.qaDraft.amount),
       countInSec14: true,
       greenTrack: state.qaDraft.isGreen ? 'CERTIFIED' : 'NONE',
       prioTrack: state.qaDraft.isPriority ? 'PRIORITY_ORG' : 'NONE'
@@ -2169,7 +2239,7 @@
 
           <div class="sp2-sub-bar">
             <div id="sp2-qa-sim-banner" class="sp2-sim-banner tone-${qaSim.tone}" role="status" aria-live="polite">
-              ${qaSim.html}${state.qaAutoHint && !(Number(state.qaDraft.amount) > 0) ? ` <span class="sp2-sim-pill is-ok">${esc(state.qaAutoHint)}</span>` : ''}
+              ${qaSim.html}${state.qaAutoHint && !(toSafeAmount(state.qaDraft.amount) > 0) ? ` <span class="sp2-sim-pill is-ok">${esc(state.qaAutoHint)}</span>` : ''}
             </div>
             ${chipsHtml}
           </div>
@@ -2360,6 +2430,7 @@
       state.selectedId = String(id || '');
       state.rightTab = 'DETAIL';
       state.formCatDirty = false;
+      state.newFormDraft = null;
       rerender();
     },
 
@@ -2368,8 +2439,93 @@
       state.selectedId = '__NEW__';
       state.rightTab = 'DETAIL';
       state.formCatDirty = false;
+      state.newFormDraft = null;
       rerender();
       setTimeout(() => document.getElementById('sp2-f-title')?.focus(), 20);
+    },
+
+    prefillEmergencyPurchase(opts = {}) {
+      const amt = toSafeAmount(opts && opts.amount);
+      const title = String((opts && (opts.title || opts.item_name)) || '校園安檢／防颱緊急搶修採購').trim();
+      const cat = CATEGORIES.includes(opts && opts.category) ? opts.category : '水電零星修繕';
+      const spatialCode = String((opts && opts.spatialCode) || '').trim();
+      const defectNote = String((opts && (opts.defectNote || opts.note)) || '').trim();
+      const combinedNote = [spatialCode ? `空間代碼:${spatialCode}` : '', defectNote].filter(Boolean).join('｜');
+
+      if (amt > 150000) {
+        if (window.GA_PROJECTS_V2 && typeof window.GA_PROJECTS_V2.openGuidedNewProjectModal === 'function') {
+          window.GA_PROJECTS_V2.openGuidedNewProjectModal('15萬~150萬公開取得');
+          const budgetEl = document.getElementById('pv2-gd-budget');
+          const methodEl = document.getElementById('pv2-gd-method');
+          const nameEl = document.getElementById('pv2-gd-name');
+          const spEl = document.getElementById('pv2-gd-spatial');
+          if (methodEl) {
+            methodEl.value = amt >= 1500000 ? '公開招標' : '公開取得報價';
+            if (typeof window.GA_PROJECTS_V2.onGuidedMethodChange === 'function') {
+              window.GA_PROJECTS_V2.onGuidedMethodChange(methodEl.value);
+            }
+          }
+          if (budgetEl) {
+            budgetEl.value = String(Math.round(amt));
+            if (typeof window.GA_PROJECTS_V2.onGuidedBudgetInput === 'function') {
+              window.GA_PROJECTS_V2.onGuidedBudgetInput(budgetEl.value);
+            }
+          }
+          if (nameEl && !nameEl.value) nameEl.value = title;
+          if (spEl && spatialCode) spEl.value = spatialCode;
+          if (typeof window.GA_PROJECTS_V2.refreshGuidedPreview === 'function') {
+            window.GA_PROJECTS_V2.refreshGuidedPreview();
+          }
+          return { routedTo: 'projects', mode: '15萬~150萬公開取得', title, amount: amt };
+        }
+        notifyToast('⚠️ 金額逾 15 萬，請改至「招標採購履約」辦理公開取得報價');
+        if (typeof switchTab === 'function') switchTab('projects');
+        return { routedTo: 'projects', mode: '15萬~150萬公開取得', title, amount: amt };
+      }
+
+      const isoDate = parseRoc(opts && (opts.purchase_date || opts.date)) || todayIso();
+      const fy = inferFiscalYear(isoDate) || state.fiscalYear;
+      state.fiscalYear = fy;
+      state.selectedId = '__NEW__';
+      state.rightTab = 'DETAIL';
+      state.formCatDirty = true;
+      state.newFormDraft = {
+        purchase_date: isoDate,
+        item_name: title,
+        category: cat,
+        vendor_name: String((opts && opts.vendor_name) || '').trim(),
+        amount: amt > 0 ? Math.round(amt) : '',
+        count_in_sec14: opts?.count_in_sec14 !== false,
+        green_track: opts?.green_track || 'NONE',
+        green_mark_no: String((opts && opts.green_mark_no) || '').trim(),
+        priority_track: opts?.priority_track || 'NONE',
+        priority_org_type: String((opts && opts.priority_org_type) || '').trim(),
+        voucher_no: String((opts && opts.voucher_no) || '').trim(),
+        note: combinedNote,
+        spatialCode,
+        isEmergencyHighlight: true
+      };
+
+      const store = getStore();
+      const curTab = store && typeof store.getCurrentTab === 'function'
+        ? store.getCurrentTab()
+        : (typeof currentTab !== 'undefined' ? currentTab : '');
+      if (typeof switchTab === 'function' && curTab !== 'statutory-proc') {
+        switchTab('statutory-proc');
+      } else {
+        rerender();
+      }
+
+      if (typeof setTimeout === 'function') {
+        setTimeout(() => {
+          const targetEl = amt > 0
+            ? document.getElementById('sp2-f-vendor')
+            : (document.getElementById('sp2-f-amount') || document.getElementById('sp2-f-title'));
+          if (targetEl && typeof targetEl.focus === 'function') targetEl.focus();
+        }, 30);
+      }
+      notifyToast(`🚨 已預填搶修草稿「${title}」，請確認金額後儲存入帳`);
+      return state.newFormDraft;
     },
 
     setRightTab(tab) {
@@ -2450,7 +2606,7 @@
     async submitQuickAdd() {
       syncQuickDraftFromDom();
       const itemName = String(state.qaDraft.itemName || '').trim();
-      const amount = Math.round(Number(state.qaDraft.amount) || 0);
+      const amount = Math.round(toSafeAmount(state.qaDraft.amount));
       if (!itemName) {
         notifyToast('⚠️ 請輸入採購品名／摘要');
         document.getElementById('sp2-qa-item')?.focus();
@@ -2522,7 +2678,7 @@
 
     async saveDetailForm(existingId) {
       const title = String(document.getElementById('sp2-f-title')?.value || '').trim();
-      const amount = Math.round(Number(document.getElementById('sp2-f-amount')?.value || 0));
+      const amount = Math.round(toSafeAmount(document.getElementById('sp2-f-amount')?.value));
       if (!title) {
         notifyToast('⚠️ 請輸入採購品名／動支事由');
         document.getElementById('sp2-f-title')?.focus();
@@ -2578,9 +2734,10 @@
       const store = getStore();
       const p = readProjectsList().find(x => String(x.project_id) === String(projectId));
       if (!p) return;
-      const prevFlags = p.flags_json;
+      const prevSnap = cloneDeep(p);
+      const updated = cloneDeep(p);
       const nextFlags = {
-        ...safeParseJson(prevFlags, {}),
+        ...safeParseJson(prevSnap.flags_json, {}),
         sec14_category: document.getElementById('sp2-f-category')?.value || '其他庶務採購',
         count_in_sec14: Boolean(document.getElementById('sp2-f-sec14')?.checked),
         green_track: document.getElementById('sp2-f-green')?.value || 'NONE',
@@ -2589,7 +2746,7 @@
         priority_org_type: String(document.getElementById('sp2-f-prio-org')?.value || '').trim(),
         exclude_from_sp_ledger: false
       };
-      p.flags_json = JSON.stringify(nextFlags);
+      updated.flags_json = JSON.stringify(nextFlags);
       syncQuickDraftFromDom();
 
       const btn = document.getElementById('sp2-proj-save-btn');
@@ -2597,10 +2754,9 @@
       if (fx && typeof fx.celebrateCheck === 'function' && btn) fx.celebrateCheck(btn);
 
       if (store) {
-        await store.upsert('Projects', p, 'project_id');
-        store.pushUndo(`已更新標案「${String(p.project_name || '').slice(0, 14)}」勾稽屬性`, async () => {
-          p.flags_json = prevFlags;
-          await store.upsert('Projects', p, 'project_id');
+        await store.upsert('Projects', cloneDeep(updated), 'project_id');
+        store.pushUndo(`已更新標案「${String(prevSnap.project_name || '').slice(0, 14)}」勾稽屬性`, async () => {
+          await store.upsert('Projects', cloneDeep(prevSnap), 'project_id');
         });
       }
     },
@@ -2609,19 +2765,19 @@
       const store = getStore();
       const p = readProjectsList().find(x => String(x.project_id) === String(projectId));
       if (!p) return;
-      const prevFlags = p.flags_json;
-      p.flags_json = JSON.stringify({
-        ...safeParseJson(prevFlags, {}),
+      const prevSnap = cloneDeep(p);
+      const updated = cloneDeep(p);
+      updated.flags_json = JSON.stringify({
+        ...safeParseJson(prevSnap.flags_json, {}),
         exclude_from_sp_ledger: true
       });
       if (state.selectedId === `AUTO-${projectId}`) state.selectedId = '';
       syncQuickDraftFromDom();
 
       if (store) {
-        await store.upsert('Projects', p, 'project_id');
-        store.pushUndo(`已從小額台帳排除「${String(p.project_name || '').slice(0, 14)}」`, async () => {
-          p.flags_json = prevFlags;
-          await store.upsert('Projects', p, 'project_id');
+        await store.upsert('Projects', cloneDeep(updated), 'project_id');
+        store.pushUndo(`已從小額台帳排除「${String(prevSnap.project_name || '').slice(0, 14)}」`, async () => {
+          await store.upsert('Projects', cloneDeep(prevSnap), 'project_id');
         });
       }
     },
@@ -2630,19 +2786,19 @@
       const store = getStore();
       const p = readProjectsList().find(x => String(x.project_id) === String(projectId));
       if (!p) return;
-      const prevFlags = p.flags_json;
-      p.flags_json = JSON.stringify({
-        ...safeParseJson(prevFlags, {}),
+      const prevSnap = cloneDeep(p);
+      const updated = cloneDeep(p);
+      updated.flags_json = JSON.stringify({
+        ...safeParseJson(prevSnap.flags_json, {}),
         exclude_from_sp_ledger: false
       });
       state.selectedId = `AUTO-${projectId}`;
       syncQuickDraftFromDom();
 
       if (store) {
-        await store.upsert('Projects', p, 'project_id');
-        store.pushUndo(`已恢復納列「${String(p.project_name || '').slice(0, 14)}」`, async () => {
-          p.flags_json = prevFlags;
-          await store.upsert('Projects', p, 'project_id');
+        await store.upsert('Projects', cloneDeep(updated), 'project_id');
+        store.pushUndo(`已恢復納列「${String(prevSnap.project_name || '').slice(0, 14)}」`, async () => {
+          await store.upsert('Projects', cloneDeep(prevSnap), 'project_id');
         });
       }
     }
@@ -2652,6 +2808,9 @@
   // 相容跨模組既有全域輔助函式（零功能流失）
   // --------------------------------------------------------------------------
   window.spOpenMicroProjectWizard = function spOpenMicroProjectWizard() {
+    if (window.GA_PROJECTS_V2 && typeof window.GA_PROJECTS_V2.openGuidedNewProjectModal === 'function') {
+      return window.GA_PROJECTS_V2.openGuidedNewProjectModal('15萬以下逕洽');
+    }
     if (typeof openProjectWizard !== 'function') return;
     openProjectWizard();
     setTimeout(() => {

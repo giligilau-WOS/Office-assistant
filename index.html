@@ -26,256 +26,260 @@
   html:not([data-ga-ready="1"]) #ga-mobile-shell { opacity: 0 !important; pointer-events: none; }
   html[data-ga-ready="1"] #app-shell,
   html[data-ga-ready="1"] #ga-mobile-shell { opacity: 1; transition: opacity 0.12s ease; }
-  :root {
-    --bg: #FBF8F3;
-    --surface: #ffffff;
-    --surface-alt: #FAF6F0;
-    --border: #E7DFD3;
-    --text: #1C1917;
-    --muted: #57534E;
-    --primary: #7C4A21;
-    --primary-soft: #F5EDE3;
-    --red: #dc2626;
-    --red-soft: #fee2e2;
-    --amber: #d97706;
-    --amber-soft: #fef3c7;
-    --green: #059669;
-    --green-soft: #d1fae5;
-    --blue-soft: #e0f2fe;
-    --radius: 10px;
-    --shadow: 0 1px 3px rgba(15, 23, 42, .08);
-  }
-  html[data-theme="dark"] { --bg: #111318; --surface: #1D212A; --text: #F3F4F6; }
-  html[data-theme="civic"] { --bg: #F1F5F9; --surface: #FFFFFF; --text: #0F172A; }
-  * { box-sizing: border-box; }
-  body {
-    margin: 0; background: var(--bg); color: var(--text);
-    font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, sans-serif;
-    font-size: 14px; line-height: 1.5;
-  }
-  a { color: var(--primary); text-decoration: none; }
-  a:hover { text-decoration: underline; }
-  button, input, select, textarea { font-family: inherit; font-size: 13px; }
-  button {
-    cursor: pointer; border: 1px solid var(--border); background: var(--surface);
-    color: var(--text); border-radius: 6px; padding: 6px 11px; font-weight: 600;
-    transition: .15s;
-  }
-  button:hover { background: var(--surface-alt); border-color: #cbd5e1; }
-  .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
-  .btn-primary:hover { background: #1e40af; }
-  .btn-danger { background: var(--red-soft); color: var(--red); border-color: #fecaca; }
-  .btn-danger:hover { background: #fecaca; }
-  .btn-success { background: var(--green); color: #fff; border-color: var(--green); }
-  .btn-success:hover { background: #047857; }
-  .btn-sm { padding: 3px 8px; font-size: 12px; }
-  .btn-xs { padding: 2px 6px; font-size: 11px; }
 
-  /* 頂部列與導覽 */
-  .topbar {
-    background: #0f172a; color: #f8fafc; padding: 10px 18px;
-    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
-  }
-  .brand { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 700; }
-  .brand small { font-size: 12px; font-weight: 400; color: #94a3b8; }
-  .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .sync-pill {
-    font-size: 12px; padding: 3px 9px; border-radius: 999px;
-    background: #1e293b; color: #cbd5e1; display: inline-flex; align-items: center; gap: 6px;
-  }
-  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; background: #94a3b8; }
-  .dot.ok { background: #10b981; }
-  .dot.syncing { background: #f59e0b; animation: pulse 1s infinite; }
-  .dot.err { background: #ef4444; }
-  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+  @layer base {
+    :root {
+      --bg: #FBF8F3;
+      --surface: #ffffff;
+      --surface-alt: #FAF6F0;
+      --border: #E7DFD3;
+      --text: #1C1917;
+      --muted: #57534E;
+      --primary: #7C4A21;
+      --primary-soft: #F5EDE3;
+      --red: #dc2626;
+      --red-soft: #fee2e2;
+      --amber: #d97706;
+      --amber-soft: #fef3c7;
+      --green: #059669;
+      --green-soft: #d1fae5;
+      --blue-soft: #e0f2fe;
+      --radius: 10px;
+      --shadow: 0 1px 3px rgba(15, 23, 42, .08);
+    }
+    html[data-theme="dark"] { --bg: #111318; --surface: #1D212A; --text: #F3F4F6; }
+    html[data-theme="civic"] { --bg: #F1F5F9; --surface: #FFFFFF; --text: #0F172A; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--bg); color: var(--text);
+      font-family: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", system-ui, sans-serif;
+      font-size: 14px; line-height: 1.5;
+    }
+    a { color: var(--primary); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    button, input, select, textarea { font-family: inherit; font-size: 13.5px; }
+    button {
+      cursor: pointer; border: 1px solid var(--border); background: var(--surface);
+      color: var(--text); border-radius: 6px; padding: 6px 11px; font-weight: 600;
+      transition: .15s;
+    }
+    button:hover { background: var(--surface-alt); border-color: #cbd5e1; }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-primary:hover { background: #1e40af; }
+    .btn-danger { background: var(--red-soft); color: var(--red); border-color: #fecaca; }
+    .btn-danger:hover { background: #fecaca; }
+    .btn-success { background: var(--green); color: #fff; border-color: var(--green); }
+    .btn-success:hover { background: #047857; }
+    .btn-sm { padding: 3px 8px; font-size: 13px; }
+    .btn-xs { padding: 2px 6px; font-size: 12.5px; }
 
-  .portal-bar {
-    background: #1e293b; padding: 6px 18px; display: flex; align-items: center;
-    gap: 8px; overflow-x: auto; border-bottom: 1px solid #334155;
-  }
-  .portal-chip {
-    background: #334155; color: #f1f5f9; padding: 4px 10px; border-radius: 999px;
-    font-size: 12px; white-space: nowrap; display: inline-flex; align-items: center; gap: 5px;
-  }
-  .portal-chip:hover { background: #475569; text-decoration: none; }
+    /* 頂部列與導覽 */
+    .topbar {
+      background: #0f172a; color: #f8fafc; padding: 10px 18px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 700; }
+    .brand small { font-size: 12.5px; font-weight: 400; color: #94a3b8; }
+    .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .sync-pill {
+      font-size: 12.5px; padding: 3px 9px; border-radius: 999px;
+      background: #1e293b; color: #cbd5e1; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; background: #94a3b8; }
+    .dot.ok { background: #10b981; }
+    .dot.syncing { background: #f59e0b; animation: pulse 1s infinite; }
+    .dot.err { background: #ef4444; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
 
-  .nav-tabs {
-    background: var(--surface); border-bottom: 1px solid var(--border);
-    padding: 0 18px; display: flex; gap: 4px; overflow-x: auto;
-  }
-  .nav-tab {
-    padding: 10px 14px; border: none; background: transparent; border-radius: 0;
-    border-bottom: 3px solid transparent; color: var(--muted); font-weight: 600; white-space: nowrap;
-  }
-  .nav-tab:hover { color: var(--text); background: var(--surface-alt); }
-  .nav-tab.active { color: var(--primary); border-bottom-color: var(--primary); }
-  .badge-soon {
-    font-size: 10px; background: #e2e8f0; color: #475569; padding: 1px 5px;
-    border-radius: 4px; margin-left: 4px; font-weight: 500;
-  }
-  .badge-beta {
-    font-size: 10px; background: #fef3c7; color: #b45309; border: 1px solid #fcd34d;
-    padding: 1px 6px; border-radius: 999px; margin-left: 4px; font-weight: 700; white-space: nowrap;
-  }
-  .nav-tab-ext {
-    display: inline-flex; align-items: center; gap: 4px; text-decoration: none !important;
-  }
+    .portal-bar {
+      background: #1e293b; padding: 6px 18px; display: flex; align-items: center;
+      gap: 8px; overflow-x: auto; border-bottom: 1px solid #334155;
+    }
+    .portal-chip {
+      background: #334155; color: #f1f5f9; padding: 4px 10px; border-radius: 999px;
+      font-size: 12.5px; white-space: nowrap; display: inline-flex; align-items: center; gap: 5px;
+    }
+    .portal-chip:hover { background: #475569; text-decoration: none; }
 
-  .container { max-width: 1520px; margin: 0 auto; padding: 14px 18px 40px; }
+    .nav-tabs {
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      padding: 0 18px; display: flex; gap: 4px; overflow-x: auto;
+    }
+    .nav-tab {
+      padding: 10px 14px; border: none; background: transparent; border-radius: 0;
+      border-bottom: 3px solid transparent; color: var(--muted); font-weight: 600; white-space: nowrap;
+    }
+    .nav-tab:hover { color: var(--text); background: var(--surface-alt); }
+    .nav-tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+    .badge-soon {
+      font-size: 12px; background: #e2e8f0; color: #475569; padding: 1px 5px;
+      border-radius: 4px; margin-left: 4px; font-weight: 500;
+    }
+    .badge-beta {
+      font-size: 12px; background: #fef3c7; color: #b45309; border: 1px solid #fcd34d;
+      padding: 1px 6px; border-radius: 999px; margin-left: 4px; font-weight: 700; white-space: nowrap;
+    }
+    a.nav-tab.nav-tab-ext,
+    a.nav-tab.nav-tab-ext:hover {
+      display: inline-flex; align-items: center; gap: 4px; text-decoration: none;
+    }
 
-  /* KPI 列與一屏三欄戰情室 */
-  .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 14px; }
-  .kpi-card {
-    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-    padding: 12px 15px; display: flex; justify-content: space-between; align-items: center;
-    box-shadow: var(--shadow); cursor: pointer;
-  }
-  .kpi-card:hover { border-color: #94a3b8; }
-  .kpi-label { font-size: 12px; color: var(--muted); font-weight: 600; }
-  .kpi-val { font-size: 26px; font-weight: 800; line-height: 1.2; margin-top: 2px; }
-  .kpi-red .kpi-val { color: var(--red); }
-  .kpi-amber .kpi-val { color: var(--amber); }
-  .kpi-blue .kpi-val { color: var(--primary); }
-  .kpi-green .kpi-val { color: var(--green); }
+    .container { max-width: 1520px; margin: 0 auto; padding: 14px 18px 40px; }
 
-  .dash-grid { display: grid; grid-template-columns: 1.35fr 1.05fr 0.95fr; gap: 14px; align-items: start; }
-  .panel {
-    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
-    box-shadow: var(--shadow); overflow: hidden; margin-bottom: 14px;
-  }
-  .panel-hd {
-    padding: 10px 14px; background: var(--surface-alt); border-bottom: 1px solid var(--border);
-    display: flex; justify-content: space-between; align-items: center; gap: 8px;
-  }
-  .panel-hd h3 { margin: 0; font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
-  .panel-bd { padding: 12px 14px; }
-  .scroll-list { max-height: 360px; overflow-y: auto; }
+    /* KPI 列與一屏三欄戰情室 */
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 14px; }
+    .kpi-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      padding: 12px 15px; display: flex; justify-content: space-between; align-items: center;
+      box-shadow: var(--shadow); cursor: pointer;
+    }
+    .kpi-card:hover { border-color: #94a3b8; }
+    .kpi-label { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+    .kpi-val { font-size: 26px; font-weight: 800; line-height: 1.2; margin-top: 2px; }
+    .kpi-red .kpi-val { color: var(--red); }
+    .kpi-amber .kpi-val { color: var(--amber); }
+    .kpi-blue .kpi-val { color: var(--primary); }
+    .kpi-green .kpi-val { color: var(--green); }
 
-  /* 標籤與清單項 */
-  .tag {
-    display: inline-block; padding: 1px 7px; border-radius: 4px; font-size: 11px; font-weight: 700;
-    white-space: nowrap;
-  }
-  .tag-red { background: var(--red-soft); color: var(--red); }
-  .tag-amber { background: var(--amber-soft); color: #b45309; }
-  .tag-green { background: var(--green-soft); color: #047857; }
-  .tag-blue { background: var(--primary-soft); color: var(--primary); }
-  .tag-gray { background: #e2e8f0; color: #334155; }
+    .dash-grid { display: grid; grid-template-columns: 1.35fr 1.05fr 0.95fr; gap: 14px; align-items: start; }
+    .panel {
+      background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+      box-shadow: var(--shadow); overflow: hidden; margin-bottom: 14px;
+    }
+    .panel-hd {
+      padding: 10px 14px; background: var(--surface-alt); border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .panel-hd h3 { margin: 0; font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+    .panel-bd { padding: 12px 14px; }
+    .scroll-list { max-height: 360px; overflow-y: auto; }
 
-  .alert-item, .routine-item, .memo-item {
-    padding: 9px 10px; border: 1px solid var(--border); border-radius: 8px;
-    margin-bottom: 8px; background: #fff;
-  }
-  .alert-item.red { border-left: 4px solid var(--red); background: #fffafa; }
-  .alert-item.amber { border-left: 4px solid var(--amber); background: #fffdf5; }
-  .alert-item.blue { border-left: 4px solid var(--primary); }
-  .alert-item:hover { border-color: #94a3b8; }
-  .item-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-  .item-meta { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    /* 標籤與清單項 */
+    .tag {
+      display: inline-block; padding: 1px 7px; border-radius: 4px; font-size: 12px; font-weight: 700;
+      white-space: nowrap;
+    }
+    .tag-red { background: var(--red-soft); color: var(--red); }
+    .tag-amber { background: var(--amber-soft); color: #b45309; }
+    .tag-green { background: var(--green-soft); color: #047857; }
+    .tag-blue { background: var(--primary-soft); color: var(--primary); }
+    .tag-gray { background: #e2e8f0; color: #334155; }
 
-  .mini-bar-wrap { background: #e2e8f0; height: 7px; border-radius: 99px; overflow: hidden; margin-top: 6px; }
-  .mini-bar { height: 100%; background: var(--primary); border-radius: 99px; }
+    .alert-item, .routine-item, .memo-item {
+      padding: 9px 10px; border: 1px solid var(--border); border-radius: 8px;
+      margin-bottom: 8px; background: #fff;
+    }
+    .alert-item.red { border-left: 4px solid var(--red); background: #fffafa; }
+    .alert-item.amber { border-left: 4px solid var(--amber); background: #fffdf5; }
+    .alert-item.blue { border-left: 4px solid var(--primary); }
+    .alert-item:hover { border-color: #94a3b8; }
+    .item-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .item-meta { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
 
-  /* Memo 快填區 */
-  .memo-quick {
-    display: flex; flex-direction: column; gap: 6px; padding-bottom: 10px;
-    border-bottom: 1px dashed var(--border); margin-bottom: 10px;
-  }
-  .memo-quick-row { display: flex; gap: 6px; flex-wrap: wrap; }
-  .memo-quick input[type="text"] {
-    width: 100%; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 6px;
-  }
-  .memo-item.urgent { border-left: 4px solid var(--red); background: #fffafa; }
-  .memo-item.due-hit { border-left: 4px solid var(--amber); background: #fffbeb; }
-  .memo-item.done { opacity: .6; text-decoration: line-through; background: var(--surface-alt); }
+    .mini-bar-wrap { background: #e2e8f0; height: 7px; border-radius: 99px; overflow: hidden; margin-top: 6px; }
+    .mini-bar { height: 100%; background: var(--primary); border-radius: 99px; }
 
-  /* 表格與表單 */
-  table { width: 100%; border-collapse: collapse; font-size: 13px; }
-  th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
-  th { background: var(--surface-alt); font-weight: 700; color: #334155; white-space: nowrap; }
-  tr:hover td { background: #f8fafc; }
+    /* Memo 快填區 */
+    .memo-quick {
+      display: flex; flex-direction: column; gap: 6px; padding-bottom: 10px;
+      border-bottom: 1px dashed var(--border); margin-bottom: 10px;
+    }
+    .memo-quick-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .memo-quick input[type="text"] {
+      width: 100%; padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 6px;
+    }
+    .memo-item.urgent { border-left: 4px solid var(--red); background: #fffafa; }
+    .memo-item.due-hit { border-left: 4px solid var(--amber); background: #fffbeb; }
+    .memo-item.done { opacity: .6; text-decoration: line-through; background: var(--surface-alt); }
 
-  .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 14px; }
-  .form-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 14px; }
-  .field { display: flex; flex-direction: column; gap: 4px; }
-  .field.full { grid-column: 1 / -1; }
-  .field label { font-size: 12px; font-weight: 700; color: #334155; }
-  .field input, .field select, .field textarea {
-    padding: 7px 9px; border: 1px solid #cbd5e1; border-radius: 6px; background: #fff;
-  }
-  .field textarea { min-height: 68px; resize: vertical; }
-  .check-group { display: flex; gap: 14px; flex-wrap: wrap; padding: 6px 0; }
-  .check-group label { display: inline-flex; align-items: center; gap: 5px; font-weight: 500; cursor: pointer; }
+    /* 表格與表單 */
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: middle; }
+    th { background: var(--surface-alt); font-weight: 700; color: #334155; white-space: nowrap; }
+    tr:hover td { background: #f8fafc; }
 
-  /* 標案詳情與階段檢核 */
-  .stage-card {
-    border: 1px solid var(--border); border-radius: 8px; margin-bottom: 12px; overflow: hidden; background: #fff;
-  }
-  .stage-hd {
-    padding: 10px 14px; background: var(--surface-alt); border-bottom: 1px solid var(--border);
-    display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
-  }
-  .chk-row {
-    display: grid; grid-template-columns: 24px 1fr 165px 125px 28px;
-    gap: 8px; align-items: center; padding: 7px 14px; border-bottom: 1px solid #f1f5f9;
-  }
-  .chk-row:last-child { border-bottom: none; }
-  .chk-row input[type="text"], .chk-row input[type="date"] {
-    padding: 4px 6px; border: 1px solid #e2e8f0; border-radius: 4px; font-size: 12px; width: 100%;
-  }
-  .req-star { color: var(--red); font-weight: 800; margin-right: 3px; }
+    .form-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 14px; }
+    .form-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 14px; }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label { font-size: 12.5px; font-weight: 700; color: #334155; }
+    .field input, .field select, .field textarea {
+      padding: 7px 9px; border: 1px solid #cbd5e1; border-radius: 6px; background: #fff;
+    }
+    .field textarea { min-height: 68px; resize: vertical; }
+    .check-group { display: flex; gap: 14px; flex-wrap: wrap; padding: 6px 0; }
+    .check-group label { display: inline-flex; align-items: center; gap: 5px; font-weight: 500; cursor: pointer; }
 
-  /* Modal */
-  .modal-backdrop {
-    position: fixed; inset: 0; background: rgba(15, 23, 42, .55);
-    display: none; align-items: center; justify-content: center; z-index: 1000; padding: 16px;
-  }
-  .modal-backdrop.open { display: flex; }
-  .modal {
-    background: #fff; border-radius: 12px; width: 100%; max-width: 760px; max-height: 90vh;
-    display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,.25);
-  }
-  .modal-hd {
-    padding: 13px 18px; border-bottom: 1px solid var(--border); background: var(--surface-alt);
-    display: flex; justify-content: space-between; align-items: center;
-  }
-  .modal-hd h3 { margin: 0; font-size: 16px; }
-  .modal-bd { padding: 16px 18px; overflow-y: auto; }
-  .modal-ft {
-    padding: 11px 18px; border-top: 1px solid var(--border); background: var(--surface-alt);
-    display: flex; justify-content: flex-end; gap: 8px;
-  }
+    /* 標案詳情與階段檢核 */
+    .stage-card {
+      border: 1px solid var(--border); border-radius: 8px; margin-bottom: 12px; overflow: hidden; background: #fff;
+    }
+    .stage-hd {
+      padding: 10px 14px; background: var(--surface-alt); border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+    }
+    .chk-row {
+      display: grid; grid-template-columns: 24px 1fr 165px 125px 28px;
+      gap: 8px; align-items: center; padding: 7px 14px; border-bottom: 1px solid #f1f5f9;
+    }
+    .chk-row:last-child { border-bottom: none; }
+    .chk-row input[type="text"], .chk-row input[type="date"] {
+      padding: 4px 6px; border: 1px solid #e2e8f0; border-radius: 4px; font-size: 12.5px; width: 100%;
+    }
+    .req-star { color: var(--red); font-weight: 800; margin-right: 3px; }
 
-  /* Toast */
-  #toast {
-    position: fixed; bottom: 20px; right: 20px; background: #0f172a; color: #fff;
-    padding: 10px 16px; border-radius: 8px; font-size: 13px; font-weight: 600;
-    box-shadow: 0 6px 20px rgba(0,0,0,.2); opacity: 0; pointer-events: none;
-    transition: .25s; z-index: 2000;
-  }
-  #toast.show { opacity: 1; }
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, .55);
+      display: none; align-items: center; justify-content: center; z-index: 1000; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff; border-radius: 12px; width: 100%; max-width: 760px; max-height: 90vh;
+      display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,.25);
+    }
+    .modal-hd {
+      padding: 13px 18px; border-bottom: 1px solid var(--border); background: var(--surface-alt);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .modal-hd h3 { margin: 0; font-size: 16px; }
+    .modal-bd { padding: 16px 18px; overflow-y: auto; }
+    .modal-ft {
+      padding: 11px 18px; border-top: 1px solid var(--border); background: var(--surface-alt);
+      display: flex; justify-content: flex-end; gap: 8px;
+    }
 
-  /* 甘特圖容器 */
-  .gantt-box { overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; background: #fff; padding: 8px; }
-  .empty-state { text-align: center; padding: 28px 14px; color: var(--muted); font-size: 13px; }
-  .lessons-box {
-    background: #fffbeb; border: 1px solid #fcd34d; border-radius: 8px;
-    padding: 10px 12px; margin-bottom: 12px; font-size: 13px; white-space: pre-line;
-  }
+    /* Toast */
+    #toast {
+      position: fixed; bottom: 20px; right: 20px; background: #0f172a; color: #fff;
+      padding: 10px 16px; border-radius: 8px; font-size: 13px; font-weight: 600;
+      box-shadow: 0 6px 20px rgba(0,0,0,.2); opacity: 0; pointer-events: none;
+      transition: .25s; z-index: 2000;
+    }
+    #toast.show { opacity: 1; }
 
-  /* 專屬列印區（螢幕隱藏、列印顯示） */
-  #print-area { display: none; }
+    /* 甘特圖容器 */
+    .gantt-box { overflow-x: auto; border: 1px solid var(--border); border-radius: 8px; background: #fff; padding: 8px; }
+    .empty-state { text-align: center; padding: 28px 14px; color: var(--muted); font-size: 13.5px; }
+    .lessons-box {
+      background: #fffbeb; border: 1px solid #fcd34d; border-radius: 8px;
+      padding: 10px 12px; margin-bottom: 12px; font-size: 13.5px; white-space: pre-line;
+    }
 
-  @media (max-width: 1150px) {
-    .dash-grid { grid-template-columns: 1fr; }
-    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
-    .chk-row { grid-template-columns: 24px 1fr; }
+    /* 專屬列印區（螢幕隱藏、列印顯示） */
+    #print-area { display: none; }
+
+    @media (max-width: 1150px) {
+      .dash-grid { grid-template-columns: 1fr; }
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .chk-row { grid-template-columns: 24px 1fr; }
+    }
   }
 
   @media print {
     @page { size: A4 landscape; margin: 10mm; }
     body { background: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    #app-shell, .modal-backdrop, #toast { display: none !important; }
+    #app-shell, #ga-mobile-shell, .modal-backdrop, #toast { display: none !important; }
     #print-area { display: block !important; width: 100%; color: #0f172a; }
     .print-header {
       display: flex; justify-content: space-between; align-items: flex-end;
@@ -602,6 +606,23 @@ function buildStandardStages(opts) {
   if (f.is_priority) {
     stages[0].items.push({ text: '【優先採購】檢核身心障礙福利機構優先採購網路資訊平台', required: false });
   }
+  if (tier !== '小額(15萬以下)' && !String(awardMethod || '').includes('共同供應契約') && !f.is_maintenance) {
+    const redlines = [
+      { id: 'pcc_r1', req: true, text: '[R1 114.06.04] 投標廠商聲明書、三用文件及資格審查表已刪除「投標廠商章（公司大章）」強制要求，僅留廠商名稱與負責人簽名或蓋章' },
+      { id: 'pcc_r2', req: true, text: '[R2 114.04.01] 禁止以服務建議書／企劃書份數、頁數、裝訂或騎縫章瑕疵判為無效標（依 §51 澄清補正）' },
+      { id: 'pcc_r3', req: true, text: '[R3 115.07.27] 切結書 1 已更新原住民族僱用 1% 及繳納代金條文（確認未沿用 114 年以前舊版）' },
+      { id: 'pcc_r4', req: true, text: '[R4 115.10.06] 增列採購契約範本附記條款特別聲明（刪除僅書面交付豁免，全面適用資安與禁用危害資通安全產品）' },
+      { id: 'pcc_r5', req: type === '工程', text: '[R5 115.07.01] 工程安全衛生費用依實量化編列（勿寫一式），且職安罰則金額與契約附錄一致' },
+      { id: 'pcc_r6', req: true, text: '[R6 規範清消] 參考廠牌加註「或同等品」，不得以曾承攬本校實績作基本資格，且跨文件案名／金額／工期一致' },
+      { id: 'pcc_r7', req: false, text: '[R7 工程專項] 涉及道路或球場基底 AC 刨除者，契約須明確載明刨除料權屬及合法流向' },
+      { id: 'pcc_r8', req: false, text: '[R8 工程專項] 運動場地／跑道工程須於契約與需求書載明第三方認可（TAF）實驗室抽驗項目及試驗費歸屬' }
+    ];
+    redlines.forEach(rl => {
+      if (!stages[0].items.some(it => String(it.text || '').includes(rl.id.toUpperCase().replace('PCC_', '[')))) {
+        stages[0].items.push({ id: rl.id, text: rl.text, required: rl.req });
+      }
+    });
+  }
 
   // 分配預設預計日期區間
   const baseStart = startDate || todayStr();
@@ -624,7 +645,7 @@ function buildStandardStages(opts) {
       blocker_note: '',
       status: idx === 0 ? '進行中' : '未開始',
       checklist_json: JSON.stringify(st.items.map((it, j) => ({
-        id: `chk_${idx + 1}_${j + 1}`,
+        id: it.id || `chk_${idx + 1}_${j + 1}`,
         text: it.text,
         required: !!it.required,
         done: false,
@@ -956,11 +977,15 @@ function switchTab(tab) {
 
 function renderCurrentView() {
   const el = document.getElementById('main-view');
+  const mod = window.GA_CORE && typeof window.GA_CORE.getModule === 'function' ? window.GA_CORE.getModule(currentTab) : null;
+  if (mod && typeof mod.renderView === 'function') { mod.renderView(el); return; }
   if (currentTab === 'dashboard') el.innerHTML = renderDashboardHTML();
   else if (currentTab === 'projects') el.innerHTML = selectedProjectId ? renderProjectDetailHTML(selectedProjectId) : renderProjectsListHTML();
   else if (currentTab === 'annual-gantt') el.innerHTML = renderAnnualGanttHTML();
   else if (currentTab === 'templates') el.innerHTML = renderTemplatesHTML();
   else if (currentTab === 'routines') el.innerHTML = renderRoutinesHTML();
+  else if (currentTab === 'solar' && typeof renderSolarViewHTML === 'function') el.innerHTML = renderSolarViewHTML();
+  else if (currentTab === 'utilities' && typeof renderUtilitiesViewHTML === 'function') el.innerHTML = renderUtilitiesViewHTML();
   else el.innerHTML = renderUpcomingHTML();
 }
 
@@ -1128,8 +1153,8 @@ function renderDashboardHTML() {
               </select>
             </div>
             <div class="memo-quick-row" style="align-items:center">
-              <label style="font-size:11px;color:var(--muted)">提醒日<input id="memo-remind" type="date" style="margin-left:3px;padding:3px;border:1px solid #cbd5e1;border-radius:4px"></label>
-              <label style="font-size:11px;color:var(--muted)">期限<input id="memo-due" type="date" style="margin-left:3px;padding:3px;border:1px solid #cbd5e1;border-radius:4px"></label>
+              <label style="font-size:12.5px;color:var(--muted)">提醒日<input id="memo-remind" type="date" style="margin-left:3px;padding:3px;border:1px solid #cbd5e1;border-radius:4px"></label>
+              <label style="font-size:12.5px;color:var(--muted)">期限<input id="memo-due" type="date" style="margin-left:3px;padding:3px;border:1px solid #cbd5e1;border-radius:4px"></label>
               <button class="btn-sm btn-primary" style="margin-left:auto" onclick="quickAddMemo()">＋ 記錄</button>
             </div>
           </div>
@@ -1543,7 +1568,7 @@ function buildSingleGanttSVG(p, tasks) {
     const dt = addDays(minDate, d);
     const x = leftW + (d / totalDays) * chartW;
     gridSvg += `<line x1="${x}" y1="${headH}" x2="${x}" y2="${H}" stroke="#e2e8f0" stroke-width="1"/>`;
-    gridSvg += `<text x="${x}" y="22" font-size="10.5" fill="#64748b" text-anchor="middle">${dt.slice(5)}</text>`;
+    gridSvg += `<text x="${x}" y="22" font-size="12" fill="#64748b" text-anchor="middle">${dt.slice(5)}</text>`;
   }
 
   const today = todayStr();
@@ -1551,12 +1576,12 @@ function buildSingleGanttSVG(p, tasks) {
   if (today >= minDate && today <= maxDate) {
     const tx = xOf(today);
     markersSvg += `<line x1="${tx}" y1="${headH}" x2="${tx}" y2="${H}" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="4,3"/>`;
-    markersSvg += `<text x="${tx}" y="11" font-size="9.5" fill="#dc2626" font-weight="700" text-anchor="middle">今日</text>`;
+    markersSvg += `<text x="${tx}" y="12" font-size="12" fill="#dc2626" font-weight="700" text-anchor="middle">今日</text>`;
   }
   if (p.orig_end_date && p.orig_end_date >= minDate && p.orig_end_date <= maxDate) {
     const ox = xOf(p.orig_end_date);
     markersSvg += `<line x1="${ox}" y1="${headH}" x2="${ox}" y2="${H}" stroke="#334155" stroke-width="1.5" stroke-dasharray="5,3"/>`;
-    markersSvg += `<text x="${ox}" y="${H - 3}" font-size="9.5" fill="#334155" font-weight="700" text-anchor="middle">原訂完工</text>`;
+    markersSvg += `<text x="${ox}" y="${H - 3}" font-size="12" fill="#334155" font-weight="700" text-anchor="middle">原訂完工</text>`;
   }
 
   let rowsSvg = '';
@@ -1566,8 +1591,8 @@ function buildSingleGanttSVG(p, tasks) {
     const done = items.filter(i => i.done).length;
     rowsSvg += `<rect x="0" y="${y}" width="${W}" height="${rowH}" fill="${idx % 2 ? '#f8fafc' : '#ffffff'}"/>`;
     rowsSvg += `<line x1="0" y1="${y + rowH}" x2="${W}" y2="${y + rowH}" stroke="#f1f5f9"/>`;
-    rowsSvg += `<text x="10" y="${y + 16}" font-size="12" font-weight="700" fill="#0f172a">${t.stage_order}. ${escSvg(t.stage_name)}</text>`;
-    rowsSvg += `<text x="10" y="${y + 31}" font-size="10.5" fill="#64748b">檢核 ${done}/${items.length} ｜ ${escSvg(t.status)}</text>`;
+    rowsSvg += `<text x="10" y="${y + 16}" font-size="12.5" font-weight="700" fill="#0f172a">${t.stage_order}. ${escSvg(t.stage_name)}</text>`;
+    rowsSvg += `<text x="10" y="${y + 31}" font-size="12" fill="#64748b">檢核 ${done}/${items.length} ｜ ${escSvg(t.status)}</text>`;
 
     if (t.plan_start && t.plan_end) {
       const x1 = xOf(t.plan_start), x2 = Math.max(x1 + 6, xOf(t.plan_end));
@@ -1747,6 +1772,7 @@ function openProjectWizard(presetTemplateId = '', presetName = '', sourceMemoId 
       </select>
     </div>
     <div id="wiz-lessons" class="lessons-box" style="display:none"></div>
+    <div id="wiz-award-mutex" class="gate-banner red" style="display:none;margin-bottom:10px;padding:9px 12px;border:1.5px solid #dc2626;border-radius:8px;background:#fef2f2;color:#dc2626;font-size:13px;font-weight:700"></div>
     <input type="hidden" id="wiz-source-memo" value="${esc(sourceMemoId)}">
     <div class="form-grid">
       <div class="field full"><label>標案名稱 *</label><input id="wiz-name" type="text" value="${esc(presetName)}" placeholder="例：115年教學大樓廁所整修工程"></div>
@@ -1771,11 +1797,30 @@ function openProjectWizard(presetTemplateId = '', presetName = '', sourceMemoId 
           <option value="評分及格最低標">評分及格最低標</option><option value="最有利標">最有利標</option><option value="逕洽">逕洽</option>
         </select>
       </div>
+      <div class="field"><label>底價／計價原則</label>
+        <select id="wiz-pricing" onchange="if(typeof onWizardAwardChange==='function')onWizardAwardChange()">
+          <option value="訂底價" selected>訂底價（依 §46 密封核定底價）</option>
+          <option value="不訂底價／固定價格">不訂底價／固定價格（僅適用最有利標 §56）</option>
+        </select>
+      </div>
       <div class="field" id="wiz-eng-wrap"><label>附表二工程類別</label>
         <select id="wiz-eng-cat">
           <option value="一般公共工程">一般公共工程（球場／跑道／鋪面）</option>
           <option value="公有建築物">公有建築物（校舍／廁所整修）</option>
         </select>
+      </div>
+      <div class="field"><label>場地／3D 空間代碼（選填；施工中將自動鎖場）</label>
+        <input id="wiz-spatial" type="text" list="wiz-spatial-list" placeholder="例：FAC-TRACK、FAC-COURT、BLD-HALL">
+        <datalist id="wiz-spatial-list">
+          <option value="FAC-TRACK">FAC-TRACK（戶外運動場／跑道）</option>
+          <option value="FAC-COURT">FAC-COURT（風雨球場／籃球場）</option>
+          <option value="BLD-HALL">BLD-HALL（活動中心／禮堂／穿堂）</option>
+          <option value="BLD-KITCHEN">BLD-KITCHEN（中央廚房／食育教室）</option>
+          <option value="BLD-MAIN-RF">BLD-MAIN-RF（校舍屋頂防水／光電）</option>
+          <option value="BLD-RESTROOM">BLD-RESTROOM（校舍廁所整修）</option>
+          <option value="SP-TRACK">SP-TRACK（跑道／操場看板）</option>
+          <option value="SP-GYM">SP-GYM（風雨球場看板）</option>
+        </datalist>
       </div>
       <div class="field"><label id="wiz-anchor-lbl">招標準備起跑日</label><input id="wiz-start" type="date" value="${todayStr()}"></div>
       <div class="field"><label>開標日（選填）</label><input id="wiz-bid-open" type="date"></div>
@@ -1798,7 +1843,7 @@ function openProjectWizard(presetTemplateId = '', presetName = '', sourceMemoId 
     </div>
   `, `
     <button onclick="closeModal()">取消</button>
-    <button class="btn-primary" onclick="submitNewProject()">建立標案並展開流程</button>
+    <button id="wiz-submit-btn" class="btn-primary" onclick="submitNewProject()">建立標案並展開流程</button>
   `);
   if (presetTemplateId) onWizardTemplateChange();
   else refreshWizardProjectId();
@@ -1836,6 +1881,19 @@ async function submitNewProject() {
   const type = document.getElementById('wiz-type').value;
   const tier = document.getElementById('wiz-tier').value;
   const awardMethod = document.getElementById('wiz-award').value;
+  const pricingMode = document.getElementById('wiz-pricing')?.value || '訂底價';
+  const spatialCode = (document.getElementById('wiz-spatial')?.value || '').trim();
+  const useCommittee = document.getElementById('flg-comm').checked;
+
+  const mutex = (window.GA_V2 && typeof window.GA_V2.checkAwardMethodMutex === 'function')
+    ? window.GA_V2.checkAwardMethodMutex(awardMethod, pricingMode, useCommittee)
+    : (/評分及格最低標|JP09/i.test(awardMethod) && (/不訂底價|固定價格|固定金額|適用最有利標|JP06/i.test(pricingMode) || /適用最有利標|JP06|不訂底價|固定價格/i.test(awardMethod))
+      ? { conflict: true, message: '⛔ 決標方式互斥（採購法 §52-1-1 vs §56）：「評分及格最低標 (JP09)」依法必訂底價且審查不含價格，嚴禁同時選擇「不訂底價／固定價格」或「適用最有利標 (JP06)」。' }
+      : { conflict: false, message: '' });
+  if (mutex.conflict) {
+    return toast(mutex.message);
+  }
+
   const startDate = document.getElementById('wiz-start').value || todayStr();
   const bidOpenDate = document.getElementById('wiz-bid-open')?.value || '';
   const awardDate = document.getElementById('wiz-award-date')?.value || '';
@@ -1846,7 +1904,9 @@ async function submitNewProject() {
     has_grant: document.getElementById('flg-grant').checked,
     is_green: document.getElementById('flg-green').checked,
     is_priority: document.getElementById('flg-prio').checked,
-    use_committee: document.getElementById('flg-comm').checked,
+    use_committee: useCommittee,
+    pricing_mode: pricingMode,
+    spatial_code: spatialCode,
     bid_open_date: bidOpenDate,
     award_date: awardDate
   };
@@ -1857,7 +1917,7 @@ async function submitNewProject() {
   } else {
     const rawPid = (document.getElementById('wiz-pid')?.value || '').trim().toUpperCase();
     projectId = rawPid || nextProjectCaseId(fy, type);
-    if ((appData.tables.Projects || []).some(p => String(p.project_id || '').trim().toUpperCase() === projectId)) {
+    if ((appData.tables.Projects || []).some(p => !p.is_deleted && String(p.is_deleted).toLowerCase() !== 'true' && String(p.project_id || '').trim().toUpperCase() === projectId)) {
       return toast(`❌ 標案案號 ${projectId} 已存在，請修改案號`);
     }
   }
@@ -1866,6 +1926,7 @@ async function submitNewProject() {
     procurement_type: type, threshold_tier: tier, award_method: awardMethod,
     supervision_mode: type === '工程' ? '委外監造' : '不適用',
     engineering_category: engCat,
+    spatial_code: spatialCode,
     funding_source: document.getElementById('wiz-funding').value,
     grant_deadline: document.getElementById('wiz-grant-dl').value,
     flags_json: JSON.stringify(flags),
@@ -2343,9 +2404,17 @@ function exportBackupJSON() {
 // 8. 通用輔助函式
 // ============================================================================
 function getProjectTasks(projectId) {
-  return (appData.tables.Project_Tasks || [])
-    .filter(t => t.project_id === projectId)
-    .sort((a, b) => Number(a.stage_order) - Number(b.stage_order));
+  const byId = new Map();
+  (appData.tables.Project_Tasks || []).forEach(t => {
+    if (!t || t.is_deleted === true || String(t.is_deleted || '').toLowerCase() === 'true') return;
+    if (String(t.project_id) !== String(projectId)) return;
+    const key = t.task_id ? String(t.task_id) : `__no_${byId.size}`;
+    const prev = byId.get(key);
+    if (!prev || String(t.updated_at || '') >= String(prev.updated_at || '')) {
+      byId.set(key, t);
+    }
+  });
+  return Array.from(byId.values()).sort((a, b) => Number(a.stage_order) - Number(b.stage_order));
 }
 
 function calcProjectProgress(projectId) {
@@ -2445,35 +2514,40 @@ function shiftWeekend(ymd) {
 renderHeaderAndPortals();
 syncFromCloud(false);
 </script>
-<script src="./ga-core-registry.js?v=4"></script>
+<script src="./ga-core-registry.js?v=5"></script>
 <script src="./src/core/store.js?v=1"></script>
 <script src="./src/core/domain-kit.js?v=1"></script>
 <script src="./src/core/registry.js?v=1"></script>
-<script src="./src/engines/eng-module.js?v=4"></script>
-<script src="./ops-module.js?v=4"></script>
-<script src="./src/engines/utilities-report-pdf.js?v=1"></script>
-<script src="./src/shell/app-shell.js?v=2"></script>
-<script src="./src/engines/solar-v2.js?v=7"></script>
-<script src="./src/engines/solar-rent-terms.js?v=9"></script>
-<script src="./src/engines/maint-schedule-helper.js?v=4"></script>
-<script src="./project-timeline-presets.js?v=4"></script>
-<script src="./project-case-number.js?v=1"></script>
-<script src="./src/engines/gantt-timeline.js?v=2"></script>
+<script src="./src/engines/eng-module.js?v=5"></script>
+<script src="./ops-module.js?v=5"></script>
+<script src="./src/engines/utilities-report-pdf.js?v=2"></script>
+<script src="./ui-icons.js?v=2"></script>
+<script src="./src/shell/app-shell.js?v=4"></script>
+<script src="./src/engines/solar-v2.js?v=8"></script>
+<script src="./src/engines/solar-rent-terms.js?v=10"></script>
+<script src="./src/engines/maint-schedule-helper.js?v=5"></script>
+<script src="./project-timeline-presets.js?v=5"></script>
+<script src="./project-case-number.js?v=2"></script>
+<script src="./src/engines/gantt-timeline.js?v=3"></script>
 <script src="./data-dedupe.js?v=1"></script>
-<script src="./src/modules/projects-v2.js?v=4"></script>
-<script src="./src/modules/statutory-v2.js?v=1"></script>
-<script src="./src/modules/venues-v2.js?v=2"></script>
-<script src="./src/modules/assets-v2.js?v=1"></script>
-<script src="./ui-icons.js?v=1"></script>
+<script src="./src/modules/projects-v2.js?v=5"></script>
+<script src="./src/modules/statutory-v2.js?v=2"></script>
+<script src="./src/modules/venues-v2.js?v=3"></script>
+<script src="./src/modules/assets-v2.js?v=2"></script>
+<script src="./src/modules/handbook-v2.js?v=2"></script>
+<script src="./src/modules/handover-v2.js?v=1"></script>
 <script src="./src/shell/immersive-fx.js?v=2"></script>
-<script src="./src/shell/mobile-shell.js?v=1"></script>
+<script src="./src/shell/mobile-shell.js?v=2"></script>
 <script>
 (function(){
+  window.__gaBootRendered = true;
+  if (typeof renderCurrentView === 'function') renderCurrentView();
   const miss = [
     ['ga-core-registry.js', !!window.GA_CORE],
     ['src/core/store.js', !!(window.GA_V2 && window.GA_V2.store)],
     ['src/engines/eng-module.js', typeof calcEngineeringSummary === 'function'],
     ['ops-module.js', typeof renderUtilitiesViewHTML === 'function'],
+    ['src/engines/utilities-report-pdf.js', !!(window.GA_UTIL_REPORT && typeof window.GA_UTIL_REPORT.renderCarbonTabHTML === 'function')],
     ['src/shell/app-shell.js (ux)', typeof describeDueRuleHuman === 'function'],
     ['src/engines/solar-v2.js', typeof calcSolarBillV2 === 'function'],
     ['src/shell/app-shell.js (reliability)', typeof retrySyncQueue === 'function'],
@@ -2481,6 +2555,8 @@ syncFromCloud(false);
     ['src/modules/statutory-v2.js', typeof window.calcStatutoryProcurementStats === 'function'],
     ['src/modules/venues-v2.js', typeof window.checkVenueTimeConflict === 'function'],
     ['src/modules/assets-v2.js', typeof window.openDocCopilotModal === 'function'],
+    ['src/modules/handbook-v2.js', !!(window.GA_V2 && window.GA_V2.handbook)],
+    ['src/modules/handover-v2.js', !!(window.GA_V2 && window.GA_V2.handover)],
     ['src/shell/immersive-fx.js', !!(window.GA_V2 && window.GA_V2.fx)],
     ['src/shell/mobile-shell.js', !!(window.GA_V2 && window.GA_V2.mobile)],
     ['src/shell/app-shell.js (split-pane)', typeof window.openBatchRenewalModal === 'function']

@@ -846,6 +846,7 @@ function renderUtilitiesViewHTML() {
       <div style="display:flex;gap:6px;flex-wrap:wrap">
         <button class="btn-sm" onclick="openUtilityMeterModal()">＋ 新增水電錶</button>
         <button class="btn-sm btn-primary" onclick="openUtilityBillModal('')">＋ 登錄本期水電帳單</button>
+        <button class="btn-sm" onclick="openSyncExternalElecModal()">🔄 連結／同步原電費表</button>
         <button class="btn-sm" onclick="printUtilitiesPDF()">🖨️ 輸出水電報表 PDF</button>
       </div>
     </div>
@@ -873,7 +874,7 @@ function renderUtilitiesViewHTML() {
                 ${g.budget > 0 ? `（預估${g.budget - g.projected >= 0 ? '結餘 ' + fmtMoney(g.budget - g.projected) : '短缺 ' + fmtMoney(g.projected - g.budget)}）` : ''}
               </div>
               <div class="mini-bar-wrap"><div class="mini-bar" style="width:${Math.min(100, g.projPct)}%;background:${barCol}"></div></div>
-              <div class="item-meta" style="margin-top:4px;font-size:11px">📐 ${esc(g.modeLabel)}</div>
+              <div class="item-meta" style="margin-top:4px;font-size:12.5px">📐 ${esc(g.modeLabel)}</div>
             </div>
           `;
         }).join('')}</div>` : `<div class="empty-state">尚未建立水電錶主檔，無法統計預算。<br><button class="btn-sm btn-primary" style="margin-top:8px" onclick="seedDefaultSchoolMeters()">⚡ 一鍵建立校園常用 4 顆水電錶範本</button></div>`}
@@ -1038,11 +1039,11 @@ function buildUtilitiesMonthlySVG(adYear, allBills, meterIdSet) {
   const yOf = v => padT + chartH - (v / maxV) * chartH;
   const slotW = chartW / 12;
 
-  let svg = `<text x="8" y="14" font-size="11.5" font-weight="700" fill="#334155">1～12月${opsUtilChartMetric==='amount'?'費用（元）':'用量（度）'}對照（淺灰：${adYear-1912}年 ｜ 深藍：${adYear-1911}年 ｜ 紅：含異常紅燈）</text>`;
+  let svg = `<text x="8" y="14" font-size="13.5" font-weight="700" fill="#334155">1～12月${opsUtilChartMetric==='amount'?'費用（元）':'用量（度）'}對照（淺灰：${adYear-1912}年 ｜ 深藍：${adYear-1911}年 ｜ 紅：含異常紅燈）</text>`;
   [0, 0.5, 1].forEach(r => {
     const v = Math.round(maxV * r), y = yOf(v);
     svg += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#e2e8f0"/>`;
-    svg += `<text x="${padL - 6}" y="${y + 3}" font-size="9.5" fill="#64748b" text-anchor="end">${v.toLocaleString('zh-TW')}</text>`;
+    svg += `<text x="${padL - 6}" y="${y + 3}" font-size="12" fill="#64748b" text-anchor="end">${v.toLocaleString('zh-TW')}</text>`;
   });
 
   for (let i = 0; i < 12; i++) {
@@ -1057,7 +1058,7 @@ function buildUtilitiesMonthlySVG(adYear, allBills, meterIdSet) {
       const col = redM[i] ? '#dc2626' : '#2563eb';
       svg += `<rect x="${cx + 1.5}" y="${cy}" width="${bw}" height="${padT + chartH - cy}" rx="2" fill="${col}"><title>今年${i+1}月：${curM[i].toLocaleString('zh-TW')}</title></rect>`;
     }
-    svg += `<text x="${cx}" y="${H - 10}" font-size="10.5" fill="#475569" text-anchor="middle">${i + 1}月</text>`;
+    svg += `<text x="${cx}" y="${H - 10}" font-size="12.5" fill="#475569" text-anchor="middle">${i + 1}月</text>`;
   }
   return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;font-family:'Microsoft JhengHei',sans-serif">${svg}</svg>`;
 }
@@ -1359,22 +1360,6 @@ function renderOpsDashStripHTML() {
   `;
 }
 
-// 掛載起始戰情室摘要條
-const _prevRenderDashboardHTML = renderDashboardHTML;
-renderDashboardHTML = function() {
-  const html = _prevRenderDashboardHTML();
-  return html.replace('<div class="dash-grid">', renderOpsDashStripHTML() + '<div class="dash-grid">');
-};
-
-// 掛載主視圖路由
-const _prevRenderCurrentView = renderCurrentView;
-renderCurrentView = function() {
-  const el = document.getElementById('main-view');
-  if (currentTab === 'solar') { el.innerHTML = renderSolarViewHTML(); return; }
-  if (currentTab === 'utilities') { el.innerHTML = renderUtilitiesViewHTML(); return; }
-  _prevRenderCurrentView();
-};
-
 // 升級跨模組紅黃燈預警雷達（取代第一期佔位提醒，納入完整第二期預警與點擊直達）
 const _prevBuildAllAlertsPhase2 = buildAllAlerts;
 buildAllAlerts = function() {
@@ -1466,20 +1451,9 @@ buildAllAlerts = function() {
   return alerts;
 };
 
-// 載入完畢後立即重繪畫面啟用第二期模組
-renderCurrentView();
 // ----------------------------------------------------------------------------
 // 6. 外部《年度電費整理》Google 試算表一鍵連結同步介面
 // ----------------------------------------------------------------------------
-const _baseRenderUtilitiesViewHTML = renderUtilitiesViewHTML;
-renderUtilitiesViewHTML = function() {
-  const html = _baseRenderUtilitiesViewHTML();
-  return html.replace(
-    '<button class="btn-sm" onclick="printUtilitiesPDF()">🖨️ 輸出水電報表 PDF</button>',
-    '<button class="btn-sm" onclick="openSyncExternalElecModal()">🔄 連結／同步原電費表</button><button class="btn-sm" onclick="printUtilitiesPDF()">🖨️ 輸出水電報表 PDF</button>'
-  );
-};
-
 function openSyncExternalElecModal() {
   openModal('🔄 連結並同步《年度電費整理》Google 試算表', `
     <div class="gate-banner green" style="margin-bottom:12px">
@@ -1512,5 +1486,3 @@ async function runSyncExternalElec() {
     toast(`✅ 已同步《${res.sheetName}》共 ${res.syncedCount} 期（最新 ${res.latestYm}，契約 ${res.latestCap}kW）`);
   }
 }
-
-renderCurrentView();
