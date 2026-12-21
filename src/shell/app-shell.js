@@ -46,8 +46,8 @@
 
       /* 一屏自適配免捲動（寬度 >= 1024px 且高度 >= 600px 桌機與筆電自動填滿視窗） */
       @media (min-width: 1024px) and (min-height: 600px) {
-        html.dash-lock, body.dash-lock { height: 100%; overflow: hidden; }
-        body.dash-lock #app-shell {
+        html.dash-lock:not(.nordic-one-screen), body.dash-lock:not(.nordic-one-screen) { height: 100%; overflow: hidden; }
+        body.dash-lock:not(.nordic-one-screen) #app-shell {
           display: flex; flex-direction: column;
           height: 100vh; height: 100dvh; overflow: hidden;
         }
@@ -6799,6 +6799,8 @@ if (window.GA_CORE && typeof window.GA_CORE.onAfterRender === 'function') {
           overflow: hidden;
         }
         body.nordic-one-screen #app-shell {
+          display: grid;
+          grid-template-columns: var(--sidebar-w, 246px) minmax(0, 1fr);
           height: 100dvh;
           max-height: 100dvh;
           overflow: hidden;
@@ -7586,7 +7588,6 @@ if (window.GA_CORE && typeof window.GA_CORE.onAfterRender === 'function') {
       html:not([data-theme="dark"]):not([data-theme="civic"]) #nordic-sidebar {
         background: #F4EDE2;
         border-right: 1px solid var(--border-strong);
-        width: 224px;
       }
       html:not([data-theme="dark"]):not([data-theme="civic"]) #nordic-main-col > .topbar {
         background: var(--bg-topbar);
