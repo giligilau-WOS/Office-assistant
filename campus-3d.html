@@ -396,7 +396,7 @@
                 <span class="text-slate-300">月份（太陽赤緯與仰角模擬）</span>
                 <span id="sun-month-label" class="font-mono text-amber-300 font-semibold">11月（21日）</span>
               </div>
-              <input id="sun-month-slider" type="range" min="1" max="12" step="1" value="11" class="w-full accent-amber-400 cursor-pointer" />
+              <input id="sun-month-slider" type="range" min="1" max="12" step="1" value="12" class="w-full accent-amber-400 cursor-pointer" />
               <div class="grid grid-cols-4 gap-1 mt-1.5 text-xs">
                 <button type="button" class="sun-term-btn py-1 rounded-lg bg-slate-800/90 hover:bg-amber-600/80 text-slate-200 font-medium transition" data-month="3" data-hour="12">🌱 3月春分</button>
                 <button type="button" class="sun-term-btn py-1 rounded-lg bg-slate-800/90 hover:bg-amber-600/80 text-amber-200 font-medium transition" data-month="6" data-hour="12">☀️ 6月夏至</button>
@@ -907,8 +907,8 @@
         containers: { cx: 28.35, cz: 82.15 },
         // 戶外紫藍籃球場（空拍精測：球場白線 x=49.5..72.0, z=74.2..89.4，中線 x=61.3，中心 z=81.8）
         courtOpen: { cx: 60.3, cz: 81.8, w: 24.4, d: 16.4, playCx: 61.3, x0: 49.5, x1: 72.0, z0: 74.2, z1: 89.4 },
-        // 風雨球場（空拍精測：屋頂 x=72.1..100.3, z=70.7..91.5；地面鋪面與西鄰紫藍籃球場完全一致）
-        courtCovered: { cx: 86.2, cz: 81.1, w: 28.4, d: 21.0 },
+        // 風雨球場（實測官方量體：鋼骨結構長 25.25m × 寬 18.25m × 高 9.0m，外加屋簷出挑覆蓋 x≈72.4..100.0, z≈70.8..91.4）
+        courtCovered: { cx: 86.2, cz: 81.1, w: 27.65, d: 20.65, structW: 25.25, structD: 18.25, height: 9.0, eaveY: 7.45 },
         // 梅花形五瓣噴水池與圓形廣場（空拍精測中心 75.0, 46.1，圓形廣場半徑 8.0m）
         pond: { cx: 75.0, cz: 46.1, plazaR: 8.0, waterR: 3.0 },
         entryPlaza: { x0: 81.0, x1: 125.2, z0: 38.2, z1: 54.0 },
@@ -1026,16 +1026,19 @@
 
       const sunLight = new THREE.DirectionalLight(0xfff7e6, 1.55);
       sunLight.castShadow = true;
-      sunLight.shadow.mapSize.width = 2048;
-      sunLight.shadow.mapSize.height = 2048;
+      sunLight.shadow.mapSize.width = 4096;
+      sunLight.shadow.mapSize.height = 4096;
       sunLight.shadow.camera.near = 10;
-      sunLight.shadow.camera.far = 300;
+      sunLight.shadow.camera.far = 340;
       const dShadow = 115;
       sunLight.shadow.camera.left = -dShadow;
       sunLight.shadow.camera.right = dShadow;
       sunLight.shadow.camera.top = dShadow;
       sunLight.shadow.camera.bottom = -dShadow;
-      sunLight.shadow.bias = -0.0004;
+      sunLight.shadow.bias = -0.00025;
+      sunLight.shadow.normalBias = 0.04;
+      sunLight.target.position.set(gx(25), 0, gz(38));
+      scene.add(sunLight.target);
       scene.add(sunLight);
 
       const fillLight = new THREE.DirectionalLight(0xc7e0ff, 0.35);
@@ -1339,6 +1342,35 @@
         return tex;
       }
 
+      function makeSolarPanelTexture() {
+        const c = document.createElement('canvas');
+        c.width = 256; c.height = 160;
+        const ctx = c.getContext('2d');
+        const g = ctx.createLinearGradient(0, 0, 256, 160);
+        g.addColorStop(0, '#1e3562');
+        g.addColorStop(0.5, '#192d54');
+        g.addColorStop(1, '#142446');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, 256, 160);
+        // 電池片格線（細銀灰）
+        ctx.strokeStyle = 'rgba(203, 213, 225, 0.38)';
+        ctx.lineWidth = 1.5;
+        for (let x = 32; x < 256; x += 32) {
+          ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 160); ctx.stroke();
+        }
+        for (let y = 32; y < 160; y += 32) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(256, y); ctx.stroke();
+        }
+        // 外框銀白色鋁框
+        ctx.strokeStyle = 'rgba(226, 232, 240, 0.85)';
+        ctx.lineWidth = 6;
+        ctx.strokeRect(3, 3, 250, 154);
+        const tex = new THREE.CanvasTexture(c);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.wrapS = THREE.RepeatWrapping; tex.wrapT = THREE.RepeatWrapping;
+        return tex;
+      }
+
       // =========================================================================
       // 4. SHARED ARCHITECTURAL MATERIALS & X-RAY SUPPORT
       // =========================================================================
@@ -1351,7 +1383,10 @@
           transparent: opts.transparent ?? false,
           opacity: opts.opacity ?? 1.0,
           side: opts.side ?? THREE.FrontSide,
-          map: opts.map ?? null
+          map: opts.map ?? null,
+          polygonOffset: opts.polygonOffset ?? false,
+          polygonOffsetFactor: opts.polygonOffsetFactor ?? 0,
+          polygonOffsetUnits: opts.polygonOffsetUnits ?? 0
         });
         if (opts.xrayable) xrayMaterials.push(m);
         return m;
@@ -1372,7 +1407,7 @@
         steelDark: makeMat(0x3a4350, { roughness: 0.42, metalness: 0.65 }),
         steelSilver: makeMat(0xc9ced3, { roughness: 0.35, metalness: 0.25 }),
         roofSheet: makeMat(0x6c7782, { roughness: 0.52, metalness: 0.45 }),
-        solarPanel: makeMat(0x162544, { roughness: 0.28, metalness: 0.62 }),
+        solarPanel: makeMat(0xffffff, { map: makeSolarPanelTexture(), roughness: 0.24, metalness: 0.55 }),
         mosaicStrip: makeMat(0x38bdf8, { roughness: 0.5 }),
         breezewayCenter: makeMat(0xffffff, { map: makeBreezewayMosaicTexture(), roughness: 0.65 }),
         woodDoor: makeMat(0x9a6d45, { roughness: 0.68 }),
@@ -4262,7 +4297,7 @@
           { floor: 'GF', building: 'site', name: '司令台', shortName: '司令台', x: SITE.stage.cx, z: SITE.stage.cz, w: SITE.stage.w, d: SITE.stage.d, y: 0.6, area: 40, meta: '78.7 建置（21 年以上）', desc: '操場南側司令台。' },
           { floor: 'GF', building: 'site', name: '17-2 公用儲藏室', shortName: '17-2 公用儲藏室', x: SITE.storage172.cx, z: SITE.storage172.cz, w: SITE.storage172.w, d: SITE.storage172.d, y: 0.2, area: 120, meta: '83.12 建置（21 年以上）', desc: '司令台南側紅色屋頂舊建物（配置圖標 1R），臨南側巷道側門。' },
           { floor: 'GF', building: 'site', name: '籃球場', shortName: '籃球場', x: SITE.courtOpen.cx, z: SITE.courtOpen.cz, w: SITE.courtOpen.w, d: SITE.courtOpen.d, y: 0.1, area: 416, meta: '103.4 建置・保固 10 年', desc: '校地南側室外籃球場（紫色球場面）。' },
-          { floor: 'GF', building: 'site', name: '風雨球場', shortName: '風雨球場', x: SITE.courtCovered.cx, z: SITE.courtCovered.cz, w: SITE.courtCovered.w, d: SITE.courtCovered.d, y: 0.1, area: 416, meta: '103.4 建置・保固 10 年', desc: '有頂蓋風雨球場，屋頂設太陽能板（依衛星圖）。' },
+          { floor: 'GF', building: 'site', name: '風雨球場', shortName: '風雨球場', x: SITE.courtCovered.cx, z: SITE.courtCovered.cz, w: SITE.courtCovered.w, d: SITE.courtCovered.d, y: 0.1, area: 461, meta: '103.4 建置・25.25×18.25×9m 鋼骨結構', desc: '拱形浪板鋼骨風雨球場（長 25.25m × 寬 18.25m × 高 9.0m），屋頂設置太陽光電陣列，下方為紫藍色壓克力籃球場。' },
           { floor: 'GF', building: 'site', name: '噴水池・中央廣場', shortName: '噴水池', x: SITE.pond.cx, z: SITE.pond.cz, w: 8, d: 8, y: 0.3, area: 380, meta: '', desc: '穿堂東南側圓形廣場與水池，連接東側大門。' },
           { floor: 'GF', building: 'site', name: '14-1 警衛室', shortName: '14-1 警衛室', x: 117.8, z: 36.0, w: 5, d: 4.5, y: 0.2, area: 25, meta: '103.4 建置・112.01 二期太陽能 17.76 KW', desc: '東側大門（校門大道）北側警衛室，東面具薄荷綠／清水灰鋸齒造型雕塑牆與圓形浮雕，與備勤室、體育器材室、檔案室同一棟，屋頂設第二期雙斜（8.53°）太陽能光電棚架（48 片 / 17.76 KW，依 A-1(4)/A-2(3)）。' },
           { floor: 'GF', building: 'site', name: '22-1 備勤室', shortName: '22-1 備勤室', x: 117.8, z: 32.5, w: 5, d: 3.5, y: 0.2, area: 25, meta: '103.4 建置・保固 10 年', desc: '警衛室旁備勤室。' },
@@ -4308,6 +4343,11 @@
         MAT.trackRed, MAT.lawnInfield, MAT.sitePlazaPave, MAT.concreteApron,
         MAT.asphalt, MAT.courtPurple, MAT.courtBlue
       ];
+      sitePavingMaterials.forEach((m, idx) => {
+        m.polygonOffset = true;
+        m.polygonOffsetFactor = -1 - (idx % 2) * 0.25;
+        m.polygonOffsetUnits = -1;
+      });
       function syncSatelliteBlend() {
         const show = Boolean(state.showSat);
         const op = show ? (state.satOpacity ?? 0.90) : 0;
@@ -4778,12 +4818,12 @@
           if (SP.x0 < xWestJoin) {
             campusSiteGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([
               new THREE.Vector3(gx(SP.x0), 0.062, gz(lz)),
-              new THREE.Vector3(gx(T.cx - T.straightHalf), 0.062, gz(lz))
+              new THREE.Vector3(gx(xWestJoin), 0.062, gz(lz))
             ]), laneMat));
           }
           if (SP.x1 > xEastJoin) {
             campusSiteGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([
-              new THREE.Vector3(gx(T.cx + T.straightHalf), 0.062, gz(lz)),
+              new THREE.Vector3(gx(xEastJoin), 0.062, gz(lz)),
               new THREE.Vector3(gx(SP.x1), 0.062, gz(lz))
             ]), laneMat));
           }
@@ -4914,40 +4954,147 @@
           addCL([[bx1, pcz - 6.2], [bx1 - 1.3, pcz - 6.2]]);
           addCL([[bx1, pcz + 6.2], [bx1 - 1.3, pcz + 6.2]]);
           addArc(bx1 - 1.3, pcz, 6.2, Math.PI / 2, Math.PI * 1.5, 28);
-          // 東西兩座籃球架
+          // 東西兩座籃球架（含藍色防撞柱套、延伸懸臂、玻璃框籃板、橘色籃框與白色籃網）
+          const hoopBlueMat = makeMat(0x1f4b99, { roughness: 0.55, metalness: 0.15 });
+          const rimOrangeMat = makeMat(0xea580c, { roughness: 0.35, metalness: 0.5 });
+          const netWhiteMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc, wireframe: true, transparent: true, opacity: 0.8 });
           [[bx0 - 0.5, 1], [bx1 + eastPad, -1]].forEach(([hx, dir]) => {
-            addBox(campusSiteGroup, 0.16, 3.2, 0.16, gx(hx), 1.6, gz(pcz), MAT.steelDark, false);
-            addBox(campusSiteGroup, 1.2, 0.12, 0.12, gx(hx + dir * 0.6), 3.15, gz(pcz), MAT.steelDark, false);
-            addBox(campusSiteGroup, 0.08, 1.05, 1.8, gx(hx + dir * 1.2), 3.25, gz(pcz), MAT.ckWhite, false);
+            addBox(campusSiteGroup, 0.36, 1.35, 0.36, gx(hx), 0.675, gz(pcz), hoopBlueMat, false);
+            addBox(campusSiteGroup, 0.16, 3.25, 0.16, gx(hx), 1.625, gz(pcz), hoopBlueMat, false);
+            addBox(campusSiteGroup, 1.25, 0.12, 0.12, gx(hx + dir * 0.62), 3.18, gz(pcz), hoopBlueMat, false);
+            // 籃板與瞄準方框
+            const boardX = gx(hx + dir * 1.22);
+            addBox(campusSiteGroup, 0.06, 1.05, 1.80, boardX, 3.28, gz(pcz), MAT.ckWhite, false);
+            addBox(campusSiteGroup, 0.075, 0.45, 0.59, boardX + dir * 0.005, 3.14, gz(pcz), rimOrangeMat, false);
+            addBox(campusSiteGroup, 0.08, 0.37, 0.51, boardX + dir * 0.008, 3.14, gz(pcz), MAT.ckWhite, false);
+            // 籃框（Torus）與籃網（錐形線框）
+            const rimX = gx(hx + dir * 1.48);
+            const rimMesh = new THREE.Mesh(new THREE.TorusGeometry(0.23, 0.022, 8, 20), rimOrangeMat);
+            rimMesh.rotation.x = Math.PI / 2;
+            rimMesh.position.set(rimX, 3.05, gz(pcz));
+            campusSiteGroup.add(rimMesh);
+            const netMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.13, 0.42, 10, 2, true), netWhiteMat);
+            netMesh.position.set(rimX, 2.83, gz(pcz));
+            campusSiteGroup.add(netMesh);
           });
         };
 
-        // 1) 戶外紫藍籃球場（與衛星底圖柔和融合）
+        // 1) 戶外紫藍籃球場（改為不透明禁區與 polygonOffset，避免衛星圖與陰影透射重疊）
         addBox(campusSiteGroup, CO.w, 0.06, CO.d, gx(CO.cx), 0.03, gz(CO.cz), MAT.courtPurple, false, true);
         {
-          const openKeyMat = makeMat(0x88996e, { roughness: 0.9, transparent: true, opacity: 0.55 });
-          sitePavingMaterials.push(openKeyMat);
-          addBasketballMarkings(CO.x0, CO.x1, CO.z0, CO.z1, CO.playCx, CO.cz, 5.7, 0.068, openKeyMat, 0.088, 0.12);
+          const openKeyMat = makeMat(0x88996e, { roughness: 0.84, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+          addBasketballMarkings(CO.x0, CO.x1, CO.z0, CO.z1, CO.playCx, CO.cz, 5.7, 0.068, openKeyMat, 0.092, 0.12);
         }
 
-        // 2) 風雨球場（完全不透明之實地紫藍色籃球場鋪面＋水泥周邊收邊，避免衛星屋頂影像透射至球場地面！）
+        // 2) 風雨球場（實測官方量體：鋼骨結構長 25.25m × 寬 18.25m × 高 9.0m；微弧形拱頂浪板＋棗紅 H 型鋼柱＋藍色防撞柱套）
         {
-          const ccBorderMat = makeMat(0xb9b6ae, { roughness: 0.88 });
-          const ccPurpleMat = makeMat(0x636c99, { roughness: 0.78 });
-          const ccKeyMat = makeMat(0x88996e, { roughness: 0.84 });
-          // 水泥外框地坪完全覆蓋風雨球場棚頂投影範圍
+          const structW = CC.structW || 25.25;
+          const structD = CC.structD || 18.25;
+          const ridgeY = CC.height || 9.0;
+          const eaveY = CC.eaveY || 7.45;
+          const ccBorderMat = makeMat(0xb9b6ae, { roughness: 0.88, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 });
+          const ccBlueCourtMat = makeMat(0x526fa8, { roughness: 0.78, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+          const ccKeyMat = makeMat(0x88996e, { roughness: 0.84, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
+          const maroonSteelMat = makeMat(0x4e2636, { roughness: 0.42, metalness: 0.52 }); // 實景棗紅暗紫鋼骨立柱
+          const padBlueMat = makeMat(0x213b82, { roughness: 0.65, metalness: 0.05 });     // 實景柱腳藍色防撞護套
+          const archRoofMat = makeMat(0xdfe3d2, { roughness: 0.56, metalness: 0.25 });    // 實景米白微綠浪板屋頂
+          const fasciaMat = makeMat(0xcfd4c4, { roughness: 0.52, metalness: 0.22 });
+
+          // 水泥外框地坪覆蓋風雨球場投影範圍
           addBox(campusSiteGroup, CC.w, 0.07, CC.d, gx(CC.cx), 0.035, gz(CC.cz), ccBorderMat, false, true);
-          // 紫藍色壓克力籃球場地坪（與西鄰戶外籃球場同色系、同規格）
-          addBox(campusSiteGroup, 24.8, 0.03, 17.0, gx(CC.cx), 0.075, gz(CC.cz), ccPurpleMat, false, true);
-          addBasketballMarkings(CC.cx - 11.25, CC.cx + 11.25, CC.cz - 7.6, CC.cz + 7.6, CC.cx, CC.cz, 5.5, 0.095, ccKeyMat, 0.112);
-        }
-        // 風雨球場鋼構立柱、白色屋頂與 6 排太陽能光電板
-        [CC.cx - CC.w / 2 + 1.0, CC.cx, CC.cx + CC.w / 2 - 1.0].forEach((cx) => {
-          [CC.cz - CC.d / 2 + 0.8, CC.cz + CC.d / 2 - 0.8].forEach((cz) => addBox(campusSiteGroup, 0.45, 8.5, 0.45, gx(cx), 4.25, gz(cz), MAT.steelDark));
-        });
-        addBox(campusSiteGroup, CC.w, 0.45, CC.d, gx(CC.cx), 8.6, gz(CC.cz), MAT.ckWhite);
-        for (let r = 0; r < 6; r++) {
-          addBox(campusSiteGroup, CC.w - 3.6, 0.08, 2.1, gx(CC.cx), 8.9, gz(CC.cz - CC.d / 2 + 2.4 + r * 3.15), MAT.solarPanel, false);
+          // 25.25m × 18.25m 藍紫色壓克力籃球場地坪（對齊實測結構與照片色調）
+          addBox(campusSiteGroup, structW, 0.03, structD, gx(CC.cx), 0.075, gz(CC.cz), ccBlueCourtMat, false, true);
+          addBasketballMarkings(CC.cx - 11.25, CC.cx + 11.25, CC.cz - 7.6, CC.cz + 7.6, CC.cx, CC.cz, 5.5, 0.095, ccKeyMat, 0.115);
+
+          // 拋物線拱高函式（屋頂南北向跨距 CC.d，屋脊位於中心 z=0 達最高 9.0m，南北簷口為 7.45m）
+          const halfD = CC.d / 2;
+          const archY = (lz) => {
+            const u = Math.max(-1, Math.min(1, lz / halfD));
+            return ridgeY - (ridgeY - eaveY) * (u * u);
+          };
+
+          // 南北兩側共 8 支棗紅色鋼骨立柱（每側 4 柱，等距分佈於 25.25m 跨距）＋ 藍色柱腳防撞護套
+          const colXs = [0, 1, 2, 3].map((i) => CC.cx - structW / 2 + 0.5 + i * ((structW - 1.0) / 3));
+          const colZs = [CC.cz - structD / 2 + 0.35, CC.cz + structD / 2 - 0.35];
+          const colTopY = archY(structD / 2 - 0.35) - 0.15;
+          colXs.forEach((cx) => {
+            colZs.forEach((cz) => {
+              addBox(campusSiteGroup, 0.42, colTopY, 0.42, gx(cx), colTopY / 2, gz(cz), maroonSteelMat);
+              addBox(campusSiteGroup, 0.92, 1.35, 0.92, gx(cx), 0.675, gz(cz), padBlueMat);
+            });
+          });
+
+          // 南北縱向主簷梁（連接 4 支立柱）
+          colZs.forEach((cz) => {
+            addBox(campusSiteGroup, structW, 0.34, 0.28, gx(CC.cx), colTopY - 0.1, gz(cz), maroonSteelMat);
+          });
+
+          // 4 道南北向拱形鋼構主桁架梁（與屋頂曲線貼合，消除平板浮空感；內縮避免穿出簷口收邊）
+          const trussSegs = 12;
+          const trussHalfD = halfD - 0.18;
+          colXs.forEach((cx) => {
+            for (let s = 0; s < trussSegs; s++) {
+              const z0 = -trussHalfD + (trussHalfD * 2 * s) / trussSegs;
+              const z1 = -trussHalfD + (trussHalfD * 2 * (s + 1)) / trussSegs;
+              const y0 = archY(z0) - 0.24;
+              const y1 = archY(z1) - 0.24;
+              const segLen = Math.hypot(z1 - z0, y1 - y0);
+              const pitch = -Math.atan2(y1 - y0, z1 - z0);
+              const beam = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.24, segLen + 0.06), maroonSteelMat);
+              beam.position.set(gx(cx), (y0 + y1) / 2, gz(CC.cz + (z0 + z1) / 2));
+              beam.rotation.x = pitch;
+              beam.castShadow = true;
+              campusSiteGroup.add(beam);
+            }
+          });
+
+          // 5 道東西向鋼構檁條（支撐拱形浪板）
+          [-0.72, -0.36, 0, 0.36, 0.72].forEach((f) => {
+            const lz = f * halfD;
+            addBox(campusSiteGroup, CC.w - 0.4, 0.14, 0.14, gx(CC.cx), archY(lz) - 0.16, gz(CC.cz + lz), MAT.steelDark, false);
+          });
+
+          // 微弧形拱頂浪板屋頂（ExtrudeGeometry，真實反映實景拱形輪廓與厚度）
+          const archShape = new THREE.Shape();
+          const thick = 0.24;
+          const arcPts = 24;
+          for (let i = 0; i <= arcPts; i++) {
+            const lz = -halfD + (CC.d * i) / arcPts;
+            const y = archY(lz);
+            if (i === 0) archShape.moveTo(lz, y);
+            else archShape.lineTo(lz, y);
+          }
+          for (let i = arcPts; i >= 0; i--) {
+            const lz = -halfD + (CC.d * i) / arcPts;
+            archShape.lineTo(lz, archY(lz) - thick);
+          }
+          archShape.closePath();
+          const roofGeo = new THREE.ExtrudeGeometry(archShape, { depth: CC.w, bevelEnabled: false });
+          // Extrude 沿 +Z，旋轉 Y=-90° 後形狀 X(南北) 對應世界 Z，擠出 Z 對應世界 -X
+          roofGeo.rotateY(Math.PI / 2);
+          const roofMesh = new THREE.Mesh(roofGeo, archRoofMat);
+          roofMesh.position.set(gx(CC.cx - CC.w / 2), 0, gz(CC.cz));
+          roofMesh.castShadow = true;
+          roofMesh.receiveShadow = true;
+          campusSiteGroup.add(roofMesh);
+
+          // 南北側弧形簷口收邊條（淺米灰，外移 0.06m 完全遮蔽結構端點）
+          [-halfD - 0.06, halfD + 0.06].forEach((lz) => {
+            addBox(campusSiteGroup, CC.w + 0.1, 0.40, 0.12, gx(CC.cx), archY(Math.sign(lz) * halfD) - 0.15, gz(CC.cz + lz), fasciaMat, false);
+          });
+
+          // 屋頂 6 排太陽能光電板（依拱形屋面切線角度微傾服貼）
+          for (let r = 0; r < 6; r++) {
+            const lz = -halfD + 2.3 + r * ((CC.d - 4.6) / 5);
+            const yTop = archY(lz);
+            const slope = -2 * (ridgeY - eaveY) * lz / (halfD * halfD);
+            const pv = new THREE.Mesh(new THREE.BoxGeometry(CC.w - 3.2, 0.07, 2.05), MAT.solarPanel);
+            pv.position.set(gx(CC.cx), yTop + 0.08, gz(CC.cz + lz));
+            pv.rotation.x = -Math.atan(slope);
+            pv.castShadow = false;
+            pv.receiveShadow = true;
+            campusSiteGroup.add(pv);
+          }
         }
 
         // 中央圓形廣場＋五瓣梅花形噴水池＋大門連鎖磚廣場與穿堂弧形通道（依空拍圖精確對位於 75.0, 46.1！）
