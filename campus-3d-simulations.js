@@ -701,7 +701,7 @@ export function initCampusSimulations(ctx) {
     };
 
     const routes = [
-      // ① 西側樓梯 B（3F 南走廊 → 樓梯 B 梯井 X=7.05 → 1F 南走廊 → 南側階梯下至廣場 → 操場）
+      // ① 西側樓梯 B（3F 南走廊 → 樓梯 B 梯井 X=7.05 → 1F 南走廊 → 西南角實階梯 X=2.3 (Z=10.85→13.10) → 操場）
       [
         [gx(18), ELEV.F3 + 0.32, gz(9.4)],
         [gx(7.05), ELEV.F3 + 0.32, gz(9.4)],
@@ -709,21 +709,22 @@ export function initCampusSimulations(ctx) {
         [gx(7.05), ELEV.F2 + 0.32, gz(6.2)],
         [gx(7.05), ELEV.F1 + 0.32, gz(6.2)],
         [gx(7.05), ELEV.F1 + 0.32, gz(9.4)],
-        [gx(7.05), ELEV.F1 + 0.32, gz(11.3)],
-        [gx(7.05), 0.35, gz(14.6)],
-        [gx(7.05), 0.35, gz(26.5)],
-        [gx(8), 0.35, gz(38.0)]
+        [gx(2.3), ELEV.F1 + 0.32, gz(9.4)],
+        [gx(2.3), ELEV.F1 + 0.32, gz(10.85)],
+        [gx(2.3), 0.35, gz(13.2)],
+        [gx(2.3), 0.35, gz(26.0)],
+        [gx(5.5), 0.35, gz(38.5)]
       ],
-      // ② 1F 穿堂主出口（1F 南走廊 → 開放式穿堂 X=58.5 → 穿堂南側寬階梯 → 操場）
+      // ② 1F 穿堂主出口（1F 南走廊 → 開放式穿堂 X=58.5 → 穿堂南側 7 階寬階梯 (Z=13.30→16.20) → 操場）
       [
-        [gx(42), ELEV.F1 + 0.32, gz(9.4)],
+        [gx(34), ELEV.F1 + 0.32, gz(9.4)],
         [gx(58.5), ELEV.F1 + 0.32, gz(9.4)],
-        [gx(58.5), ELEV.F1 + 0.32, gz(11.3)],
-        [gx(58.5), 0.35, gz(14.6)],
-        [gx(44), 0.35, gz(24.5)],
+        [gx(58.5), ELEV.F1 + 0.32, gz(13.3)],
+        [gx(58.5), 0.35, gz(16.3)],
+        [gx(43), 0.35, gz(26.0)],
         [gx(18), 0.35, gz(41.0)]
       ],
-      // ③ 東側樓梯 A（3F 南走廊 → 樓梯 A 梯井 X=74.2 → 1F 北平台 → 1F 南走廊 → 穿堂東側階梯 → 操場，避開梯下發電機／泵浦室！）
+      // ③ 東側樓梯 A（3F 南走廊 → 樓梯 A 梯井 X=74.2 → 1F 北平台 → 1F 南走廊 → 穿堂東緣 7 階寬階梯 (Z=13.30→16.20) → 操場）
       [
         [gx(64), ELEV.F3 + 0.32, gz(9.4)],
         [gx(74.2), ELEV.F3 + 0.32, gz(9.4)],
@@ -732,18 +733,19 @@ export function initCampusSimulations(ctx) {
         [gx(74.2), ELEV.F1 + 0.32, gz(11.4)],
         [gx(74.2), ELEV.F1 + 0.32, gz(9.4)],
         [gx(62.2), ELEV.F1 + 0.32, gz(9.4)],
-        [gx(62.2), ELEV.F1 + 0.32, gz(11.3)],
-        [gx(62.2), 0.35, gz(14.6)],
-        [gx(49), 0.35, gz(27.5)],
+        [gx(62.2), ELEV.F1 + 0.32, gz(13.3)],
+        [gx(62.2), 0.35, gz(16.3)],
+        [gx(49), 0.35, gz(28.5)],
         [gx(21), 0.35, gz(45.5)]
       ],
-      // ④ 中央廚房／食育教室（由東側開放風雨走廊 X=-14.8 步出，不穿過黃色南牆 → 南側階梯 → 操場）
+      // ④ 中央廚房／食育教室（風雨走廊東行避開白色欄杆與喬木 → 東段連續 6 階階梯 X=-5.5 (Z=10.85→13.10) → 操場）
       [
         [gx(-14.8), ELEV.F1 + 0.32, gz(9.35)],
-        [gx(-14.8), ELEV.F1 + 0.32, gz(11.3)],
-        [gx(-14.8), 0.35, gz(14.6)],
-        [gx(-10), 0.35, gz(28.0)],
-        [gx(2), 0.35, gz(41.5)]
+        [gx(-5.5), ELEV.F1 + 0.32, gz(9.35)],
+        [gx(-5.5), ELEV.F1 + 0.32, gz(10.85)],
+        [gx(-5.5), 0.35, gz(13.2)],
+        [gx(-5.5), 0.35, gz(26.5)],
+        [gx(2.0), 0.35, gz(42.0)]
       ]
     ];
 
@@ -784,31 +786,79 @@ export function initCampusSimulations(ctx) {
     fallZone.position.set(gx(40), 0.08, gz(6.5));
     evacGroup.add(fallZone);
 
-    // 消防栓 / 滅火器 / AED / 緊急發電機與消防泵浦室標記 ＋ 18m 覆蓋半徑
+    // 建立浮動標籤精靈（確保從俯視／鳥瞰角度一眼辨識每項消防設備）
+    const makeSafetyBadgeSprite = (text, bgHex) => {
+      const c = document.createElement('canvas');
+      c.width = 280; c.height = 68;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.90)';
+      ctx.strokeStyle = bgHex;
+      ctx.lineWidth = 4;
+      const r = 16, w = 272, h = 60;
+      ctx.beginPath();
+      ctx.moveTo(4 + r, 4); ctx.lineTo(4 + w - r, 4); ctx.quadraticCurveTo(4 + w, 4, 4 + w, 4 + r);
+      ctx.lineTo(4 + w, 4 + h - r); ctx.quadraticCurveTo(4 + w, 4 + h, 4 + w - r, 4 + h);
+      ctx.lineTo(4 + r, 4 + h); ctx.quadraticCurveTo(4, 4 + h, 4, 4 + h - r);
+      ctx.lineTo(4, 4 + r); ctx.quadraticCurveTo(4, 4, 4 + r, 4);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#f8fafc';
+      ctx.font = 'bold 28px "Noto Sans TC", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, 140, 35);
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
+      sp.scale.set(9.2, 2.25, 1);
+      sp.renderOrder = 20;
+      return sp;
+    };
+
+    // 消防栓 / 滅火器 / AED / 消防泵浦室標記（依圖例色系 100% 對應，全部移至戶外可見處並加裝光柱＋標籤＋覆蓋圈）
     const safetyNodes = [
-      { x: 74.2, y: 2.2, z: 14.5, color: 0xdc2626, r: 22, label: '消防泵浦/發電機' },
-      { x: 53.5, y: 2.2, z: 7.5,  color: 0x0ea5e9, r: 20, label: '穿堂 AED' },
-      { x: 5.5,  y: 2.2, z: 9.5,  color: 0xef4444, r: 18, label: '西側消防栓' },
-      { x: 38.0, y: 2.2, z: 10.5, color: 0xef4444, r: 18, label: '中段消防栓' },
-      { x: -24,  y: 2.2, z: 7.0,  color: 0xf97316, r: 18, label: '中央廚房滅火器' },
-      { x: 86.0, y: 2.2, z: 78.0, color: 0xef4444, r: 20, label: '風雨球場滅火器' }
+      { x: 77.7, z: 18.2, color: 0xfacc15, hex: '#facc15', r: 22, label: '消防泵浦室' },
+      { x: 55.2, z: 13.8, color: 0x38bdf8, hex: '#38bdf8', r: 20, label: '穿堂 AED' },
+      { x: 4.5,  z: 14.0, color: 0xef4444, hex: '#ef4444', r: 18, label: '西側消防栓' },
+      { x: 38.0, z: 15.0, color: 0xef4444, hex: '#ef4444', r: 18, label: '中段消防栓' },
+      { x: -10.8, z: 14.0, color: 0xf97316, hex: '#f97316', r: 15, label: '廚房滅火器' },
+      { x: 86.0, z: 70.6, color: 0xf97316, hex: '#f97316', r: 15, label: '球場滅火器' }
     ];
     safetyNodes.forEach((n) => {
-      const beacon = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.55, 0.75, 3.2, 12),
+      const pole = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.42, 0.56, 4.8, 12),
         new THREE.MeshBasicMaterial({ color: n.color })
       );
-      beacon.position.set(gx(n.x), n.y, gz(n.z));
-      evacGroup.add(beacon);
+      pole.position.set(gx(n.x), 2.4, gz(n.z));
+      evacGroup.add(pole);
+
+      const cap = new THREE.Mesh(
+        new THREE.SphereGeometry(0.95, 14, 14),
+        new THREE.MeshBasicMaterial({ color: n.color })
+      );
+      cap.position.set(gx(n.x), 5.05, gz(n.z));
+      evacGroup.add(cap);
+
+      const badge = makeSafetyBadgeSprite(n.label, n.hex);
+      badge.position.set(gx(n.x), 7.2, gz(n.z));
+      evacGroup.add(badge);
 
       const disc = new THREE.Mesh(
-        new THREE.CircleGeometry(n.r, 36),
-        new THREE.MeshBasicMaterial({ color: n.color, transparent: true, opacity: 0.13, side: THREE.DoubleSide, depthWrite: false })
+        new THREE.CircleGeometry(n.r, 40),
+        new THREE.MeshBasicMaterial({ color: n.color, transparent: true, opacity: 0.16, side: THREE.DoubleSide, depthWrite: false })
       );
       disc.rotation.x = -Math.PI / 2;
-      disc.position.set(gx(n.x), 0.11, gz(n.z));
+      disc.position.set(gx(n.x), 0.22, gz(n.z));
       evacGroup.add(disc);
       evacCoverageDiscs.push(disc);
+
+      const ring = new THREE.Mesh(
+        new THREE.RingGeometry(n.r - 0.35, n.r, 48),
+        new THREE.MeshBasicMaterial({ color: n.color, transparent: true, opacity: 0.72, side: THREE.DoubleSide, depthWrite: false })
+      );
+      ring.rotation.x = -Math.PI / 2;
+      ring.position.set(gx(n.x), 0.24, gz(n.z));
+      evacGroup.add(ring);
+      evacCoverageDiscs.push(ring);
     });
   }
   buildEvacLayer();
