@@ -1830,6 +1830,10 @@
     });
 
     container.addEventListener('click', e => {
+      const gwBtn = e.target && e.target.closest ? e.target.closest('[data-gw-act]') : null;
+      if (gwBtn && window.GA_V2.gongwenParser && typeof window.GA_V2.gongwenParser.handleAction === 'function') {
+        if (window.GA_V2.gongwenParser.handleAction(gwBtn, container)) return;
+      }
       const btn = e.target && e.target.closest ? e.target.closest('[data-hb2-act]') : null;
       if (!btn) return;
       const act = btn.dataset.hb2Act;
@@ -2005,6 +2009,10 @@
       ? renderRadarTabHtml()
       : hbState.activeTab === 'templates'
       ? renderTemplatesTabHtml()
+      : hbState.activeTab === 'parser'
+      ? ((window.GA_V2.gongwenParser && typeof window.GA_V2.gongwenParser.renderHtml === 'function')
+          ? window.GA_V2.gongwenParser.renderHtml()
+          : '<div style="padding:20px;color:var(--text-muted)">尚未載入公文解析模組。</div>')
       : renderSopTabHtml();
 
     container.innerHTML = `
@@ -2022,11 +2030,16 @@
                     data-hb2-act="switch-subtab" data-tab="radar">📅 年度節奏雷達</button>
             <button type="button" class="hb2-tab-btn ${hbState.activeTab === 'templates' ? 'is-active' : ''}"
                     data-hb2-act="switch-subtab" data-tab="templates">📋 催辦與公文範本 (${tplCount})</button>
+            <button type="button" class="hb2-tab-btn ${hbState.activeTab === 'parser' ? 'is-active' : ''}"
+                    data-hb2-act="switch-subtab" data-tab="parser">📄 公文 PDF 解析</button>
           </nav>
         </div>
         ${bodyHtml}
       </div>
     `;
+    if (hbState.activeTab === 'parser' && window.GA_V2.gongwenParser && typeof window.GA_V2.gongwenParser.bindEvents === 'function') {
+      window.GA_V2.gongwenParser.bindEvents(container);
+    }
   }
 
   function openHandbookForProject(project) {
@@ -2063,13 +2076,18 @@
     analyzeImportDiff,
     openHandbookForProject,
     setSubTab(tab) {
-      hbState.activeTab = ['sop', 'radar', 'templates'].includes(tab) ? tab : 'sop';
+      hbState.activeTab = ['sop', 'radar', 'templates', 'parser'].includes(tab) ? tab : 'sop';
       if (hbState.lastContainer && hbState.lastContainer.isConnected) {
         renderHandbookView(hbState.lastContainer);
       }
     },
     setTab(tab) {
       this.setSubTab(tab);
+    },
+    refresh() {
+      if (hbState.lastContainer && hbState.lastContainer.isConnected) {
+        renderHandbookView(hbState.lastContainer);
+      }
     },
     getState() {
       return { ...hbState };
