@@ -51,6 +51,10 @@ assert.strictEqual(rules.monthly_rhythm.length, 12, 'ga-domain-rules.json monthl
 assert.strictEqual(rules.statutory_deadlines.length, 12, 'ga-domain-rules.json statutory_deadlines must have 12 entries');
 assert.strictEqual(rules.quick_templates.length, 6, 'ga-domain-rules.json quick_templates must have 6 entries');
 assert.strictEqual(rules.cross_module_rules.length, 6, 'ga-domain-rules.json cross_module_rules must have 6 entries');
+assert.strictEqual(rules.annual_recurring_tasks.length, 11, 'ga-domain-rules.json annual_recurring_tasks must have 11 entries');
+rules.annual_recurring_tasks.forEach(t => {
+  assert.ok(t.id && t.title && t.recurrence_type && t.due_rule && t.schedule, `annual task missing field: ${JSON.stringify(t)}`);
+});
 
 const handbook = readJsonNoBom('data/sop-handbook.json');
 assert.strictEqual(handbook.jp_modules.length, 21, 'sop-handbook.json jp_modules must have 21 entries');

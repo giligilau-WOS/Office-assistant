@@ -99,6 +99,7 @@
     selectedMonth: new Date().getMonth() + 1,
     deadlineSearch: '',
     deadlineCat: 'ALL',
+    annualTaskGroup: 'ALL',
     tplCategory: 'ALL',
     tplSearch: '',
     activeTplId: '',
@@ -1492,6 +1493,64 @@
             </div>
 
             <div class="hb2-section-box">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+                <h4 class="hb2-section-hd" style="margin:0">🔁 歷年固定招標與常態續約清單（${Array.isArray(rules.annual_recurring_tasks) ? rules.annual_recurring_tasks.length : 0} 項）</h4>
+                <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+                  <button type="button" class="hb2-filter-pill ${hbState.annualTaskGroup === 'ALL' ? 'is-active' : ''}"
+                          data-hb2-act="set-annual-group" data-group="ALL">全部</button>
+                  <button type="button" class="hb2-filter-pill ${hbState.annualTaskGroup === 'PROC' ? 'is-active' : ''}"
+                          data-hb2-act="set-annual-group" data-group="PROC">常年勞務招標</button>
+                  <button type="button" class="hb2-filter-pill ${hbState.annualTaskGroup === 'MAINT' ? 'is-active' : ''}"
+                          data-hb2-act="set-annual-group" data-group="MAINT">例行維護續約</button>
+                  <button type="button" class="hb2-btn is-primary" style="padding:4px 10px;font-size:12.5px"
+                          data-hb2-act="import-all-annual-tasks">⚡ 批次匯入缺漏至例行事務</button>
+                </div>
+              </div>
+              <table class="hb2-table">
+                <thead>
+                  <tr><th>類別</th><th>每年任務名稱</th><th>建議期程／基準日</th><th>採購與內控檢核重點</th><th>狀態</th></tr>
+                </thead>
+                <tbody>
+                  ${(() => {
+                    const allTasks = Array.isArray(rules.annual_recurring_tasks) ? rules.annual_recurring_tasks : [];
+                    const shownTasks = allTasks.filter(t => hbState.annualTaskGroup === 'ALL' || t.group === hbState.annualTaskGroup);
+                    const dataObj = (store && typeof store.getData === 'function' ? store.getData() : null) || (typeof appData !== 'undefined' ? appData : null);
+                    const existingRoutines = (dataObj && dataObj.tables && Array.isArray(dataObj.tables.Annual_Routines))
+                      ? dataObj.tables.Annual_Routines.filter(r => !r.is_deleted)
+                      : [];
+                    const existingTitles = new Set(existingRoutines.map(r => String(r.title || '').trim()));
+                    if (!shownTasks.length) {
+                      return '<tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:14px">尚無符合篩選條件的每年任務（請確認 ga-domain-rules.json 已載入）。</td></tr>';
+                    }
+                    return shownTasks.map(t => {
+                      const isExist = existingTitles.has(String(t.title || '').trim());
+                      const isThisMonth = Number(t.start_month) === Number(hbState.selectedMonth);
+                      return `
+                        <tr${isThisMonth ? ' style="background:rgba(217,119,6,0.08)"' : ''}>
+                          <td><span class="hb2-badge ${t.group === 'PROC' ? 'is-primary' : 'is-warn'}">${h(t.category)}</span></td>
+                          <td>
+                            <div style="font-weight:700;color:var(--text-primary)">${h(t.title)}${isThisMonth ? ' <span class="hb2-badge is-ok">本月啟動</span>' : ''}</div>
+                            <div style="font-size:12px;color:var(--text-muted);margin-top:2px">${h(t.recurrence_type)}・基準 ${h(t.due_rule)}（提前 ${Number(t.lead_days) || 30} 日提醒）</div>
+                          </td>
+                          <td style="font-size:12.5px;line-height:1.45">${h(t.schedule)}</td>
+                          <td style="font-size:12.5px;line-height:1.45">
+                            <div style="color:var(--text-primary);font-weight:600">${h(t.procurement)}</div>
+                            <div style="color:var(--text-secondary)">${h(t.note)}</div>
+                          </td>
+                          <td style="white-space:nowrap">
+                            ${isExist
+                              ? '<span class="hb2-badge is-ok">✓ 已納入</span>'
+                              : `<button type="button" class="hb2-btn" style="padding:3px 9px;font-size:12.5px" data-hb2-act="import-annual-task" data-task-id="${h(t.id)}">＋ 匯入</button>`}
+                          </td>
+                        </tr>
+                      `;
+                    }).join('');
+                  })()}
+                </tbody>
+              </table>
+            </div>
+
+            <div class="hb2-section-box">
               <h4 class="hb2-section-hd">🔗 全站跨模組防呆連動規則（${crossRules.length} 條）</h4>
               <div class="hb2-jp-grid">
                 ${crossRules.map(r => {
@@ -1790,6 +1849,67 @@
         renderHandbookView(container);
       } else if (act === 'select-month') {
         hbState.selectedMonth = Number(btn.dataset.month) || 1;
+        renderHandbookView(container);
+      } else if (act === 'set-annual-group') {
+        hbState.annualTaskGroup = ['ALL', 'PROC', 'MAINT'].includes(btn.dataset.group) ? btn.dataset.group : 'ALL';
+        renderHandbookView(container);
+      } else if (act === 'import-annual-task' || act === 'import-all-annual-tasks') {
+        const allTasks = Array.isArray(getDomainRules().annual_recurring_tasks) ? getDomainRules().annual_recurring_tasks : [];
+        const targets = act === 'import-annual-task'
+          ? allTasks.filter(t => t.id === btn.dataset.taskId)
+          : allTasks.filter(t => hbState.annualTaskGroup === 'ALL' || t.group === hbState.annualTaskGroup);
+        const dataObj = (store && typeof store.getData === 'function' ? store.getData() : null) || (typeof appData !== 'undefined' ? appData : null);
+        if (!dataObj || !dataObj.tables) {
+          if (typeof toast === 'function') toast('⚠️ 尚未初始化資料表，請稍後再試');
+          return;
+        }
+        if (!Array.isArray(dataObj.tables.Annual_Routines)) dataObj.tables.Annual_Routines = [];
+        const existingTitles = new Set(
+          dataObj.tables.Annual_Routines.filter(r => !r.is_deleted).map(r => String(r.title || '').trim())
+        );
+        let added = 0;
+        const addedRecs = [];
+        targets.forEach(t => {
+          const title = String(t.title || '').trim();
+          if (!title || existingTitles.has(title)) return;
+          const rid = typeof nextId === 'function'
+            ? nextId('Annual_Routines', 'routine_id', 'RTN', 3)
+            : `RTN-${String(Date.now()).slice(-4)}${added}`;
+          const rec = {
+            routine_id: rid,
+            title,
+            category: t.group === 'PROC' ? '例行招標預告' : '例行維護續約',
+            recurrence_type: t.recurrence_type || '每年',
+            due_rule: t.due_rule || '12-15',
+            lead_days: Number(t.lead_days) || 30,
+            portal_url: t.group === 'PROC' ? 'https://web.pcc.gov.tw/' : '',
+            linked_template_id: '',
+            last_done_cycle: '',
+            last_done_date: '',
+            note: `${t.schedule}｜${t.procurement}｜${t.note}`,
+            is_active: true,
+            updated_at: typeof nowStr === 'function' ? nowStr() : new Date().toISOString().slice(0, 19).replace('T', ' '),
+            is_deleted: false
+          };
+          if (typeof upsertLocal === 'function') {
+            upsertLocal('Annual_Routines', rec, 'routine_id');
+          } else {
+            dataObj.tables.Annual_Routines.push(rec);
+          }
+          existingTitles.add(title);
+          addedRecs.push(rec);
+          added++;
+        });
+        if (added > 0 && typeof pushToCloud === 'function') {
+          addedRecs.forEach(rec => {
+            try { pushToCloud({ action: 'upsert', table: 'Annual_Routines', record: rec }); } catch (_) {}
+          });
+        }
+        if (typeof toast === 'function') {
+          toast(added > 0
+            ? `✅ 已匯入 ${added} 項每年任務至「🔁 例行事務」`
+            : 'ℹ️ 所選項目皆已在「🔁 例行事務」清單中');
+        }
         renderHandbookView(container);
       } else if (act === 'jump-module') {
         const tab = btn.dataset.tab;
