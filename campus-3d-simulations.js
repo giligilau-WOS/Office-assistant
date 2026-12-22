@@ -687,20 +687,72 @@ export function initCampusSimulations(ctx) {
     const matPath = new THREE.MeshBasicMaterial({ color: 0x10b981, transparent: true, opacity: 0.85 });
     const matOrb = new THREE.MeshBasicMaterial({ color: 0x6ee7b7 });
 
-    // 4 條主疏散動線：西側 B 梯、穿堂中段、東側 A 梯、中央廚房 → 200m 操場安全集合區 (x=10, z=46.5)
+    // 4 條主疏散動線（採折線 CurvePath 精準貼合走廊、樓梯井、1F 穿堂階梯與風雨走廊出口，杜絕 CatmullRom 樣條穿牆切板！）
+    const buildPolylineCurve = (ptsArr) => {
+      const path = new THREE.CurvePath();
+      for (let i = 0; i < ptsArr.length - 1; i++) {
+        const a = ptsArr[i], b = ptsArr[i + 1];
+        path.add(new THREE.LineCurve3(
+          new THREE.Vector3(a[0], a[1], a[2]),
+          new THREE.Vector3(b[0], b[1], b[2])
+        ));
+      }
+      return path;
+    };
+
     const routes = [
-      [[gx(18), ELEV.F3 + 0.4, gz(10.2)], [gx(5.5), ELEV.F3 + 0.4, gz(10.2)], [gx(5.5), ELEV.F1 + 0.4, gz(10.2)], [gx(5.5), 0.35, gz(26)], [gx(8), 0.35, gz(45)]],
-      [[gx(42), ELEV.F2 + 0.4, gz(10.2)], [gx(53.5), ELEV.F2 + 0.4, gz(10.2)], [gx(53.5), ELEV.F1 + 0.4, gz(10.2)], [gx(40), 0.35, gz(24)], [gx(14), 0.35, gz(45)]],
-      [[gx(68), ELEV.F3 + 0.4, gz(10.2)], [gx(74.2), ELEV.F3 + 0.4, gz(12.2)], [gx(74.2), ELEV.F1 + 0.4, gz(15.5)], [gx(58), 0.35, gz(32)], [gx(22), 0.35, gz(46.5)]],
-      [[gx(-22), ELEV.F1 + 0.4, gz(8.5)], [gx(-18), 0.35, gz(18)], [gx(-6), 0.35, gz(36)], [gx(6), 0.35, gz(46.5)]]
+      // ① 西側樓梯 B（3F 南走廊 → 樓梯 B 梯井 X=7.05 → 1F 南走廊 → 南側階梯下至廣場 → 操場）
+      [
+        [gx(18), ELEV.F3 + 0.32, gz(9.4)],
+        [gx(7.05), ELEV.F3 + 0.32, gz(9.4)],
+        [gx(7.05), ELEV.F3 + 0.32, gz(6.2)],
+        [gx(7.05), ELEV.F2 + 0.32, gz(6.2)],
+        [gx(7.05), ELEV.F1 + 0.32, gz(6.2)],
+        [gx(7.05), ELEV.F1 + 0.32, gz(9.4)],
+        [gx(7.05), ELEV.F1 + 0.32, gz(11.3)],
+        [gx(7.05), 0.35, gz(14.6)],
+        [gx(7.05), 0.35, gz(26.5)],
+        [gx(8), 0.35, gz(38.0)]
+      ],
+      // ② 1F 穿堂主出口（1F 南走廊 → 開放式穿堂 X=58.5 → 穿堂南側寬階梯 → 操場）
+      [
+        [gx(42), ELEV.F1 + 0.32, gz(9.4)],
+        [gx(58.5), ELEV.F1 + 0.32, gz(9.4)],
+        [gx(58.5), ELEV.F1 + 0.32, gz(11.3)],
+        [gx(58.5), 0.35, gz(14.6)],
+        [gx(44), 0.35, gz(24.5)],
+        [gx(18), 0.35, gz(41.0)]
+      ],
+      // ③ 東側樓梯 A（3F 南走廊 → 樓梯 A 梯井 X=74.2 → 1F 北平台 → 1F 南走廊 → 穿堂東側階梯 → 操場，避開梯下發電機／泵浦室！）
+      [
+        [gx(64), ELEV.F3 + 0.32, gz(9.4)],
+        [gx(74.2), ELEV.F3 + 0.32, gz(9.4)],
+        [gx(74.2), ELEV.F3 + 0.32, gz(11.4)],
+        [gx(74.2), ELEV.F2 + 0.32, gz(11.4)],
+        [gx(74.2), ELEV.F1 + 0.32, gz(11.4)],
+        [gx(74.2), ELEV.F1 + 0.32, gz(9.4)],
+        [gx(62.2), ELEV.F1 + 0.32, gz(9.4)],
+        [gx(62.2), ELEV.F1 + 0.32, gz(11.3)],
+        [gx(62.2), 0.35, gz(14.6)],
+        [gx(49), 0.35, gz(27.5)],
+        [gx(21), 0.35, gz(45.5)]
+      ],
+      // ④ 中央廚房／食育教室（由東側開放風雨走廊 X=-14.8 步出，不穿過黃色南牆 → 南側階梯 → 操場）
+      [
+        [gx(-14.8), ELEV.F1 + 0.32, gz(9.35)],
+        [gx(-14.8), ELEV.F1 + 0.32, gz(11.3)],
+        [gx(-14.8), 0.35, gz(14.6)],
+        [gx(-10), 0.35, gz(28.0)],
+        [gx(2), 0.35, gz(41.5)]
+      ]
     ];
 
     routes.forEach((ptsArr) => {
-      const curve = new THREE.CatmullRomCurve3(ptsArr.map(p => new THREE.Vector3(p[0], p[1], p[2])));
-      const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 48, 0.32, 8, false), matPath);
+      const curve = buildPolylineCurve(ptsArr);
+      const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, Math.max(48, ptsArr.length * 10), 0.28, 8, false), matPath);
       evacGroup.add(tube);
       for (let k = 0; k < 4; k++) {
-        const orb = new THREE.Mesh(new THREE.SphereGeometry(0.68, 10, 10), matOrb);
+        const orb = new THREE.Mesh(new THREE.SphereGeometry(0.62, 10, 10), matOrb);
         evacGroup.add(orb);
         evacPulses.push({ curve, mesh: orb, offset: k * 0.25 });
       }

@@ -7517,7 +7517,7 @@
       function startApp() {
         applyFloorVisibility();
         updateModeButtonsUI();
-        import('./campus-3d-simulations.js?v=8')
+        import('./campus-3d-simulations.js?v=9')
           .then((mod) => {
             if (mod && typeof mod.initCampusSimulations === 'function') {
               simSuite = mod.initCampusSimulations({
