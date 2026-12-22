@@ -755,9 +755,13 @@
     margin-left: 6px;
   }
 
-  .hb2-stage-node {
+  .hb2-stage-node,
+  #hb2-root button.hb2-stage-node {
     text-align: left;
     width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
     padding: 7px 10px;
     border-radius: 8px;
     border: 1px solid var(--border-subtle, #E7DFD3);
@@ -765,11 +769,16 @@
     cursor: pointer;
     display: flex;
     flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    white-space: normal;
+    overflow: hidden;
     gap: 3px;
     color: var(--text-primary, #1C1917);
   }
 
-  .hb2-stage-node.is-selected {
+  .hb2-stage-node.is-selected,
+  #hb2-root button.hb2-stage-node.is-selected {
     border-color: var(--brand-accent, #0D9488);
     background: var(--status-ok-bg, #ECFDF5);
   }
@@ -777,9 +786,15 @@
   .hb2-stage-node-title {
     font-size: 14px;
     font-weight: 700;
-    line-height: 1.35;
+    line-height: 1.4;
+    width: 100%;
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    text-align: left;
     display: -webkit-box;
-    -webkit-line-clamp: 2;
+    -webkit-line-clamp: 3;
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
@@ -861,8 +876,13 @@
     gap: 8px;
   }
 
-  .hb2-month-card {
+  .hb2-month-card,
+  #hb2-root button.hb2-month-card {
     text-align: left;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
     padding: 9px 10px;
     border-radius: 10px;
     border: 1px solid var(--border-subtle, #E7DFD3);
@@ -870,8 +890,19 @@
     cursor: pointer;
     display: flex;
     flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    white-space: normal;
+    overflow: hidden;
     gap: 4px;
     color: var(--text-primary, #1C1917);
+  }
+
+  .hb2-month-card > div {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    min-width: 0;
   }
 
   .hb2-month-card.is-current {
