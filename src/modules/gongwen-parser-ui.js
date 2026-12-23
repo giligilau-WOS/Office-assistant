@@ -456,13 +456,66 @@
     }
   }
 
+  async function parseFilesSilent(fileList) {
+    const files = Array.from(fileList || []).filter(f => f && (/\.pdf$/i.test(f.name) || f.type === 'application/pdf'));
+    if (!files.length) throw new Error('請選擇或拖放 .pdf 公文檔案');
+    await ensureLoaded(true);
+    const P = window.GongwenParser;
+    let mainFile = files.find(f => P.isMainDocName(f.name));
+    const parsedDocs = [];
+    for (const f of files) {
+      const buf = new Uint8Array(await f.arrayBuffer());
+      const pdf = await P.readPdf(window.pdfjsLib, buf);
+      parsedDocs.push({ file: f, pdf, looksMain: P.looksLikeGongwen(pdf) });
+    }
+    if (!mainFile) {
+      const firstMain = parsedDocs.find(x => x.looksMain) || parsedDocs[0];
+      mainFile = firstMain.file;
+    }
+    const mainEntry = parsedDocs.find(x => x.file === mainFile) || parsedDocs[0];
+    const parsed = P.parseGongwen(mainEntry.pdf);
+    const attachments = parsedDocs
+      .filter(x => x !== mainEntry)
+      .map((x, idx) => {
+        const title = P.extractAttachmentTitle(x.pdf) || '';
+        const suggested = title ? P.renameAttachment(x.file.name, title, idx + 1) : x.file.name;
+        return { orig: x.file.name, title, suggested };
+      });
+    finalizeParsedResult(parsed, mainEntry.file.name, attachments);
+    const speed = String(parsed.speed || '');
+    const priority = /最速/.test(speed) ? '緊急' : (/速/.test(speed) ? '重要' : '一般');
+    let dueDate = '';
+    const calDate = gwState.calendar && gwState.calendar.url
+      ? (gwState.calendar.url.match(/dates=(\d{4})(\d{2})(\d{2})/) || null)
+      : null;
+    if (calDate) dueDate = `${calDate[1]}-${calDate[2]}-${calDate[3]}`;
+    const memoText = [
+      parsed.subject ? parsed.subject : '（未擷取到主旨）',
+      parsed.docNo ? `文號：${parsed.docNo}` : '',
+      parsed.agency ? `來文機關：${parsed.agency}` : '',
+      gwState.calendar && gwState.calendar.dateLabel ? `相關日期：${gwState.calendar.dateLabel}` : ''
+    ].filter(Boolean).join('\n');
+    return {
+      parsed,
+      memoText,
+      dueDate,
+      priority,
+      calendar: gwState.calendar,
+      a11yHtml: gwState.a11yHtml,
+      emailDraft: gwState.emailDraft,
+      fileName: mainEntry.file.name
+    };
+  }
+
   window.GA_V2.gongwenParser = {
     renderHtml,
     bindEvents,
     handleAction,
     handlePdfFiles,
     handlePlainTextParse,
+    parseFilesSilent,
     convertToQuickMemo,
+    copyHtml: () => copyText(gwState.a11yHtml, '📋 已複製無障礙公告 HTML'),
     getState: () => gwState
   };
 })();

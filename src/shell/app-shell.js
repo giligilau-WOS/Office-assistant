@@ -8633,16 +8633,31 @@ if (window.GA_CORE && typeof window.GA_CORE.onAfterRender === 'function') {
               <h3>📌 抬頭交辦 (${openMemos.length})</h3>
               <div style="display:flex;gap:5px;align-items:center">
                 ${doneMemos.length ? `<button type="button" class="btn-xs ${dashState.showDoneMemos ? 'btn-primary' : ''}" onclick="gaToggleDoneMemos()">${dashState.showDoneMemos ? '返回待辦' : `已完成 (${doneMemos.length})`}</button>` : ''}
+                <button type="button" class="btn-xs" id="ga-quick-gw-toggle" onclick="gaToggleQuickGwDrop()" title="展開或收合公文 PDF 本機解析（純瀏覽器零上傳）">📄 匯入公文</button>
                 <button type="button" class="btn-xs" onclick="openBatchRenewalModal()" title="批次建立下年度續約標案">⚡ 續約</button>
               </div>
             </div>
 
             <div style="padding:8px 10px;border-bottom:1px dashed var(--border-subtle);background:var(--bg-subtle);flex:0 0 auto">
+              <div id="ga-quick-gw-bar" style="display:none;margin-bottom:6px;padding:7px 8px;border:1.5px dashed var(--border-strong);border-radius:8px;background:var(--bg-surface);font-size:12px">
+                <label for="ga-quick-gw-file"
+                       style="display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;color:var(--text-primary);font-weight:700;padding:3px 0"
+                       ondragover="event.preventDefault();this.parentElement.style.borderColor='var(--brand-primary,#7C4A21)'"
+                       ondragleave="this.parentElement.style.borderColor='var(--border-strong)'"
+                       ondrop="event.preventDefault();this.parentElement.style.borderColor='var(--border-strong)';gaHandleQuickGwFiles(event.dataTransfer&&event.dataTransfer.files)">
+                  <span>📥 拖放或點擊選取公文 PDF（純本機解析）</span>
+                  <input id="ga-quick-gw-file" type="file" accept=".pdf,application/pdf" multiple style="display:none" onchange="gaHandleQuickGwFiles(this.files);this.value=''">
+                </label>
+                <div id="ga-quick-gw-status" style="display:none;margin-top:5px;padding-top:5px;border-top:1px dashed var(--border-subtle);color:var(--text-secondary);line-height:1.4"></div>
+              </div>
               <textarea id="memo-input" rows="3"
-                        placeholder="輸入交辦內容（Enter 儲存・Shift+Enter 換行）..."
+                        placeholder="輸入交辦內容（Enter 儲存・Shift+Enter 換行・可直接拖入公文 PDF）..."
                         aria-label="輸入交辦事項內容"
                         style="display:block;width:100%;min-height:64px;max-height:136px;padding:7px 10px;border:1.5px solid var(--border-strong);border-radius:9px;font-size:14.5px;line-height:1.45;font-family:inherit;resize:vertical;box-sizing:border-box;background:var(--bg-surface);color:var(--text-primary)"
                         oninput="this.style.height='auto';this.style.height=Math.min(136,Math.max(64,this.scrollHeight))+'px'"
+                        ondragover="event.preventDefault();this.style.borderColor='var(--brand-primary,#7C4A21)'"
+                        ondragleave="this.style.borderColor='var(--border-strong)'"
+                        ondrop="if(event.dataTransfer&&event.dataTransfer.files&&event.dataTransfer.files.length){event.preventDefault();this.style.borderColor='var(--border-strong)';gaToggleQuickGwDrop(true);gaHandleQuickGwFiles(event.dataTransfer.files);}"
                         onkeydown="if(event.key==='Enter'&&!event.shiftKey&&!event.isComposing&&event.keyCode!==229){event.preventDefault();quickAddMemo();}"></textarea>
               <div style="display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,0.9fr);gap:5px;margin-top:6px;min-width:0">
                 <select id="memo-tag" aria-label="交辦來源" style="min-width:0;width:100%;padding:4px 6px;border:1px solid var(--border-subtle);border-radius:6px;font-size:12.5px">
@@ -8650,6 +8665,7 @@ if (window.GA_CORE && typeof window.GA_CORE.onAfterRender === 'function') {
                   <option value="處室需求">處室需求</option>
                   <option value="廠商追蹤">廠商追蹤</option>
                   <option value="現場會勘">現場會勘</option>
+                  <option value="公文解析">公文解析</option>
                   <option value="自訂備忘">自訂備忘</option>
                 </select>
                 <select id="memo-prio" aria-label="優先級" style="min-width:0;width:100%;padding:4px 6px;border:1px solid var(--border-subtle);border-radius:6px;font-size:12.5px">
@@ -8864,6 +8880,72 @@ if (window.GA_CORE && typeof window.GA_CORE.onAfterRender === 'function') {
       paneHorizOverflowCount: paneHorizOverflows.length,
       paneHorizSamples: paneHorizOverflows.slice(0, 5).map(e => ({ cw: e.clientWidth, sw: e.scrollWidth, txt: e.innerText.slice(0, 24) }))
     };
+  };
+
+  window.gaToggleQuickGwDrop = function (forceOpen) {
+    const bar = document.getElementById('ga-quick-gw-bar');
+    const btn = document.getElementById('ga-quick-gw-toggle');
+    if (!bar) return;
+    const isOpen = bar.style.display !== 'none';
+    const next = typeof forceOpen === 'boolean' ? forceOpen : !isOpen;
+    bar.style.display = next ? 'block' : 'none';
+    if (btn) btn.classList.toggle('btn-primary', next);
+  };
+
+  window.gaOpenFullGwParser = function () {
+    if (typeof switchTab === 'function') switchTab('handbook');
+    setTimeout(() => {
+      if (window.GA_V2 && window.GA_V2.handbook && typeof window.GA_V2.handbook.setTab === 'function') {
+        window.GA_V2.handbook.setTab('parser');
+      }
+    }, 80);
+  };
+
+  window.gaHandleQuickGwFiles = async function (files) {
+    const statusEl = document.getElementById('ga-quick-gw-status');
+    const parser = window.GA_V2 && window.GA_V2.gongwenParser;
+    if (!parser || typeof parser.parseFilesSilent !== 'function') {
+      if (typeof toast === 'function') toast('⚠️ 公文解析模組尚未就緒');
+      return;
+    }
+    if (statusEl) {
+      statusEl.style.display = 'block';
+      statusEl.innerHTML = '⏳ 正在本機載入解析引擎並分析公文...';
+    }
+    try {
+      const res = await parser.parseFilesSilent(files);
+      const ta = document.getElementById('memo-input');
+      if (ta) {
+        ta.value = res.memoText || '';
+        ta.style.height = 'auto';
+        ta.style.height = Math.min(136, Math.max(64, ta.scrollHeight)) + 'px';
+        ta.focus();
+      }
+      const tagSel = document.getElementById('memo-tag');
+      if (tagSel) tagSel.value = '公文解析';
+      const prioSel = document.getElementById('memo-prio');
+      if (prioSel && res.priority) prioSel.value = res.priority;
+      const dueEl = document.getElementById('memo-due');
+      if (dueEl && res.dueDate) dueEl.value = res.dueDate;
+      if (statusEl) {
+        const calBtn = (res.calendar && res.calendar.url)
+          ? `<a href="${esc(res.calendar.url)}" target="_blank" rel="noopener" class="btn-xs" style="text-decoration:none">📅 日曆</a>`
+          : '';
+        statusEl.innerHTML = `<div style="display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap">
+          <span style="color:var(--status-ok,#047857);font-weight:700">✅ 已帶入：${esc((res.parsed && res.parsed.docNo) || res.fileName)}</span>
+          <span style="display:flex;gap:4px;flex-wrap:wrap">
+            ${calBtn}
+            <button type="button" class="btn-xs" onclick="window.GA_V2.gongwenParser.copyHtml()">&lt;/&gt; HTML</button>
+            <button type="button" class="btn-xs" onclick="gaOpenFullGwParser()">↗ 完整檢視</button>
+          </span>
+        </div>`;
+      }
+      if (typeof toast === 'function') toast('✅ 已解析並帶入抬頭交辦，確認後按「＋ 記交辦」即可儲存');
+    } catch (err) {
+      const msg = (err && err.message) ? err.message : String(err);
+      if (statusEl) statusEl.innerHTML = `<span style="color:var(--status-danger,#DC2626)">❌ ${esc(msg)}</span>`;
+      if (typeof toast === 'function') toast(`⚠️ 解析失敗：${msg}`);
+    }
   };
 
   if (window.GA_REGISTRY && typeof window.GA_REGISTRY.registerModule === 'function') {
