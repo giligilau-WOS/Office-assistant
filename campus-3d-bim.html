@@ -847,7 +847,6 @@
           <button type="button" data-bim-year="115" class="bim-year-chip px-2 py-0.5 rounded-full border border-slate-600/70 bg-slate-800/80 text-slate-200 text-[11.5px] font-medium">115</button>
           <button type="button" data-bim-year="116" class="bim-year-chip px-2 py-0.5 rounded-full border border-slate-600/70 bg-slate-800/80 text-slate-200 text-[11.5px] font-medium">116</button>
           <button type="button" data-bim-year="光電與使照" class="bim-year-chip px-2 py-0.5 rounded-full border border-slate-600/70 bg-slate-800/80 text-slate-200 text-[11.5px] font-medium">光電與使照</button>
-          <button type="button" data-bim-year="待辦需求" class="bim-year-chip px-2 py-0.5 rounded-full border border-slate-600/70 bg-slate-800/80 text-slate-200 text-[11.5px] font-medium">待辦需求</button>
         </div>
       </section>
 
@@ -7518,9 +7517,6 @@
         if (filterKey === '光電與使照') {
           return /光電|太陽能|使照|使用執照|綠建築|太陽光電|PV/i.test(s);
         }
-        if (filterKey === '待辦需求') {
-          return /待辦|未施作|評估/i.test(s);
-        }
         const nums = s.match(/\d{2,3}/g) || [];
         const yNums = nums.map((n) => parseInt(n, 10)).filter((n) => n >= 70 && n <= 130);
         if (filterKey === '99-103') return yNums.some((n) => n >= 99 && n <= 103);
@@ -7664,7 +7660,7 @@
             } else if (mm === 'fire') {
               maintOk = (m.layerId === 'mep-bim' && m.subLayerId === 'fire') || m.maintGroup === 'fire';
             } else if (mm === 'solar') {
-              maintOk = (m.layerId === 'solar-site' && m.subLayerId === 'solar-pv') || (m.layerId === 'arch-main' && m.subLayerId === 'roof-waterproof') || (m.layerId === 'civil-sports' && m.subLayerId === 'stage-115');
+              maintOk = (m.layerId === 'solar-site' && m.subLayerId === 'solar-pv') || (m.layerId === 'civil-sports' && m.subLayerId === 'stage-115');
             } else if (mm === 'telecom_hvac') {
               maintOk = (m.layerId === 'mep-bim' && (m.subLayerId === 'telecom' || m.subLayerId === 'hvac')) || m.maintGroup === 'telecom' || m.maintGroup === 'hvac';
             }
@@ -8081,9 +8077,8 @@
             entry.visible = (id === 'mep-bim');
             if (id === 'mep-bim') Object.keys(entry.subState).forEach((k) => { entry.subState[k] = (k === 'fire'); });
           } else if (modeId === 'solar') {
-            entry.visible = (id === 'solar-site' || id === 'arch-main' || id === 'civil-sports');
+            entry.visible = (id === 'solar-site' || id === 'civil-sports');
             if (id === 'solar-site') Object.keys(entry.subState).forEach((k) => { entry.subState[k] = (k === 'solar-pv'); });
-            if (id === 'arch-main') Object.keys(entry.subState).forEach((k) => { entry.subState[k] = (k === 'roof-waterproof'); });
             if (id === 'civil-sports') Object.keys(entry.subState).forEach((k) => { entry.subState[k] = (k === 'stage-115'); });
           } else if (modeId === 'telecom_hvac') {
             entry.visible = (id === 'mep-bim');

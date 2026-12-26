@@ -21,7 +21,6 @@
     subLayers: [
       { id: 'se-eco-pond', title: '東南生態水池景觀與步道 (ARCH-A1-1)', defaultVisible: true, year: '99-103' },
       { id: 'south-facade', title: '南向立面深遮陽與飾帶 (A3-p9)', defaultVisible: true, year: '99-103' },
-      { id: 'roof-waterproof', title: '待辦需求：屋頂防水評估參考（未施作）', defaultVisible: false, year: '待辦需求' },
       { id: 'library-interior', title: '1F 圖書館室內配置與整修', defaultVisible: true, year: '115' },
       { id: 'specialist-rooms', title: '3F 專科教室與廁所索引', defaultVisible: true, year: '112/115' }
     ],
@@ -78,12 +77,6 @@
         code: 'CASE-D-CHG1',
         title: '115年廁所整修工程細部設計圖（第五版暨 115.09 第一次變更設計定稿）',
         year: '115',
-        path: ''
-      },
-      {
-        code: 'REF-ROOF-WP',
-        title: '屋頂防水現況照片與需求評估圖（114.12 評估資料・未發包未施作）',
-        year: '待辦需求',
         path: ''
       },
       {
@@ -159,17 +152,12 @@
         benchWood: stdMat(0x9c6d42, { roughness: 0.74 }),
         ironDark: stdMat(0x3b424c, { roughness: 0.50, metalness: 0.55 }),
         bollardGlow: stdMat(0xfef08a, { roughness: 0.25, emissive: 0xfde047, emissiveIntensity: 0.6 }),
+        scupper: stdMat(0x334155, { roughness: 0.50, metalness: 0.45 }),
         // 南向立面
         finBronze: stdMat(0x8c5a3c, { roughness: 0.48, metalness: 0.35 }),
         finTerracotta: stdMat(0xc47551, { roughness: 0.68, metalness: 0.08 }),
         washedStone: stdMat(0xd4cec3, { roughness: 0.85 }),
         trimRail: stdMat(0x5d6874, { roughness: 0.42, metalness: 0.55 }),
-        // 屋頂防水
-        wpMembrane: stdMat(0x7d939e, { roughness: 0.62, metalness: 0.06, transparent: true, opacity: 0.86 }),
-        wpUpturn: stdMat(0x4d7c86, { roughness: 0.55, metalness: 0.12 }),
-        wpSeam: stdMat(0x3b5360, { roughness: 0.72 }),
-        drainArrow: stdMat(0xe2f1f8, { roughness: 0.42, emissive: 0x38bdf8, emissiveIntensity: 0.25 }),
-        scupper: stdMat(0x334155, { roughness: 0.50, metalness: 0.45 }),
         // 圖書館
         libFloorWood: stdMat(0x8f6138, { roughness: 0.64 }),
         libShelfWood: stdMat(0x784f2f, { roughness: 0.72 }),
@@ -468,89 +456,6 @@
             設計語彙: '先期規劃報告書 p.9 深遮陽節能原則（註：量體以竣工圖 A1-1~A1-3 直線 10 跨為準）',
             立面構件: '2F/3F 垂直鋁格柵遮陽鰭片、GRID_Z.A 水平深遮陽三葉百葉、仿抿石子水平飾帶',
             基座材質: '暖色丁掛磚色系柱腳飾環（軸線 ②–⑤）'
-          }
-        });
-      })();
-
-      // =======================================================================
-      // 3. 待辦需求：屋頂防水評估參考（未施作）(roof-waterproof) — 114.12 需求評估資料
-      //    註：CASE-E 實際結算驗收僅含教室 6 間及司令台粉刷，不含屋頂防水。
-      // =======================================================================
-      (function buildRoofWaterproof() {
-        var g = makeSubGroup('roof-waterproof', 'ArchMain_RoofWaterproof');
-        // index.html 主屋頂 RC 板頂高 = ELEV.RF + 0.24 = 12.84m，故防水層設於 12.865m 杜絕 z-fighting
-        var yDeck = ELEV.RF + 0.265; // 12.865m
-
-        // 依 屋頂防水評估圖說：總長 5433 cm (X=0..54.33)，面積 527 m²
-        // (1) 西端全幅區 ①–②（967 cm），閃避屋頂檢修孔 X=8.48, Z=6.75
-        addBox(g, 7.60, 0.03, 10.42, 4.05, yDeck, 5.42, MAT.wpMembrane, false, true);
-        addBox(g, 1.55, 0.03, 5.85, 8.62, yDeck, 3.13, MAT.wpMembrane, false, true);
-        addBox(g, 1.55, 0.03, 3.25, 8.62, yDeck, 9.02, MAT.wpMembrane, false, true);
-        // 檢修孔防水收邊框（高起 0.14m，對應第 2 頁現況照片）
-        addBox(g, 1.05, 0.16, 0.09, 8.48, yDeck + 0.08, 6.26, MAT.wpUpturn, false, true);
-        addBox(g, 1.05, 0.16, 0.09, 8.48, yDeck + 0.08, 7.24, MAT.wpUpturn, false, true);
-        addBox(g, 0.09, 0.16, 1.06, 8.00, yDeck + 0.08, 6.75, MAT.wpUpturn, false, true);
-        addBox(g, 0.09, 0.16, 1.06, 8.96, yDeck + 0.08, 6.75, MAT.wpUpturn, false, true);
-
-        // (2) 中西段北側露空條帶 ②–⑤（2662 cm，位於西斜棚架北緣 Z=5.95 以北）
-        addBox(g, 26.62, 0.03, 5.60, 22.71, yDeck, 3.00, MAT.wpMembrane, false, true);
-        // (3) 中段全幅區 ⑤–⑦（1867 cm，延伸至穿堂西側）
-        addBox(g, 18.02, 0.03, 10.42, 45.03, yDeck, 5.42, MAT.wpMembrane, false, true);
-
-        // 防水分區收邊縫線
-        [9.42, 36.02, 54.04].forEach(function (sx) {
-          var lenZ = sx > 9.0 && sx < 37.0 ? 5.65 : 10.44;
-          var cz = sx > 9.0 && sx < 37.0 ? 3.00 : 5.42;
-          addBox(g, 0.09, 0.04, lenZ, sx, yDeck + 0.015, cz, MAT.wpSeam, false, false);
-        });
-
-        // 女兒牆上翻捲高 30cm 防水收頭（002 詳圖標註：角隅處鋪貼聚酯纖織布＋上翻捲高 30cm）
-        addBox(g, 53.95, 0.30, 0.08, 27.10, yDeck + 0.14, 0.15, MAT.wpUpturn, false, true); // 北側女兒牆
-        addBox(g, 9.25, 0.30, 0.08, 4.78, yDeck + 0.14, 10.70, MAT.wpUpturn, false, true); // 南側西端
-        addBox(g, 18.02, 0.30, 0.08, 45.03, yDeck + 0.14, 10.70, MAT.wpUpturn, false, true); // 南側中段
-        addBox(g, 0.08, 0.30, 10.60, 0.20, yDeck + 0.14, 5.42, MAT.wpUpturn, false, true); // 西端女兒牆
-
-        // 泄水坡向箭頭指示（對應平面圖北向 6 處、南向 3 處落水方向）
-        function addDrainArrow(rx, rz, dirZ) {
-          var arr = new THREE.Group();
-          arr.position.set(gx(rx), yDeck + 0.032, gz(rz));
-          var shaft = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.016, 1.35), MAT.drainArrow);
-          arr.add(shaft);
-          var head = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.56, 3), MAT.drainArrow);
-          head.rotation.x = dirZ < 0 ? -Math.PI / 2 : Math.PI / 2;
-          head.position.z = dirZ * 0.85;
-          head.scale.set(1.0, 1.0, 0.14);
-          arr.add(head);
-          g.add(arr);
-        }
-        // 北向排水箭頭（Z=1.6 -> 指向北側落水口）
-        [4.5, 13.5, 22.5, 31.5, 40.5, 49.5].forEach(function (ax) {
-          addDrainArrow(ax, 1.65, -1);
-          // 北側女兒牆排水口（落水頭）
-          addBox(g, 0.38, 0.18, 0.16, ax, yDeck + 0.09, 0.16, MAT.scupper, false, false);
-        });
-        // 南向排水箭頭（①–② 與 ⑤–⑦ 區域）
-        [4.5, 41.0, 47.0, 51.5].forEach(function (ax) {
-          addDrainArrow(ax, 9.15, 1);
-          addBox(g, 0.38, 0.18, 0.16, ax, yDeck + 0.09, 10.68, MAT.scupper, false, false);
-        });
-
-        registerMarker({
-          id: 'arch-roof-wp',
-          subLayerId: 'roof-waterproof',
-          title: '待辦需求：主校舍屋頂防水評估（未施作）',
-          category: '待辦需求（未施作）',
-          rx: 43.0,
-          y: ELEV.RF + 0.9,
-          rz: 5.4,
-          year: '待辦需求',
-          blueprintCode: 'REF-ROOF-WP',
-          blueprintPath: '',
-          specs: {
-            執行狀態: '【待辦需求・尚未發包施作】依 114/12/04 現況照片與需求評估圖標示約 527 m²，僅供日後修繕規劃參考；CASE-E 實際結算驗收範圍僅為教室 6 間及司令台粉刷，不含屋頂防水。',
-            評估範圍: '西端 967cm ＋ 北側條帶 2662cm ＋ 中段 1867cm（總長約 5433cm，評估約 527 m²）',
-            建議工法: '素地清潔 → 底漆(第1道) → PU 單液中層(第2~3道) → 面層(第4~5道) → 1:3 水泥沙漿粉光',
-            收邊參考: '角隅鋪貼聚酯纖織布，女兒牆上翻捲高 30 cm（已閃避西端 ①–② 屋頂檢修孔 X≈8.48, Z≈6.75）'
           }
         });
       })();
