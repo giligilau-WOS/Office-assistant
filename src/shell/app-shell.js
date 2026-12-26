@@ -8110,6 +8110,16 @@ if (window.GA_CORE && typeof window.GA_CORE.onAfterRender === 'function') {
       link3d.innerHTML = `${renderIcon('box3d')}<span>3D 校舍雙生 ↗</span>`;
       nav.appendChild(link3d);
 
+      // 新版另開一頁；舊版保留標案／場地定位串接
+      const link3dBim = document.createElement('a');
+      link3dBim.className = 'nav-tab nav-tab-ext';
+      link3dBim.dataset.extKey = 'campus-3d-bim';
+      link3dBim.href = './campus-3d-bim.html';
+      link3dBim.title = '開啟 3D 校舍新版';
+      link3dBim.setAttribute('aria-label', '開啟 3D 校舍新版');
+      link3dBim.innerHTML = `${renderIcon('building')}<span>3D 校舍新版 ↗</span>`;
+      nav.appendChild(link3dBim);
+
       // 收合狀態的 60px 圖示軌（滑過圖示彈出該組下拉選單）
       const rail = document.createElement('div');
       rail.className = 'ga-rail-wrap';
