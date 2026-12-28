@@ -18,7 +18,7 @@
     { code: 'E-4', title: '單線圖二（EMP/MR/MPA/1WP/E1WP/E1SP1/E1SP2・50kVA/20kVA 下游變壓器）', year: '99', path: '' },
     { code: 'E-5', title: '單線圖三（1F 機械室 1P、1R1/1R2、1AC1~1AC7）', year: '99', path: '' },
     { code: 'E-7', title: '單線圖五（2F 機械室 2P、2AC1~2AC8、RKP→司令台 1L1）', year: '99', path: '' },
-    { code: 'E-9', title: '單線圖七（3F 機械室 3P、E3P、3R、3AC1~3AC8）', year: '99', path: '' },
+    { code: 'E-9', title: '單線圖七（3F 機械室 3P、E3P、3R、3AC1、3AC3~3AC8）', year: '99', path: '' },
     { code: 'E-10', title: '單線圖八（3R1 美術／3R2 資訊／3R3 理化實驗）', year: '99', path: '' },
     { code: 'E-13', title: '全區電氣平面圖（MP→舊廚房 1R/17-2 屋頂 RKP→司令台 1L1）', year: '99', path: '' },
     { code: 'E-14', title: '壹層照明平面圖、筏基層電氣平面圖（含避雷針 E-18/19）', year: '99', path: '' },
@@ -431,6 +431,7 @@
         addBoxR(telecomGroup, 71.3 - 4.8, 0.09, 0.24, (71.3 + 4.8) * 0.5, rwY, 8.75, MAT.telecomGlass, MAT.telecomWire, flNum);
         addPipeSegment(telecomGroup, [4.8, rwY + 0.05, 8.75], [71.3, rwY + 0.05, 8.75], 0.045, MAT.telecomBright, 8, flNum);
         for (var i = 1; i <= 8; i++) {
+          if (flNum === 1 && i === 7) continue; // 1F 軸 ⑦–⑧ 為開放穿堂，無南牆可設資訊出線盒
           var cx = GRID_X[i] - 4.5;
           addBoxR(telecomGroup, 0.28, 0.42, 0.16, cx, flY + 2.35, 8.02, MAT.telecom, MAT.telecomWire, flNum);
           addPipeRun(telecomGroup, [[cx, rwY, 8.75], [cx, rwY, 8.02], [cx, flY + 2.55, 8.02]], 0.03, MAT.telecom, 8, flNum);
@@ -525,10 +526,15 @@
         addCylR(waterGroup, 0.14, 0.14, 0.08, hd[0], 0.04, hd[1], MAT.waterLight, 10, 0);
       });
 
-      // A8：1F~3F 東西廁所每層每側「女廁、男廁各 1 只閥」；西側 B 梯移入「管道兼掃具間」
+      // A8：1F~3F 東西廁所每層每側「女廁、男廁各 1 只閥」；西側 B 梯移入「管道兼掃具間」（1F 橫管依 W-4 避開軸 ⑦–⑧ 開放穿堂）
       [ELEV.F1, ELEV.F2, ELEV.F3].forEach(function (flY, idx) {
         var flNum = idx + 1;
-        addPipeSegment(waterGroup, [4.6, flY + 2.95, 0.75], [77.6, flY + 2.95, 0.75], 0.045, MAT.water, 8, flNum);
+        if (flNum === 1) {
+          addPipeSegment(waterGroup, [4.6, flY + 2.95, 0.75], [53.2, flY + 2.95, 0.75], 0.045, MAT.water, 8, flNum);
+          addPipeSegment(waterGroup, [63.8, flY + 2.95, 0.75], [77.6, flY + 2.95, 0.75], 0.045, MAT.water, 8, flNum);
+        } else {
+          addPipeSegment(waterGroup, [4.6, flY + 2.95, 0.75], [77.6, flY + 2.95, 0.75], 0.045, MAT.water, 8, flNum);
+        }
         addValveR(waterGroup, 4.6, flY + 1.65, 1.80, flNum);  // B 梯女廁閥（管道兼掃具間）
         addValveR(waterGroup, 4.6, flY + 1.65, 2.85, flNum);  // B 梯男廁閥（管道兼掃具間）
         addValveR(waterGroup, 77.6, flY + 1.65, 1.20, flNum); // A 梯女廁閥
@@ -629,17 +635,40 @@
       });
 
       // =====================================================================
-      // 5. 空調通風 (HVAC: 99年73張原圖無空調圖，此層為現況補充示意)
+      // 5. 空調通風 (HVAC: 99年73張原圖無空調圖；依 E-5/E-7/E-9 與建築本體北窗上楣室外機平台對位，1F 軸 ⑦–⑧ 穿堂無冷氣)
       // =====================================================================
+      var hvacUnitsByFloor = {
+        1: [
+          [14.52, 15.42], [23.40, 24.30], [32.40, 33.30],
+          [41.40, 42.30], [50.37, 51.27], [68.40, 69.30]
+        ],
+        2: [
+          [14.52, 15.42], [23.40, 24.30], [32.40, 33.30],
+          [41.40, 42.30], [50.40, 51.30], [59.40, 60.30], [68.40, 69.30]
+        ],
+        3: [
+          [13.90, 14.80], [23.05, 23.95], [32.40, 33.30],
+          [41.40, 42.30], [50.40, 51.30], [59.40, 60.30], [68.40, 69.30]
+        ]
+      };
       [ELEV.F1, ELEV.F2, ELEV.F3].forEach(function (flY, idx) {
         var flNum = idx + 1;
-        [13.5, 22.5, 31.5, 40.5, 49.5, 58.5, 67.5].forEach(function (ax) {
-          addBoxR(hvacGroup, 0.92, 0.68, 0.40, ax - 1.1, flY + 1.35, -1.25, MAT.hvacGlass, MAT.hvacWire, flNum);
-          addBoxR(hvacGroup, 0.92, 0.68, 0.40, ax + 1.1, flY + 1.35, -1.25, MAT.hvacGlass, MAT.hvacWire, flNum);
-          addPipeRun(hvacGroup, [[ax - 1.1, flY + 1.65, -1.25], [ax - 1.1, flY + 2.85, -1.25], [ax - 1.1, flY + 2.85, 0.10]], 0.035, MAT.hvac, 8, flNum);
-          addPipeRun(hvacGroup, [[ax + 1.1, flY + 1.65, -1.25], [ax + 1.1, flY + 2.85, -1.25], [ax + 1.1, flY + 2.85, 0.10]], 0.035, MAT.hvac, 8, flNum);
+        var pairs = hvacUnitsByFloor[flNum] || [];
+        pairs.forEach(function (pair) {
+          pair.forEach(function (ux) {
+            addBoxR(hvacGroup, 0.82, 0.60, 0.36, ux, flY + 3.15, -0.34, MAT.hvacGlass, MAT.hvacWire, flNum);
+            addPipeSegment(hvacGroup, [ux + 0.28, flY + 3.15, -0.18], [ux + 0.28, flY + 3.15, 0.16], 0.03, MAT.hvac, 8, flNum);
+            addPipeSegment(hvacGroup, [ux - 0.24, flY + 2.86, -0.18], [ux - 0.24, flY + 2.74, -0.12], 0.025, MAT.hvacIndigo, 8, flNum);
+          });
         });
-        addPipeSegment(hvacGroup, [12.0, flY + 2.85, -1.05], [69.0, flY + 2.85, -1.05], 0.045, MAT.hvacIndigo, 8, flNum);
+        if (flNum === 1) {
+          addPipeSegment(hvacGroup, [14.20, flY + 2.74, -0.12], [53.88, flY + 2.74, -0.12], 0.035, MAT.hvacIndigo, 8, flNum);
+          addPipeSegment(hvacGroup, [68.10, flY + 2.74, -0.12], [72.00, flY + 2.74, -0.12], 0.035, MAT.hvacIndigo, 8, flNum);
+        } else if (flNum === 2) {
+          addPipeSegment(hvacGroup, [14.20, flY + 2.74, -0.12], [72.00, flY + 2.74, -0.12], 0.035, MAT.hvacIndigo, 8, flNum);
+        } else {
+          addPipeSegment(hvacGroup, [13.60, flY + 2.74, -0.12], [72.00, flY + 2.74, -0.12], 0.035, MAT.hvacIndigo, 8, flNum);
+        }
       });
 
       [2.6, 75.8].forEach(function (vx) {
@@ -756,7 +785,7 @@
           specs: {
             '盤號與位置': '3P / E3P（3F 機械室，實際位於哪一間機械室依平面圖或現場確認；99 年原設計，需現場核對）',
             '上游電源（跳電查線）': 'MP → 3P（一般）；EMP → E3P（緊急）。插座跳電查 MR（下游為 3R），照明／冷氣跳電查 1P～3P',
-            '供應範圍': '3F 照明、風扇與冷氣分盤（3AC1～3AC8）；插座 3R 下游依 E-10 為 3R1＝美術、3R2＝資訊、3R3＝理化實驗',
+            '供應範圍': '3F 照明、風扇與冷氣分盤（3AC1、3AC3～3AC8，第 17 迴路預留空位，依 E-9 / E-10）；插座 3R 下游依 E-10 為 3R1＝美術、3R2＝資訊、3R3＝理化實驗',
             '檢修要點': '專科教室高負載插座跳電先查 3R1/3R2/3R3 與 MR，冷氣/照明跳電再查 3P'
           }
         },
@@ -1411,13 +1440,13 @@
           floor: 2,
           title: '教室分離式空調室外機群（原圖無 AC 圖）',
           category: '空調通風',
-          rx: 27.0, y: 6.4, rz: -1.25,
+          rx: 32.85, y: ELEV.F2 + 3.60, rz: -0.34,
           year: '115',
           blueprintCode: 'M-1',
           blueprintPath: '',
           specs: {
-            '圖說查證': '99 年水電竣工圖總索引 M-1（73張）未含空調圖面，末 3 張為 EE-1~EE-3（99 年原設計，需現場核對）',
-            '現況補充': '本子圖層依班班有冷氣分離式空調配置示意（北側外牆室外機、冷媒管與廁所排風）'
+            '圖說查證': '99 年水電竣工圖總索引 M-1（73張）未含空調圖面，末 3 張為 EE-1~EE-3；E-5/E-7/E-9 僅載空調分盤電源：1F 1AC1～1AC7（避開軸 ⑦–⑧ 開放穿堂）、2F 2AC1～2AC8、3F 3AC1 及 3AC3～3AC8（99 年原設計，需現場核對）',
+            '現況補充': '本子圖層依班班有冷氣分離式空調及北窗上楣室外機平台對位配置（1F 穿堂軸 ⑦–⑧ 無牆體與冷氣；2F 輔導／諮商室、3F 教室含後陽台室外機；需現場核對）'
           }
         }
       ];

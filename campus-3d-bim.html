@@ -9001,6 +9001,85 @@
             });
             return { found: true, ugTotal, ugDepthFalse, trackHitCount, sampleHits };
           },
+          inspectBreezewayMepClearance: () => {
+            const mepEntry = bimHostState.layers.find((l) => l.def.id === 'mep-bim');
+            const mg = getMepMaintGroups(mepEntry);
+            if (!mg) return { found: false };
+            const groups = [
+              { name: 'hvac', grp: mg.hvac },
+              { name: 'telecom', grp: mg.telecom },
+              { name: 'water', grp: mg.water }
+            ].filter((g) => g.grp);
+            const vA = new THREE.Vector3();
+            const vB = new THREE.Vector3();
+            const vC = new THREE.Vector3();
+            const vP = new THREE.Vector3();
+            let breezewayHits = 0;
+            let hvac1FBoxes = 0;
+            let hvacLowFloatingBoxes = 0;
+            const sampleHits = [];
+            const inBreezeway = (rx, y, rz) => (
+              rx > 54.3 && rx < 62.7 &&
+              y > 0.2 && y < ELEV.F2 - 0.15 &&
+              rz > -2.2 && rz < 8.35
+            );
+            const checkSeg = (tag, a, b, alsoCheckLow1FHvac) => {
+              const steps = Math.max(1, Math.ceil(a.distanceTo(b) / 0.5));
+              for (let s = 0; s <= steps; s++) {
+                vP.lerpVectors(a, b, s / steps);
+                const rx = vP.x - OFFSET_X, y = vP.y, rz = vP.z - OFFSET_Z;
+                if (inBreezeway(rx, y, rz)) {
+                  breezewayHits++;
+                  if (sampleHits.length < 6) sampleHits.push(`${tag}:${rx.toFixed(1)},${y.toFixed(2)},${rz.toFixed(1)}`);
+                }
+                if (alsoCheckLow1FHvac && y < ELEV.F1 + 2.50) {
+                  hvacLowFloatingBoxes++;
+                }
+              }
+            };
+            groups.forEach(({ name, grp }) => {
+              grp.updateMatrixWorld(true);
+              grp.traverse((o) => {
+                if (!o.isMesh && !o.isLine && !o.isLineSegments) return;
+                if (o.userData && o.userData.bimMarkerId) return;
+                const pos = o.geometry && o.geometry.attributes && o.geometry.attributes.position;
+                if (!pos) return;
+                const mf = getEffectiveMepFloor(o, mepEntry.group);
+                const checkLow = (name === 'hvac' && mf === 1);
+                if (name === 'hvac' && o.isLineSegments && mf === 1) {
+                  hvac1FBoxes += Math.round(pos.count / 24);
+                }
+                if (o.isLineSegments) {
+                  for (let i = 0; i + 1 < pos.count; i += 2) {
+                    vA.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld);
+                    vB.fromBufferAttribute(pos, i + 1).applyMatrix4(o.matrixWorld);
+                    checkSeg(name, vA, vB, checkLow);
+                  }
+                } else if (o.isLine) {
+                  for (let i = 0; i + 1 < pos.count; i++) {
+                    vA.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld);
+                    vB.fromBufferAttribute(pos, i + 1).applyMatrix4(o.matrixWorld);
+                    checkSeg(name, vA, vB, checkLow);
+                  }
+                } else {
+                  const idxAttr = o.geometry.index;
+                  const triCount = idxAttr ? Math.floor(idxAttr.count / 3) : Math.floor(pos.count / 3);
+                  for (let t = 0; t < triCount; t++) {
+                    const i0 = idxAttr ? idxAttr.getX(t * 3) : (t * 3);
+                    const i1 = idxAttr ? idxAttr.getX(t * 3 + 1) : (t * 3 + 1);
+                    const i2 = idxAttr ? idxAttr.getX(t * 3 + 2) : (t * 3 + 2);
+                    vA.fromBufferAttribute(pos, i0).applyMatrix4(o.matrixWorld);
+                    vB.fromBufferAttribute(pos, i1).applyMatrix4(o.matrixWorld);
+                    vC.fromBufferAttribute(pos, i2).applyMatrix4(o.matrixWorld);
+                    checkSeg(name, vA, vB, checkLow);
+                    checkSeg(name, vB, vC, checkLow);
+                    checkSeg(name, vC, vA, checkLow);
+                  }
+                }
+              });
+            });
+            return { found: true, breezewayHits, hvac1FBoxes, hvacLowFloatingBoxes, sampleHits };
+          },
           getAllMarkers: () => bimHostState.markers.map((m) => ({
             id: m.id, title: m.title, category: m.category, year: m.year,
             layerId: m.layerId, subLayerId: m.subLayerId, maintGroup: m.maintGroup,
