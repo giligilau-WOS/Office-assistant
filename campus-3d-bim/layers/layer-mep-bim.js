@@ -27,9 +27,9 @@
     { code: 'W-1', title: '給水圖例、施工說明與水泵規格（3HP×2 揚水泵／7.5HP×2 噴灌泵）', year: '99', path: '' },
     { code: 'W-2', title: '給水昇位圖（1½" 進水／1F 5T 臥式水塔／RF 4 只 2½" 閘閥／男女雙閥／理化 1" 閥）', year: '99', path: '' },
     { code: 'W-3', title: '全區給水、噴灌配置圖（警衛室旁既設水表／五區噴灌非屬該工程）', year: '99', path: '' },
-    { code: 'W-4', title: '壹層給水平面圖（1F 北側陽台 5T 臥式水塔／B 梯下噴灌水池）', year: '99', path: '' },
+    { code: 'W-4', title: '壹層給水平面圖（1F 北側格柵水箱室 5T 臥式水塔與 3HP×2 揚水泵／B 梯下噴灌水池）', year: '99', path: '' },
     { code: 'W-5', title: '貳層～參層給水平面圖（B 梯管道兼掃具間閥位／教室洗手台獨立）', year: '99', path: '' },
-    { code: 'W-9', title: '原 16T SMC/GRP 組合式水箱大樣圖（已由 CASE-A 更新）', year: '99', path: '' },
+    { code: 'W-9', title: '原屋頂 FRP（16T SMC/GRP）組合式儲水箱大樣圖（已由 CASE-A 五座不鏽鋼水塔取代）', year: '99', path: '' },
     { code: 'P-1', title: '污排水圖例、施工說明與索引（涵蓋 P-1~P-9，共 9 張）', year: '99', path: '' },
     { code: 'P-5', title: '壹層污排水平面圖（西側 FRP 槽於 B 梯西端／東西污水集水陰井與 1HP×2 污水泵）', year: '99', path: '' },
     { code: 'F-1', title: '消防索引表、圖例與水池計算式（涵蓋 F-1~F-11，共 11 張）', year: '99', path: '' },
@@ -39,7 +39,7 @@
     { code: 'F-7', title: '屋頂層消防平面圖（1-1/2" 測試出水口 1 處・99年原設計）', year: '99', path: '' },
     { code: 'F-8', title: '受電室／發電機室與消防泵浦大樣圖（含油箱與排風）', year: '99', path: '' },
     { code: 'EE-1', title: '原建置太陽光電 3.78kWp 詳圖（涵蓋 EE-1~EE-3 昇降機）', year: '99 光電', path: '' },
-    { code: 'CASE-A', title: '示範國中水塔整修工程（5噸不鏽鋼立式水塔×5座）', year: '111', path: '' },
+    { code: 'CASE-A', title: '示範國中水塔整修工程（5噸不鏽鋼立式水塔×5座，取代原屋頂 FRP 儲水箱）', year: '111', path: '' },
     { code: '07-排水通氣', title: '【規範示意・非本校實況】圖4-8 排水通氣系統圖（教育局說明會通用參考圖）', year: '規範示意', path: '' },
     { code: '08-存水灣', title: '【規範示意・非本校實況】圖4-18-1 個別／集合式總存水灣（教育局說明會通用參考圖）', year: '規範示意', path: '' }
   ];
@@ -446,13 +446,13 @@
       // =====================================================================
       // 3A. 給水與關水閥 (WATER -> waterGroup inside plumbingGroup)
       // =====================================================================
-      // A5：大門 14-1 警衛室旁既設水表 (1½" 進水) + 3/4" 支管供消防水池 + 進水管往 1F 北側陽台臥式水塔
+      // A5：大門 14-1 警衛室旁既設水表 (1½" 進水) + 3/4" 支管供消防水池 + 進水管直入 1F 北側格柵水箱室東端進水閥
       addBoxR(waterGroup, 0.65, 0.55, 0.55, 117.8, 0.28, 38.2, MAT.waterLight, MAT.plumbWire, 0);
       addPipeRun(waterGroup, [
         [117.8, -0.40, 38.2],
-        [117.8, -0.40, -1.10],
-        [58.5, -0.40, -1.10],
-        [58.5, 0.85, -1.10]
+        [117.8, -0.40, -2.95],
+        [67.48, -0.40, -2.95],
+        [67.48, 1.12, -2.95]
       ], 0.075, MAT.water, 8, 0);
       // 3/4" 消防水池補水支管（自警衛室水表下游往消防蓄水池）
       addPipeRun(waterGroup, [
@@ -460,30 +460,34 @@
         [74.9, -0.45, 14.90]
       ], 0.045, MAT.waterLight, 8, 0);
 
-      // A6：1F 地面 5 噸臥式不鏽鋼水塔與 3HP×2 揚水泵（軸 ⑧～⑨ 北側陽台，E1WP 盤）
-      var hTank = addCylR(waterGroup, 0.68, 0.68, 2.95, 58.5, 1.15, -1.10, MAT.tankSteel, 18, 1);
-      hTank.rotation.z = Math.PI / 2;
-      addValveR(waterGroup, 56.6, 1.15, -1.10, 1); // 進水定水位閥
-      addBoxR(waterGroup, 1.35, 0.72, 0.85, 61.2, 0.56, -1.10, MAT.waterLight, MAT.plumbWire, 1); // 3HP×2 揚水泵組
-      addValveR(waterGroup, 62.2, 0.75, -1.10, 1); // 泵側制水閥
-      // 揚水泵幹管上屋頂水塔
-      addPipeRun(waterGroup, [[61.2, 0.90, -1.10], [72.8, 0.90, -1.10], [72.8, 0.90, 3.90]], 0.085, MAT.waterLight, 8, 1);
-      addPipeSegment(waterGroup, [72.8, 0.90, 3.90], [72.8, ELEV.RF + 1.15, 3.90], 0.085, MAT.waterLight, 8, 'riser');
+      // A6：1F 地面 5 噸臥式不鏽鋼水塔與 3HP×2 揚水泵（軸 ⑧～⑨ 北側格柵圍欄水箱室內，X=63.26..67.74, Z=-4.14..-1.90，E1WP 盤）
+      var hTankShell = addCylR(waterGroup, 0.67, 0.67, 2.70, 66.05, 1.12, -2.95, MAT.waterGlass, 18, 1);
+      hTankShell.rotation.z = Math.PI / 2;
+      [64.75, 67.35].forEach(function (rxRing) {
+        var ring = addCylR(waterGroup, 0.68, 0.68, 0.05, rxRing, 1.12, -2.95, MAT.waterLight, 18, 1);
+        ring.rotation.z = Math.PI / 2;
+      });
+      addValveR(waterGroup, 67.48, 1.12, -2.95, 1); // 進水定水位閥
+      addBoxR(waterGroup, 0.92, 0.52, 0.86, 63.95, 0.68, -2.95, MAT.waterLight, MAT.plumbWire, 1); // 3HP×2 揚水泵組
+      addPipeSegment(waterGroup, [64.72, 0.68, -2.95], [64.41, 0.68, -2.95], 0.07, MAT.waterLight, 8, 1); // 水塔至泵吸水管
+      addValveR(waterGroup, 63.95, 1.08, -2.95, 1); // 泵側制水閥
+      // 揚水泵幹管經水箱室南側背牆外東行至樓梯 A 屋頂 5 座立式水塔
+      addPipeRun(waterGroup, [[63.95, 1.08, -2.95], [63.95, 1.08, -1.98], [72.65, 1.08, -1.98], [72.65, 1.08, 9.50]], 0.085, MAT.waterLight, 8, 1);
+      addPipeSegment(waterGroup, [72.65, 1.08, 9.50], [72.65, ELEV.RF + 3.05, 9.50], 0.085, MAT.waterLight, 8, 'riser');
 
-      // 屋頂 5T×5座 不鏽鋼立式水塔（111年 CASE-A 更新，取代原 99 年 W-9 16T SMC/GRP）
-      addBoxR(waterGroup, 2.35, 0.32, 6.20, 75.8, ELEV.RF + 0.40, 3.90, MAT.waterGlass, MAT.plumbWire, 4);
-      for (var tIdx = 0; tIdx < 5; tIdx++) {
-        var tz = 1.40 + tIdx * 1.25;
-        addCylR(waterGroup, 0.56, 0.56, 1.95, 75.8, ELEV.RF + 1.54, tz, MAT.tankSteel, 20, 4);
-        addCylR(waterGroup, 0.18, 0.56, 0.30, 75.8, ELEV.RF + 2.66, tz, MAT.tankSteel, 16, 4);
-        addCylR(waterGroup, 0.59, 0.59, 0.05, 75.8, ELEV.RF + 2.50, tz, MAT.waterLight, 20, 4);
-        addPipeSegment(waterGroup, [75.8, ELEV.RF + 0.75, tz], [74.65, ELEV.RF + 0.75, tz], 0.055, MAT.waterLight, 8, 4);
-      }
-      addPipeSegment(waterGroup, [74.65, ELEV.RF + 0.75, 1.20], [74.65, ELEV.RF + 0.75, 6.60], 0.075, MAT.waterLight, 8, 4);
-      addWireFrameR(waterGroup, 2.01, 2.01, 6.40, 75.8, ELEV.RF + 1.56, 3.90, MAT.plumbWire, 4);
+      // 屋頂 5T×5座 不鏽鋼立式水塔（111年 CASE-A 更新，於樓梯 A 屋頂原基座取代原 FRP 儲水箱／W-9 16T 組合式水箱）
+      addPipeRun(waterGroup, [[72.65, ELEV.RF + 3.05, 9.50], [74.75, ELEV.RF + 3.05, 9.50], [74.75, ELEV.RF + 3.05, 15.70]], 0.06, MAT.waterLight, 8, 4);
+      [9.50, 11.05, 12.60, 14.15, 15.70].forEach(function (tz) {
+        addCylR(waterGroup, 0.61, 0.61, 1.94, 74.75, ELEV.RF + 1.76, tz, MAT.waterGlass, 18, 4);
+        addCylR(waterGroup, 0.62, 0.62, 0.05, 74.75, ELEV.RF + 2.68, tz, MAT.waterLight, 18, 4);
+        addCylR(waterGroup, 0.62, 0.62, 0.05, 74.75, ELEV.RF + 0.84, tz, MAT.waterLight, 18, 4);
+        addPipeSegment(waterGroup, [74.18, ELEV.RF + 0.55, tz], [73.45, ELEV.RF + 0.55, tz], 0.055, MAT.waterLight, 8, 4);
+        addValveR(waterGroup, 73.80, ELEV.RF + 0.55, tz, 4);
+      });
+      addPipeRun(waterGroup, [[73.45, ELEV.RF + 0.55, 15.70], [73.45, ELEV.RF + 0.75, 9.50], [73.45, ELEV.RF + 0.75, 0.75]], 0.08, MAT.waterLight, 8, 4);
 
       // A8：屋頂 4" 橫幹管與 4 只 2½" 主要關水閘閥（W-2）
-      addPipeRun(waterGroup, [[74.65, ELEV.RF + 0.75, 0.75], [4.5, ELEV.RF + 0.75, 0.75]], 0.08, MAT.water, 8, 4);
+      addPipeRun(waterGroup, [[73.45, ELEV.RF + 0.75, 0.75], [4.5, ELEV.RF + 0.75, 0.75]], 0.08, MAT.water, 8, 4);
       [63.5, 45.2, 27.0, 12.5].forEach(function (vx) {
         addValveR(waterGroup, vx, ELEV.RF + 0.75, 0.75, 4);
       });
@@ -590,15 +594,12 @@
       addPipeRun(fireGroup, [[74.85, 0.45, 15.60], [74.85, -0.60, 15.60]], 0.09, MAT.fire, 8, 0);
       addPipeRun(fireGroup, [[74.85, 1.50, 15.60], [74.85, 1.50, 10.60], [67.50, 1.50, 10.60]], 0.09, MAT.fireBright, 8, 1);
 
-      addWireFrameR(fireGroup, 2.55, 1.52, 3.55, 74.20, ELEV.RF + 0.96, 13.65, MAT.fireWire, 4);
-      addBoxR(fireGroup, 2.50, 1.45, 3.50, 74.20, ELEV.RF + 0.96, 13.65, MAT.fireGlass, null, 4);
-
       [13.50, 40.60, 67.50].forEach(function (fx, fIdx) {
         var topY = fIdx === 2 ? ELEV.RF + 0.85 : ELEV.F3 + 3.45;
         addPipeSegment(fireGroup, [fx, 0.60, 10.60], [fx, topY, 10.60], 0.08, MAT.fireBright, 8, 'riser');
       });
-      addPipeRun(fireGroup, [[67.50, ELEV.RF + 0.85, 10.60], [74.20, ELEV.RF + 0.85, 10.60], [74.20, ELEV.RF + 0.85, 12.10]], 0.065, MAT.fireBright, 8, 4);
-      addPipeRun(fireGroup, [[74.20, ELEV.RF + 0.85, 10.60], [76.40, ELEV.RF + 0.85, 10.60], [76.40, ELEV.RF + 0.85, 1.20]], 0.065, MAT.fireBright, 8, 4);
+      addPipeRun(fireGroup, [[67.50, ELEV.RF + 0.85, 10.60], [73.45, ELEV.RF + 0.85, 10.60]], 0.065, MAT.fireBright, 8, 4);
+      addPipeRun(fireGroup, [[73.45, ELEV.RF + 0.85, 10.60], [76.40, ELEV.RF + 0.85, 10.60], [76.40, ELEV.RF + 0.85, 1.20]], 0.065, MAT.fireBright, 8, 4);
 
       FIRE_HYDRANTS.forEach(function (h) {
         addBoxR(fireGroup, 0.56, 0.88, 0.26, h.rx, h.y, h.rz, h.floor === 4 ? MAT.fireBright : MAT.fire, MAT.fireWire, h.floor);
@@ -893,15 +894,15 @@
           floor: 1,
           title: '1F 地面 5 噸臥式不鏽鋼水塔與 3HP×2 揚水泵',
           category: '給排水系統',
-          rx: 58.5, y: 1.85, rz: -1.10,
+          rx: 65.5, y: 2.35, rz: -2.95,
           year: '99',
           blueprintCode: 'W-2',
           blueprintPath: '',
           specs: {
-            '閥件與位置': '1F 辦公室／健康中心北側陽台（軸 ⑧～⑨）5 噸臥式水塔（含進水定水位閥）與 3HP×2 揚水泵（含泵側閥；380 L/min、H=20 m、交替運轉，電源在 E1WP 盤；99 年原設計，需現場核對）',
+            '閥件與位置': '1F 辦公室／健康中心北側格柵圍欄水箱室（軸 ⑧～⑨ 北側圍欄內）5 噸臥式不鏽鋼水塔（含進水定水位閥）與 3HP×2 揚水泵（含泵側閥；380 L/min、H=20 m、交替運轉，電源在 E1WP 盤；99 年原設計，需現場核對）',
             '上游水源': '大門警衛室旁既設 1½" 水表 → 1F 臥式不鏽鋼水塔（含進水定水位閥）',
             '關此閥影響範圍': '關閉進水或泵側閥會停止補水至屋頂水塔；地下為消防水池，非生活蓄水池',
-            '漏水緊急處置': '泵不動先查 E1WP 盤；111 年整修（CASE-A）拆原屋頂生活水箱改裝 5 座 5 噸立式水塔，1F 蓄水塔是否仍在用需現場核對'
+            '漏水緊急處置': '泵不動先查 E1WP 盤；111 年整修（CASE-A）拆除樓梯 A 屋頂原 FRP 儲水箱改裝 5 座 5 噸不鏽鋼立式水塔，1F 臥式水塔是否仍在用需現場核對'
           }
         },
         {
@@ -911,12 +912,12 @@
           floor: 4,
           title: 'RF 5噸×5座 不鏽鋼立式水塔（CASE-A）',
           category: '給排水系統',
-          rx: 75.8, y: 15.6, rz: 3.90,
+          rx: 74.75, y: 15.8, rz: 12.60,
           year: '111',
           blueprintCode: 'CASE-A',
           blueprintPath: '',
           specs: {
-            '閥件與位置': '屋頂東段北側 5 噸不鏽鋼立式水塔 × 5 座（合計 25 噸）；99 年原設計為 16T 組合水箱，111 年整修更新（CASE-A）為 5 噸立式水塔 × 5 座（111 年結算照片可見各座出水管設個別閥件；是否有單一總出水閥，以及 1F 臥式蓄水塔目前是否仍在用均需現場核對）',
+            '閥件與位置': '東側樓梯 A 屋頂平台 5 噸不鏽鋼立式水塔 × 5 座（合計 25 噸）；111 年整修更新（CASE-A）拆除原 FRP 儲水箱（99 年圖面 W-9 標示 16T SMC/GRP 組合式水箱），於原 5 支 RC 水泥墩基座改設 5 座立式不鏽鋼水塔（結算照片可見各座出水管設個別閥件；是否有單一總出水閥，以及 1F 臥式水塔目前是否仍在用均需現場核對）',
             '上游水源': '1F 地面 5 噸臥式不鏽鋼水塔 → 3HP×2 揚水泵（E1WP 盤）上屋頂水塔',
             '關此閥影響範圍': '111 年結算照片可見各塔出水管設個別閥件，關閉單座閥不影響其餘水塔供水；是否有單一總出水閥需現場核對',
             '漏水緊急處置': '清洗或爆管時可搭配關閉屋頂 4" 橫幹管上的 4 只 2½" 主閘閥止水'

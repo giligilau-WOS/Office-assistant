@@ -1982,12 +1982,20 @@
             }
             foundationGroup.add(piv);
           });
-          // 橫臥式不鏽鋼水箱（依 A1-1 標註，透過鋁格柵清晰可見！）
-          const hTank = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.65, 2.9, 18), MAT.steelSilver);
+          // 橫臥式不鏽鋼水箱（軸 ⑧～⑨ 北側格柵水箱室東段，rx=66.05，附雙混凝土鞍座，透過鋁格柵清晰可見）
+          [65.25, 66.85].forEach((sx) => {
+            addBox(foundationGroup, 0.24, 0.26, 1.10, gx(sx), 0.53, gz(-2.95), MAT.concreteBase, false);
+          });
+          const hTank = new THREE.Mesh(new THREE.CylinderGeometry(0.64, 0.64, 2.66, 18), MAT.steelSilver);
           hTank.rotation.z = Math.PI / 2;
-          hTank.position.set(gx(65.5), 1.15, gz(-2.95));
+          hTank.position.set(gx(66.05), 1.12, gz(-2.95));
           hTank.castShadow = true;
           foundationGroup.add(hTank);
+          // 3HP×2 揚水泵組（同座格柵圍欄西段底板，rx=63.95）
+          addBox(foundationGroup, 0.96, 0.12, 0.90, gx(63.95), 0.46, gz(-2.95), MAT.concreteBase, false);
+          [-3.16, -2.74].forEach((pz) => {
+            addBox(foundationGroup, 0.62, 0.34, 0.30, gx(63.95), 0.69, gz(pz), MAT.steelSilver, false);
+          });
           // 資源回收場（X=67.8~71.5，北面設同式鋁格柵 H=+190，東側開放進出草地／維護通道）
           addBox(foundationGroup, 3.8, 0.12, 2.35, gx(69.7), 0.06, gz(-3.02), MAT.concreteBase);
           addGrilleX(67.92, 71.45, -4.14, 0.12, 1.82);
@@ -2980,20 +2988,36 @@
         addBox(roofGroup, 63.0, 0.20, 1.835, gx(40.5), ELEV.RF + 0.10, gz(-0.9175), MAT.slabFloor);
         //    Parapets (+12.60 -> +13.20m, H=60cm per A2-1/A2-2) + roof safety railings 欄杆(4)
         addBox(roofGroup, 79.15, 0.60, 0.22, gx(39.525), ELEV.RF + 0.50, gz(0.0), MAT.wallExt);
-        addBox(roofGroup, 82.80, 0.60, 0.22, gx(41.35), ELEV.RF + 0.50, gz(10.85), MAT.wallExt);
+        addBox(roofGroup, 72.27, 0.60, 0.22, gx(36.085), ELEV.RF + 0.50, gz(10.85), MAT.wallExt);
+        addBox(roofGroup, 6.57, 0.60, 0.22, gx(79.465), ELEV.RF + 0.50, gz(10.85), MAT.wallExt);
         addBox(roofGroup, 0.22, 0.60, 10.85, gx(0.05), ELEV.RF + 0.50, gz(5.425), MAT.wallExt);
         addBox(roofGroup, 0.22, 0.60, 7.85, gx(79.05), ELEV.RF + 0.50, gz(3.925), MAT.wallExt);
         addBox(roofGroup, 3.65, 0.60, 0.22, gx(80.875), ELEV.RF + 0.50, gz(7.85), MAT.wallExt);
         addBox(roofGroup, 0.22, 0.60, 3.0, gx(82.65), ELEV.RF + 0.50, gz(9.35), MAT.wallExt);
         addRailingX(roofGroup, 0.2, 78.9, ELEV.RF + 0.78, 0.0, 0.58);
-        addRailingX(roofGroup, 0.2, 82.5, ELEV.RF + 0.78, 10.85, 0.58);
+        addRailingX(roofGroup, 0.2, 72.0, ELEV.RF + 0.78, 10.85, 0.58);
+        addRailingX(roofGroup, 76.4, 82.5, ELEV.RF + 0.78, 10.85, 0.58);
 
-        // 2. East Stair A main roof & parapet (Z=10.85~16.75 至軸線 A'，板頂 +12.80 / 女兒牆 +13.80，南突出區已於 +10.70/+10.90 降階收頭，依 A1-4 & A4-2!) + 15T 組合式水箱
+        // 2. East Stair A main roof & parapet (Z=10.85~16.75 至軸線 A'，板頂 +12.80 / 女兒牆 +13.80，南突出區已於 +10.70/+10.90 降階收頭，依 A1-4 & A4-2!) + 111年更新 5T×5座 不鏽鋼立式水塔（取代原 FRP 組合式儲水箱）
         addBox(roofGroup, 4.40, 0.24, 5.90, gx(74.20), ELEV.RF + 0.12, gz(13.80), MAT.slabFloor);
         addBox(roofGroup, 4.40, 1.20, 0.22, gx(74.20), ELEV.RF + 0.60, gz(16.65), MAT.wallFrameGray);
         addBox(roofGroup, 0.22, 1.20, 5.90, gx(72.11), ELEV.RF + 0.60, gz(13.80), MAT.wallFrameGray);
         addBox(roofGroup, 0.22, 1.20, 5.90, gx(76.29), ELEV.RF + 0.60, gz(13.80), MAT.wallFrameGray);
-        addBox(roofGroup, 2.40, 1.35, 3.40, gx(74.20), ELEV.RF + 0.92, gz(13.65), MAT.steelSilver);
+        [9.50, 11.05, 12.60, 14.15, 15.70].forEach((tz) => {
+          addBox(roofGroup, 2.10, 0.26, 0.38, gx(74.55), ELEV.RF + 0.37, gz(tz), MAT.concreteBase, false);
+          [74.33, 75.17].forEach((lx) => {
+            [tz - 0.42, tz + 0.42].forEach((lz) => {
+              addBox(roofGroup, 0.08, 0.32, 0.08, gx(lx), ELEV.RF + 0.66, gz(lz), MAT.steelSilver, false);
+            });
+          });
+          const tankBody = new THREE.Mesh(new THREE.CylinderGeometry(0.58, 0.58, 1.92, 18), MAT.steelSilver);
+          tankBody.position.set(gx(74.75), ELEV.RF + 1.76, gz(tz));
+          tankBody.castShadow = true;
+          roofGroup.add(tankBody);
+          const tankTop = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.58, 0.26, 16), MAT.steelSilver);
+          tankTop.position.set(gx(74.75), ELEV.RF + 2.85, gz(tz));
+          roofGroup.add(tankTop);
+        });
 
         // 3. West Long Pitched Steel Canopy Roof (Grid ②–⑤ + 1.8m overhangs: X=7.2~37.8m, Z=5.95~17.65m per A1-4 & A3-2!)
         //    Slopes smoothly down toward south: North edge (Z=5.95) = +15.19m, South edge (Z=17.65) = +13.75m
