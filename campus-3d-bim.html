@@ -8158,18 +8158,21 @@
             if (id === 'mep-bim') Object.keys(entry.subState).forEach((k) => { entry.subState[k] = (k === 'elec'); });
             if (id === 'civil-sports') Object.keys(entry.subState).forEach((k) => { entry.subState[k] = (k === 'stage-115'); });
           } else if (modeId === 'water' || modeId === 'sewage') {
-            entry.visible = (id === 'mep-bim');
+            entry.visible = (id === 'mep-bim' || id === 'civil-sports');
             if (id === 'mep-bim') Object.keys(entry.subState).forEach((k) => { entry.subState[k] = (k === 'plumbing'); });
+            if (id === 'civil-sports') Object.keys(entry.subState).forEach((k) => { entry.subState[k] = (k === 'stage-115'); });
           } else if (modeId === 'fire') {
-            entry.visible = (id === 'mep-bim');
+            entry.visible = (id === 'mep-bim' || id === 'civil-sports');
             if (id === 'mep-bim') Object.keys(entry.subState).forEach((k) => { entry.subState[k] = (k === 'fire'); });
+            if (id === 'civil-sports') Object.keys(entry.subState).forEach((k) => { entry.subState[k] = (k === 'stage-115'); });
           } else if (modeId === 'solar') {
             entry.visible = (id === 'solar-site' || id === 'civil-sports');
             if (id === 'solar-site') Object.keys(entry.subState).forEach((k) => { entry.subState[k] = (k === 'solar-pv'); });
             if (id === 'civil-sports') Object.keys(entry.subState).forEach((k) => { entry.subState[k] = (k === 'stage-115'); });
           } else if (modeId === 'telecom_hvac') {
-            entry.visible = (id === 'mep-bim');
+            entry.visible = (id === 'mep-bim' || id === 'civil-sports');
             if (id === 'mep-bim') Object.keys(entry.subState).forEach((k) => { entry.subState[k] = (k === 'telecom' || k === 'hvac'); });
+            if (id === 'civil-sports') Object.keys(entry.subState).forEach((k) => { entry.subState[k] = (k === 'stage-115'); });
           }
           applyLayerAndSubVisibility(entry);
         });
@@ -8250,8 +8253,17 @@
 
       function applyLayerAndSubVisibility(entry) {
         if (!entry || !entry.group) return;
-        entry.group.visible = !!entry.visible;
         const subGroups = entry.group.userData && entry.group.userData.subGroups;
+        if (entry.def && entry.def.id === 'civil-sports' && bimHostState.baseStageHidden && subGroups && subGroups['stage-115']) {
+          entry.group.visible = true;
+          Object.entries(entry.subState).forEach(([subId, isOn]) => {
+            if (!subGroups[subId]) return;
+            subGroups[subId].visible = (subId === 'stage-115') ? true : (!!entry.visible && !!isOn);
+          });
+          updateBimMarkerVisibility();
+          return;
+        }
+        entry.group.visible = !!entry.visible;
         if (subGroups && typeof subGroups === 'object') {
           Object.entries(entry.subState).forEach(([subId, isOn]) => {
             if (subGroups[subId]) subGroups[subId].visible = !!isOn;
