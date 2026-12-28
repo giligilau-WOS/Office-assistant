@@ -704,6 +704,9 @@
       <button type="button" class="gam-btn gam-btn-primary" style="width:100%;margin-top:4px" data-gam-act="open-3d">
         🏫 開啟 3D 校舍數位雙生模擬 ↗
       </button>
+      <button type="button" class="gam-btn gam-btn-primary" style="width:100%;margin-top:6px" data-gam-act="open-3d-bim">
+        🔧 開啟 3D 校舍新版（水電消防檢修）↗
+      </button>
     `;
   }
 
@@ -991,6 +994,14 @@
           getFx().openPortalTo3D('./campus-3d.html', '3D 校舍數位雙生');
         } else {
           window.open('./campus-3d.html', '_blank', 'noopener');
+        }
+        return;
+      }
+      if (act === 'open-3d-bim') {
+        if (getFx() && typeof getFx().openPortalTo3D === 'function') {
+          getFx().openPortalTo3D('./campus-3d-bim.html', '3D 校舍與設施檢修');
+        } else {
+          window.open('./campus-3d-bim.html', '_blank', 'noopener');
         }
       }
     });

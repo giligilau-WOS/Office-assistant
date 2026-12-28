@@ -8115,9 +8115,9 @@ if (window.GA_CORE && typeof window.GA_CORE.onAfterRender === 'function') {
       link3dBim.className = 'nav-tab nav-tab-ext';
       link3dBim.dataset.extKey = 'campus-3d-bim';
       link3dBim.href = './campus-3d-bim.html';
-      link3dBim.title = '開啟 3D 校舍新版';
-      link3dBim.setAttribute('aria-label', '開啟 3D 校舍新版');
-      link3dBim.innerHTML = `${renderIcon('building')}<span>3D 校舍新版 ↗</span>`;
+      link3dBim.title = '開啟 3D 校舍新版（水電・給排水・消防檢修）';
+      link3dBim.setAttribute('aria-label', '開啟 3D 校舍新版（水電・給排水・消防檢修）');
+      link3dBim.innerHTML = `${renderIcon('building')}<span>3D 校舍與檢修 ↗</span>`;
       nav.appendChild(link3dBim);
 
       // 收合狀態的 60px 圖示軌（滑過圖示彈出該組下拉選單）
@@ -8168,6 +8168,8 @@ if (window.GA_CORE && typeof window.GA_CORE.onAfterRender === 'function') {
 
     const ext3d = nav.querySelector('[data-ext-key="campus-3d"]');
     if (ext3d) ext3d.classList.toggle('ud-hide', hiddenTabs.has('campus-3d'));
+    const ext3dBim = nav.querySelector('[data-ext-key="campus-3d-bim"]');
+    if (ext3dBim) ext3dBim.classList.toggle('ud-hide', hiddenTabs.has('campus-3d'));
 
     // 目前所在分頁所屬的組別自動展開，其餘依記憶狀態
     specs.forEach(sec => {
