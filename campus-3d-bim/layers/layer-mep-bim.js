@@ -327,23 +327,24 @@
       // 1. 電力系統 (ELEC: E-0~21, E-4/5/7/9/10/13, F-8/F-11, EE-1~3)
       // =====================================================================
       // 1F 東側配電／發電機室（消防泵浦室）：台電直接受電 MP、下游 50kVA(MR)／20kVA(MPA)、ATS+100kW發電機→EMP
-      addBoxR(elecGroup, 2.55, 2.85, 5.65, 77.72, 0.45 + 1.425, 13.75, MAT.elecTray, MAT.elecWire, 1);
-      addBoxR(elecGroup, 0.65, 2.05, 3.80, 78.42, 0.45 + 1.025, 13.05, MAT.elec, MAT.elecWire, 1);
-      addBoxR(elecGroup, 1.05, 1.25, 2.20, 77.15, 0.45 + 0.625, 14.35, MAT.elecBright, MAT.elecWire, 1);
-      addPipeRun(elecGroup, [[77.15, 1.65, 14.90], [79.55, 1.65, 14.90], [79.55, 4.95, 14.90], [80.25, 4.95, 14.90]], 0.11, MAT.elecBright, 8, 1);
+      addBoxR(elecGroup, 2.36, 2.75, 5.32, 77.62, 0.45 + 1.375, 13.75, MAT.elecTray, MAT.elecWire, 1);
+      addBoxR(elecGroup, 0.58, 2.05, 3.50, 78.50, 0.45 + 1.025, 12.95, MAT.elec, MAT.elecWire, 1);
+      addBoxR(elecGroup, 1.05, 1.15, 2.05, 77.45, 0.45 + 0.575, 13.65, MAT.elecBright, MAT.elecWire, 1);
+      addPipeRun(elecGroup, [[77.45, 1.65, 14.68], [79.55, 1.65, 14.68], [79.55, 4.95, 14.68], [80.25, 4.95, 14.68]], 0.11, MAT.elecBright, 8, 1);
       [11.4, 13.2, 15.0].forEach(function (gzPos) {
         addCylR(elecGroup, 0.05, 0.05, 1.65, 79.45, -0.45, gzPos, MAT.elecBright, 8, 0);
       });
-      addPipeSegment(elecGroup, [78.42, 0.35, 11.4], [79.45, 0.35, 11.4], 0.05, MAT.elecBright, 8, 0);
+      addPipeSegment(elecGroup, [78.50, 0.35, 11.4], [79.45, 0.35, 11.4], 0.05, MAT.elecBright, 8, 0);
       addPipeSegment(elecGroup, [79.45, 0.35, 11.4], [79.45, 0.35, 15.0], 0.05, MAT.elecBright, 8, 0);
 
-      // 台電屋外 KWH 錶箱地下引進 MP (mepFloor = 0)
-      addPipeRun(elecGroup, [[106.0, -0.45, 12.6], [78.42, -0.45, 12.6], [78.42, 1.2, 12.6]], 0.13, MAT.elec, 8, 0);
+      // 台電屋外 KWH 錶箱地下引進 MP (mepFloor = 0) 與 MP→東側機械室（配電室）幹線
+      addPipeRun(elecGroup, [[106.0, -0.45, 12.6], [78.50, -0.45, 12.6], [78.50, 1.2, 12.6]], 0.13, MAT.elec, 8, 0);
+      addPipeRun(elecGroup, [[78.50, 1.20, 11.40], [78.74, -0.30, 11.40], [78.74, -0.30, 5.28], [78.74, 0.35, 5.28]], 0.09, MAT.elecBright, 8, 0);
 
       // M1 / A1：1F 配電室 MP → 東側電氣手孔 #1(85,12.6) → 景觀水池以東南下 → #3(85,80.5) → 操場南側西行 → 17-2 屋頂 RKP → 司令台後牆 1L1（E-13 / B-08，完全繞開跑道橢圓區；註：E-13 手孔 #2 在往警衛室線上，不在本幹管）
       addPipeRun(elecGroup, [
-        [78.42, 1.20, 12.60],
-        [78.42, -0.35, 12.60],
+        [78.50, 1.20, 12.60],
+        [78.50, -0.35, 12.60],
         [85.00, -0.35, 12.60],
         [85.00, -0.35, 80.50],
         [rkpX, -0.35, 80.50],
@@ -367,34 +368,60 @@
       // 1L1 配電盤箱（司令台後牆東側）
       addBoxR(elecGroup, 0.42, 0.64, 0.24, l1X, l1Y, l1Z, MAT.elecBright, MAT.elecWire, 0);
 
-      // 跨層垂直電力主立管 (東側機械室區 rx=77.2, rz=5.4 + 中東 + 西側)
+      // 跨層垂直電力主立管 (東側機械室／配電室內 rx=78.74, rz=5.28 + 西側 B 梯管道兼掃具間內 rx=3.65, rz=5.05)
       [
-        { rx: 77.2, rz: 5.40, r: 0.12 },
-        { rx: 62.6, rz: 8.20, r: 0.09 },
-        { rx: 5.4,  rz: 8.20, r: 0.10 }
+        { rx: 78.74, rz: 5.28, r: 0.10 },
+        { rx: 3.65,  rz: 5.05, r: 0.09 }
       ].forEach(function (st) {
         addPipeSegment(elecGroup, [st.rx, 0.35, st.rz], [st.rx, ELEV.RF + 0.55, st.rz], st.r, MAT.elecBright, 8, 'riser');
       });
 
-      // A4：1F~3F 機械室 1P/E1P、2P/E2P、3P/E3P（rx=77.2, rz=5.4，依 E-5/E-7/E-9）與走廊電纜架
+      // A4：1F~3F 機械室（配電室）靠東牆並排落地盤（1P+E1P/1R、2P+E2P/2R、3P+E3P/3R，依 E-15~E-17）與各教室／辦公室內門口東側或西側隔間牆分電箱（略過 1F 開放穿堂）
+      var SUB_PANELS_BY_FLOOR = {
+        1: [
+          { rx: 17.85, rz: 7.08 }, // 102 班（東門口內東牆）
+          { rx: 18.15, rz: 6.45 }, // 8-1 圖書室（西側 D16 雙開門內西牆，避開軸④無隔間牆）
+          { rx: 44.85, rz: 7.08 }, // 101 班（東門口內東牆）
+          { rx: 53.84, rz: 7.08 }, // 10-1 總務處（東門口內東牆，避開穿堂外柱）
+          { rx: 63.15, rz: 6.45 }, // 10-2 人事會計（西門口內西牆）
+          { rx: 71.84, rz: 7.08 }  // 7-1 健康中心（東門口內東牆）
+        ],
+        2: [
+          { rx: 17.85, rz: 7.08 }, { rx: 26.85, rz: 7.08 }, { rx: 35.85, rz: 7.08 },
+          { rx: 44.85, rz: 7.08 }, { rx: 53.85, rz: 7.08 }, { rx: 62.85, rz: 7.08 },
+          { rx: 71.84, rz: 7.08 }
+        ],
+        3: [
+          { rx: 15.45, rz: 7.08 }, // 2-5 資源班（東隔間 X=15.6 西側門旁）
+          { rx: 26.85, rz: 7.08 }, // 2-4 理化實驗室（3R3，東門口內東牆）
+          { rx: 35.85, rz: 7.08 }, // 2-3 生科教室
+          { rx: 44.85, rz: 7.08 }, // 2-2 資訊教室（3R2）
+          { rx: 53.85, rz: 7.08 }, // 2-1 藝術教室（3R1）
+          { rx: 62.85, rz: 7.08 }, // 1-6 202 班
+          { rx: 71.84, rz: 7.08 }  // 1-5 201 班
+        ]
+      };
       [ELEV.F1, ELEV.F2, ELEV.F3].forEach(function (flY, idx) {
         var flNum = idx + 1;
         var trayY = flY + 3.22;
-        var spanX0 = 5.4, spanX1 = 77.2;
+        var spanX0 = 5.4, spanX1 = 78.74;
         addBoxR(elecGroup, spanX1 - spanX0, 0.12, 0.34, (spanX0 + spanX1) * 0.5, trayY, 9.35, MAT.elecTray, MAT.elecWire, flNum);
         addPipeSegment(elecGroup, [spanX0, trayY + 0.08, 9.35], [spanX1, trayY + 0.08, 9.35], 0.06, MAT.elecBright, 8, flNum);
-        // 機械室主分盤盒（1P/E1P、2P/E2P、3P/E3P）
-        addBoxR(elecGroup, 0.80, 1.35, 0.34, 77.2, flY + 1.55, 5.40, MAT.elecBright, MAT.elecWire, flNum);
-        addPipeRun(elecGroup, [[77.2, trayY, 9.35], [77.2, trayY, 5.40], [77.2, flY + 2.20, 5.40]], 0.055, MAT.elecBright, 8, flNum);
-        // 教室支路分接盒
-        [9, 18, 27, 36, 45, 54, 63].forEach(function (bx) {
-          addBoxR(elecGroup, 0.36, 0.62, 0.24, bx, flY + 1.55, 8.10, MAT.elec, MAT.elecWire, flNum);
-          addPipeRun(elecGroup, [[bx, trayY, 9.35], [bx, trayY, 8.10], [bx, flY + 1.85, 8.10]], 0.04, MAT.elec, 8, flNum);
+        addPipeRun(elecGroup, [[5.4, trayY, 9.35], [3.65, trayY, 9.35], [3.65, trayY, 5.05]], 0.05, MAT.elecBright, 8, flNum);
+        // 機械室（配電室）靠東牆並排雙主配電盤（北：1P/2P/3P，南：E1P/1R、E2P/2R、E3P/3R）
+        addBoxR(elecGroup, 0.32, 1.96, 0.76, 78.74, flY + 0.98, 3.88, MAT.elecBright, MAT.elecWire, flNum);
+        addBoxR(elecGroup, 0.32, 1.96, 0.76, 78.74, flY + 0.98, 4.72, MAT.elec, MAT.elecWire, flNum);
+        addPipeRun(elecGroup, [[78.74, trayY, 9.35], [78.74, trayY, 3.88], [78.74, flY + 1.96, 3.88]], 0.055, MAT.elecBright, 8, flNum);
+        addPipeSegment(elecGroup, [78.74, trayY, 4.72], [78.74, flY + 1.96, 4.72], 0.055, MAT.elec, 8, flNum);
+        // 教室／辦公室室內門口旁分電箱（設於室內東側或西側隔間牆面，由走廊 TRAY 穿牆進箱）
+        (SUB_PANELS_BY_FLOOR[flNum] || []).forEach(function (sp) {
+          addBoxR(elecGroup, 0.14, 0.58, 0.42, sp.rx, flY + 1.50, sp.rz, MAT.elec, MAT.elecWire, flNum);
+          addPipeRun(elecGroup, [[sp.rx, trayY, 9.35], [sp.rx, trayY, sp.rz], [sp.rx, flY + 1.79, sp.rz]], 0.032, MAT.elec, 8, flNum);
         });
       });
 
       // 屋頂層電力幹線 + 避雷針系統 + 原 99 年光電 (mepFloor = 4)
-      addPipeRun(elecGroup, [[77.2, ELEV.RF + 0.55, 5.40], [75.8, ELEV.RF + 0.55, 3.80]], 0.075, MAT.elecBright, 8, 4);
+      addPipeRun(elecGroup, [[78.74, ELEV.RF + 0.55, 5.28], [75.8, ELEV.RF + 0.55, 3.80]], 0.075, MAT.elecBright, 8, 4);
       [36.0, 74.0].forEach(function (lx, i) {
         var lz = i === 0 ? 5.4 : 4.2;
         var baseY = i === 0 ? 14.95 : ELEV.RF + 0.25;
@@ -412,7 +439,7 @@
       addBoxR(elecGroup, 1.4, 0.55, 1.5, 73.1, ELEV.RF + 1.65, 6.52, MAT.elecTray, MAT.elecWire, 4);
 
       addWireFrameR(elecGroup, 6.4, 0.45, 3.6, 22.5, 14.85, 10.6, MAT.elecWire, 4);
-      addPipeRun(elecGroup, [[22.5, 14.6, 10.6], [22.5, ELEV.RF + 0.35, 9.35], [77.2, ELEV.RF + 0.35, 9.35]], 0.05, MAT.elecBright, 8, 4);
+      addPipeRun(elecGroup, [[22.5, 14.6, 10.6], [22.5, ELEV.RF + 0.35, 9.35], [78.74, ELEV.RF + 0.35, 9.35]], 0.05, MAT.elecBright, 8, 4);
 
       // =====================================================================
       // 2. 弱電通訊 (TELECOM: T-1~15)
@@ -711,17 +738,17 @@
           subLayerId: 'elec',
           maintGroup: 'elec',
           floor: 1,
-          title: '1F 機械室分盤 1P / E1P',
+          title: '1F 機械室（配電室）配電盤 1P / E1P / 1R',
           category: '電力系統',
-          rx: 77.2, y: 2.75, rz: 5.40,
+          rx: 78.58, y: 3.35, rz: 4.30,
           year: '99',
           blueprintCode: 'E-5',
           blueprintPath: '',
           specs: {
-            '盤號與位置': '1P / E1P（1F 機械室，實際位於哪一間機械室依平面圖或現場確認；99 年原設計，需現場核對）',
+            '盤號與位置': '1P / E1P / 1R（1F 東側廁所區機械室／配電室內靠東牆並排設置；各教室／辦公室內門口東側或西側隔間牆設分電箱；99 年原設計，需現場核對）',
             '上游電源（跳電查線）': 'MP → 1P（一般）；EMP → E1P（緊急）。插座跳電查 MR（下游為 1R、1R1、1R2、1RB 守衛室），照明／冷氣跳電查 1P～3P',
             '供應範圍': '1F 照明、風扇、電熱水器與冷氣分盤（1AC1～1AC7）；插座由 MR→1R/1R1/1R2 供電',
-            '檢修要點': '單區跳電先查分路 NFB/ELCB；區分插座（查 MR）與照明／冷氣（查 1P）避免跑錯盤'
+            '檢修要點': '單區跳電先查教室或辦公室內門口旁分電箱，再回機械室（配電室）區分插座（查 MR→1R）與照明／冷氣（查 1P）避免跑錯盤'
           }
         },
         {
@@ -765,17 +792,17 @@
           subLayerId: 'elec',
           maintGroup: 'elec',
           floor: 2,
-          title: '2F 機械室分盤 2P / E2P',
+          title: '2F 機械室（配電室）配電盤 2P / E2P / 2R',
           category: '電力系統',
-          rx: 77.2, y: 6.55, rz: 5.40,
+          rx: 78.58, y: 7.15, rz: 4.30,
           year: '99',
           blueprintCode: 'E-7',
           blueprintPath: '',
           specs: {
-            '盤號與位置': '2P / E2P（2F 機械室，實際位於哪一間機械室依平面圖或現場確認；99 年原設計，需現場核對）',
+            '盤號與位置': '2P / E2P / 2R（2F 東側廁所區機械室／配電室內靠東牆並排設置；各教室／辦公室內門口東側或西側隔間牆設分電箱；99 年原設計，需現場核對）',
             '上游電源（跳電查線）': 'MP → 2P（一般）；EMP → E2P（緊急）。插座跳電查 MR（下游為 2R），照明／冷氣跳電查 1P～3P',
             '供應範圍': '2F 照明、風扇、即熱型電能熱水器 9.9kW（依 E-7 第 15 迴路）與冷氣分盤（2AC1～2AC8）；插座由 MR→2R 供電',
-            '檢修要點': '全層照明/冷氣停電查 1F MP；單間插座無電查 2R 與上游 MR'
+            '檢修要點': '全層照明/冷氣停電查 1F MP；單間先查室內門口旁分電箱，插座無電再查機械室 2R 與上游 MR'
           }
         },
         {
@@ -783,17 +810,17 @@
           subLayerId: 'elec',
           maintGroup: 'elec',
           floor: 3,
-          title: '3F 機械室分盤 3P / E3P',
+          title: '3F 機械室（配電室）配電盤 3P / E3P / 3R',
           category: '電力系統',
-          rx: 77.2, y: 10.35, rz: 5.40,
+          rx: 78.58, y: 10.95, rz: 4.30,
           year: '99',
           blueprintCode: 'E-9',
           blueprintPath: '',
           specs: {
-            '盤號與位置': '3P / E3P（3F 機械室，實際位於哪一間機械室依平面圖或現場確認；99 年原設計，需現場核對）',
+            '盤號與位置': '3P / E3P / 3R（3F 東側廁所區機械室／配電室內靠東牆並排設置；各教室／辦公室內門口東側或西側隔間牆設分電箱；99 年原設計，需現場核對）',
             '上游電源（跳電查線）': 'MP → 3P（一般）；EMP → E3P（緊急）。插座跳電查 MR（下游為 3R），照明／冷氣跳電查 1P～3P',
             '供應範圍': '3F 照明、風扇與冷氣分盤（3AC1、3AC3～3AC8，第 17 迴路預留空位，依 E-9 / E-10）；插座 3R 下游依 E-10 為 3R1＝美術、3R2＝資訊、3R3＝理化實驗',
-            '檢修要點': '專科教室高負載插座跳電先查 3R1/3R2/3R3 與 MR，冷氣/照明跳電再查 3P'
+            '檢修要點': '專科教室高負載插座跳電先查室內門口旁 3R1/3R2/3R3 分電箱與 MR，冷氣/照明跳電再查機械室 3P'
           }
         },
         {
