@@ -487,8 +487,8 @@
       });
       addPipeRun(waterGroup, [[73.45, ELEV.RF + 0.55, 15.70], [73.45, ELEV.RF + 0.75, 9.50], [73.45, ELEV.RF + 0.75, 0.75]], 0.08, MAT.waterLight, 8, 4);
 
-      // A8：屋頂 4" 橫幹管與 4 只 2½" 主要關水閘閥（W-2）
-      addPipeRun(waterGroup, [[73.45, ELEV.RF + 0.75, 0.75], [4.5, ELEV.RF + 0.75, 0.75]], 0.08, MAT.water, 8, 4);
+      // A8：屋頂 4" 橫幹管與 4 只 2½" 主要關水閘閥（W-2；東端接 A 梯女廁北側管道間 2" 立管，西端接 B 梯管道兼掃具間立管）
+      addPipeRun(waterGroup, [[75.48, ELEV.RF + 0.75, 0.42], [75.48, ELEV.RF + 0.75, 0.75], [2.75, ELEV.RF + 0.75, 0.75], [2.75, ELEV.RF + 0.75, 4.60]], 0.08, MAT.water, 8, 4);
       [63.5, 45.2, 27.0, 12.5].forEach(function (vx) {
         addValveR(waterGroup, vx, ELEV.RF + 0.75, 0.75, 4);
       });
@@ -498,9 +498,9 @@
 
       // 給水垂直立管 (mepFloor = 'riser')
       [
-        { rx: 4.6,  rz: 2.20 }, // 西側 B 梯管道兼掃具間
+        { rx: 2.75, rz: 4.60 }, // 西側 B 梯管道兼掃具間
         { rx: 45.2, rz: 8.15 }, // 中央飲水機
-        { rx: 77.6, rz: 1.50 }  // 東側 A 梯廁所
+        { rx: 75.48, rz: 0.42 } // 東側 A 梯女廁／北側管道間靠北牆（CASE-D W-02/W-03）
       ].forEach(function (wr) {
         addPipeSegment(waterGroup, [wr.rx, ELEV.F1 + 0.2, wr.rz], [wr.rx, ELEV.RF + 0.75, wr.rz], 0.065, MAT.waterLight, 8, 'riser');
       });
@@ -526,19 +526,23 @@
         addCylR(waterGroup, 0.14, 0.14, 0.08, hd[0], 0.04, hd[1], MAT.waterLight, 10, 0);
       });
 
-      // A8：1F~3F 東西廁所每層每側「女廁、男廁各 1 只閥」；西側 B 梯移入「管道兼掃具間」（1F 橫管依 W-4 避開軸 ⑦–⑧ 開放穿堂）
+      // A8：1F~3F 東西廁所給水閥（西側 B 梯依 99 年 W-5 收進管道兼掃具間設男女雙閥；東側 A 梯依 115 年 CASE-D A-03/W-02/W-03 於女廁北側管道間靠北牆每層設 1 只 1½" 總閥；1F 橫管依 W-4 避開軸 ⑦–⑧ 開放穿堂）
       [ELEV.F1, ELEV.F2, ELEV.F3].forEach(function (flY, idx) {
         var flNum = idx + 1;
         if (flNum === 1) {
-          addPipeSegment(waterGroup, [4.6, flY + 2.95, 0.75], [53.2, flY + 2.95, 0.75], 0.045, MAT.water, 8, flNum);
-          addPipeSegment(waterGroup, [63.8, flY + 2.95, 0.75], [77.6, flY + 2.95, 0.75], 0.045, MAT.water, 8, flNum);
+          addPipeRun(waterGroup, [[2.75, flY + 2.95, 4.60], [2.75, flY + 2.95, 0.75], [53.2, flY + 2.95, 0.75]], 0.045, MAT.water, 8, flNum);
+          addPipeRun(waterGroup, [[63.8, flY + 2.95, 0.75], [75.48, flY + 2.95, 0.75], [75.48, flY + 2.95, 0.42]], 0.045, MAT.water, 8, flNum);
         } else {
-          addPipeSegment(waterGroup, [4.6, flY + 2.95, 0.75], [77.6, flY + 2.95, 0.75], 0.045, MAT.water, 8, flNum);
+          addPipeRun(waterGroup, [[2.75, flY + 2.95, 4.60], [2.75, flY + 2.95, 0.75], [75.48, flY + 2.95, 0.75], [75.48, flY + 2.95, 0.42]], 0.045, MAT.water, 8, flNum);
         }
-        addValveR(waterGroup, 4.6, flY + 1.65, 1.80, flNum);  // B 梯女廁閥（管道兼掃具間）
-        addValveR(waterGroup, 4.6, flY + 1.65, 2.85, flNum);  // B 梯男廁閥（管道兼掃具間）
-        addValveR(waterGroup, 77.6, flY + 1.65, 1.20, flNum); // A 梯女廁閥
-        addValveR(waterGroup, 77.6, flY + 1.65, 2.40, flNum); // A 梯男廁閥
+        // 西側 B 梯管道兼掃具間內男女廁各 1 閥
+        addValveR(waterGroup, 3.15, flY + 1.45, 4.22, flNum);
+        addPipeRun(waterGroup, [[2.75, flY + 1.45, 4.60], [2.75, flY + 1.45, 4.22], [3.48, flY + 1.45, 4.22]], 0.040, MAT.waterLight, 8, flNum);
+        addValveR(waterGroup, 3.15, flY + 1.45, 4.98, flNum);
+        addPipeRun(waterGroup, [[2.75, flY + 1.45, 4.60], [2.75, flY + 1.45, 4.98], [3.48, flY + 1.45, 4.98]], 0.040, MAT.waterLight, 8, flNum);
+        // 東側 A 梯女廁（2F 洗手台後）北側管道間靠北牆 1½" 總閥（1F/2F/3F 各 1 只）
+        addValveR(waterGroup, 75.05, flY + 1.45, 0.42, flNum);
+        addPipeRun(waterGroup, [[75.48, flY + 1.45, 0.42], [74.76, flY + 1.45, 0.42], [74.76, flY + 0.55, 0.42]], 0.042, MAT.waterLight, 8, flNum);
       });
 
       // =====================================================================
@@ -547,7 +551,7 @@
       // A10：西側 25 人份 FRP 污水槽移至 B 梯廁所西端外側 (-2.6, 3.8)；東側維持北側 (76.2, -2.15)
       [
         { rx: -2.6, rz: 3.80, w: 2.10, d: 3.20, mx: -2.6, mz0: 3.15, mz1: 4.45, pipeTo: [1.8, 3.80] },
-        { rx: 76.2, rz: -2.15, w: 3.20, d: 2.10, mx: null, mz0: -2.15, mz1: -2.15, pipeTo: [76.2, 0.55] }
+        { rx: 76.2, rz: -2.15, w: 3.20, d: 2.10, mx: null, mz0: -2.15, mz1: -2.15, pipeTo: [74.82, 0.86] }
       ].forEach(function (t) {
         addBoxR(sewageGroup, t.w, 1.35, t.d, t.rx, -0.78, t.rz, MAT.sewageGlass, MAT.plumbWire, 0);
         if (t.mx != null) {
@@ -572,17 +576,20 @@
         addPipeRun(sewageGroup, [[sump.rx, -0.35, sump.rz], [sump.outX, -0.35, sump.outZ]], 0.06, MAT.sewage, 8, 0);
       });
 
-      // 東西兩側 SP (琥珀棕) / WP (翠綠) / VP 伸頂通氣 (青綠) 垂直立管
-      [1.8, 75.2].forEach(function (bx) {
-        addPipeSegment(sewageGroup, [bx, -0.65, 0.52], [bx, ELEV.RF + 1.45, 0.52], 0.075, MAT.sewageSoil, 8, 'riser');
-        addPipeSegment(sewageGroup, [bx + 0.55, -0.65, 0.52], [bx + 0.55, ELEV.RF + 1.45, 0.52], 0.065, MAT.sewage, 8, 'riser');
-        addPipeSegment(sewageGroup, [bx + 1.10, 0.85, 0.52], [bx + 1.10, ELEV.RF + 1.65, 0.52], 0.055, MAT.vent, 8, 'riser');
+      // 東西兩側 SP (琥珀棕) / WP (翠綠) / VP 伸頂通氣 (青綠) 垂直立管（東側收進女廁北側管道間南半部 rz=0.86，與靠北牆 rz=0.42 給水立管／閘閥並排避碰）
+      [
+        { spX: 1.80,  wpX: 2.35,  vpX: 2.90,  z: 0.52, branchEnd: 4.60,  trapX: 3.35,  trapZ: 1.35 },
+        { spX: 74.82, wpX: 75.20, vpX: 75.58, z: 0.86, branchEnd: 77.62, trapX: 76.25, trapZ: 1.35 }
+      ].forEach(function (sr) {
+        addPipeSegment(sewageGroup, [sr.spX, -0.65, sr.z], [sr.spX, ELEV.RF + 1.45, sr.z], 0.075, MAT.sewageSoil, 8, 'riser');
+        addPipeSegment(sewageGroup, [sr.wpX, -0.65, sr.z], [sr.wpX, ELEV.RF + 1.45, sr.z], 0.065, MAT.sewage, 8, 'riser');
+        addPipeSegment(sewageGroup, [sr.vpX, 0.85, sr.z],  [sr.vpX, ELEV.RF + 1.65, sr.z], 0.055, MAT.vent, 8, 'riser');
 
         [ELEV.F1, ELEV.F2, ELEV.F3].forEach(function (flY, idx) {
           var flNum = idx + 1;
-          addPipeSegment(sewageGroup, [bx, flY + 2.45, 0.52], [bx + 2.8, flY + 2.45, 0.52], 0.04, MAT.vent, 8, flNum);
-          addBoxR(sewageGroup, 0.42, 0.24, 0.42, bx + 1.55, flY - 0.18, 1.35, MAT.vent, MAT.plumbWire, flNum);
-          addPipeRun(sewageGroup, [[bx + 1.55, flY - 0.18, 1.35], [bx + 0.55, flY - 0.18, 0.52]], 0.04, MAT.sewage, 8, flNum);
+          addPipeSegment(sewageGroup, [sr.spX, flY + 2.45, sr.z], [sr.branchEnd, flY + 2.45, sr.z], 0.04, MAT.vent, 8, flNum);
+          addBoxR(sewageGroup, 0.42, 0.24, 0.42, sr.trapX, flY - 0.18, sr.trapZ, MAT.vent, MAT.plumbWire, flNum);
+          addPipeRun(sewageGroup, [[sr.trapX, flY - 0.18, sr.trapZ], [sr.wpX, flY - 0.18, sr.z]], 0.04, MAT.sewage, 8, flNum);
         });
       });
 
@@ -1049,12 +1056,12 @@
           floor: 1,
           title: '西側 B 梯 1F 女廁給水閥（1½"・管道兼掃具間）',
           category: '給排水系統',
-          rx: 4.6, y: 2.85, rz: 1.80,
+          rx: 3.15, y: 2.75, rz: 4.22,
           year: '99',
           blueprintCode: 'W-5',
           blueprintPath: '',
           specs: {
-            '閥件與位置': '1F 西側 B 梯管道兼掃具間內女廁 1½" 閘閥（依 W-2 / W-5；99 年原設計，需現場核對）',
+            '閥件與位置': '1F 西側 B 梯管道兼掃具間內北側女廁 1½" 閘閥（依 W-2 / W-5；99 年原設計，需現場核對）',
             '上游水源': 'RF 屋頂水塔 → 4" 橫幹管 2½" 主閘閥 → B 梯立管',
             '關此閥影響範圍': '僅停 1F 西側女廁；教室陽台洗手台另有支管與閥，關廁所閥不會停教室洗手台',
             '漏水緊急處置': '關閉本閥後報修；若仍流水請確認男廁閥與屋頂 2½" 閘閥'
@@ -1067,12 +1074,12 @@
           floor: 1,
           title: '西側 B 梯 1F 男廁給水閥（1½"・管道兼掃具間）',
           category: '給排水系統',
-          rx: 4.6, y: 2.85, rz: 2.85,
+          rx: 3.15, y: 2.75, rz: 4.98,
           year: '99',
           blueprintCode: 'W-5',
           blueprintPath: '',
           specs: {
-            '閥件與位置': '1F 西側 B 梯管道兼掃具間內男廁 1½" 閘閥（依 W-2 / W-5；99 年原設計，需現場核對）',
+            '閥件與位置': '1F 西側 B 梯管道兼掃具間內南側男廁 1½" 閘閥（依 W-2 / W-5；99 年原設計，需現場核對）',
             '上游水源': 'RF 屋頂水塔 → 4" 橫幹管 2½" 主閘閥 → B 梯立管',
             '關此閥影響範圍': '僅停 1F 西側男廁；教室陽台洗手台另有支管與閥，關廁所閥不會停教室洗手台',
             '漏水緊急處置': '關閉本閥止水後通知總務處報修'
@@ -1085,12 +1092,12 @@
           floor: 2,
           title: '西側 B 梯 2F 女廁給水閥（1½"・管道兼掃具間）',
           category: '給排水系統',
-          rx: 4.6, y: 6.65, rz: 1.80,
+          rx: 3.15, y: 6.55, rz: 4.22,
           year: '99',
           blueprintCode: 'W-5',
           blueprintPath: '',
           specs: {
-            '閥件與位置': '2F 西側 B 梯管道兼掃具間內女廁 1½" 閘閥（依 W-2 / W-5；99 年原設計，需現場核對）',
+            '閥件與位置': '2F 西側 B 梯管道兼掃具間內北側女廁 1½" 閘閥（依 W-2 / W-5；99 年原設計，需現場核對）',
             '上游水源': 'RF 屋頂水塔 → 4" 橫幹管 2½" 主閘閥 → B 梯立管',
             '關此閥影響範圍': '僅停 2F 西側女廁；教室陽台洗手台另有支管與閥，關廁所閥不會停教室洗手台',
             '漏水緊急處置': '關閉本閥止水並檢查 1F 吊頂有無滲漏'
@@ -1103,12 +1110,12 @@
           floor: 2,
           title: '西側 B 梯 2F 男廁給水閥（1½"・管道兼掃具間）',
           category: '給排水系統',
-          rx: 4.6, y: 6.65, rz: 2.85,
+          rx: 3.15, y: 6.55, rz: 4.98,
           year: '99',
           blueprintCode: 'W-5',
           blueprintPath: '',
           specs: {
-            '閥件與位置': '2F 西側 B 梯管道兼掃具間內男廁 1½" 閘閥（依 W-2 / W-5；99 年原設計，需現場核對）',
+            '閥件與位置': '2F 西側 B 梯管道兼掃具間內南側男廁 1½" 閘閥（依 W-2 / W-5；99 年原設計，需現場核對）',
             '上游水源': 'RF 屋頂水塔 → 4" 橫幹管 2½" 主閘閥 → B 梯立管',
             '關此閥影響範圍': '僅停 2F 西側男廁；教室陽台洗手台另有支管與閥，關廁所閥不會停教室洗手台',
             '漏水緊急處置': '關閉本閥止水並檢查 1F 吊頂有無滲漏'
@@ -1121,12 +1128,12 @@
           floor: 3,
           title: '西側 B 梯 3F 女廁給水閥（2"・管道兼掃具間）',
           category: '給排水系統',
-          rx: 4.6, y: 10.45, rz: 1.80,
+          rx: 3.15, y: 10.35, rz: 4.22,
           year: '99',
           blueprintCode: 'W-5',
           blueprintPath: '',
           specs: {
-            '閥件與位置': '3F 西側 B 梯管道兼掃具間內女廁 2" 閘閥（依 W-2 / W-5；99 年原設計，需現場核對）',
+            '閥件與位置': '3F 西側 B 梯管道兼掃具間內北側女廁 2" 閘閥（依 W-2 / W-5；99 年原設計，需現場核對）',
             '上游水源': 'RF 屋頂水塔 → 4" 橫幹管 2½" 主閘閥 → B 梯立管',
             '關此閥影響範圍': '僅停 3F 西側女廁；教室陽台洗手台另有支管與閥，關廁所閥不會停教室洗手台',
             '漏水緊急處置': '關閉本閥止水並檢查 2F 吊頂有無滲漏'
@@ -1139,123 +1146,69 @@
           floor: 3,
           title: '西側 B 梯 3F 男廁給水閥（2"・管道兼掃具間）',
           category: '給排水系統',
-          rx: 4.6, y: 10.45, rz: 2.85,
+          rx: 3.15, y: 10.35, rz: 4.98,
           year: '99',
           blueprintCode: 'W-5',
           blueprintPath: '',
           specs: {
-            '閥件與位置': '3F 西側 B 梯管道兼掃具間內男廁 2" 閘閥（依 W-2 / W-5；99 年原設計，需現場核對）',
+            '閥件與位置': '3F 西側 B 梯管道兼掃具間內南側男廁 2" 閘閥（依 W-2 / W-5；99 年原設計，需現場核對）',
             '上游水源': 'RF 屋頂水塔 → 4" 橫幹管 2½" 主閘閥 → B 梯立管',
             '關此閥影響範圍': '僅停 3F 西側男廁；教室陽台洗手台另有支管與閥，關廁所閥不會停教室洗手台',
             '漏水緊急處置': '關閉本閥止水並檢查 2F 吊頂有無滲漏'
           }
         },
         {
-          id: 'mep-water-valve-a1f-f',
+          id: 'mep-water-valve-a1f',
           subLayerId: 'plumbing',
           maintGroup: 'water',
           floor: 1,
-          title: '東側 A 梯 1F 女廁給水閥（1½"）',
+          title: '東側 A 梯 1F 廁所給水總閥（1½"・女廁北側管道間靠北牆）',
           category: '給排水系統',
-          rx: 77.6, y: 2.85, rz: 1.20,
-          year: '99',
-          blueprintCode: 'W-2',
+          rx: 75.05, y: ELEV.F1 + 1.55, rz: 0.42,
+          year: '115',
+          blueprintCode: 'CASE-D-CHG1',
           blueprintPath: '',
           specs: {
-            '閥件與位置': '1F 東側 A 梯女廁 1½" 閘閥（依 W-2 / W-5，99 年原設計，經 115 年廁所整修，實際閥位需現場核對）',
-            '上游水源': 'RF 屋頂水塔 → 4" 橫幹管 2½" 主閘閥 → A 梯立管',
-            '關此閥影響範圍': '僅停 1F 東側女廁；教室陽台洗手台另有支管與閥，關廁所閥不會停教室洗手台',
-            '漏水緊急處置': '關閉本閥止水後派員確認角閥與檢修門狀態'
+            '閥件與位置': '1F 東側 A 梯女廁北側管道間內靠北牆處 1½" 砲金銅閘閥 GV×1（依 115 年廁所整修第一次變更設計 A-03 / B-02 / W-01~W-03，取代原 99 年設計，需現場核對）',
+            '上游水源': 'RF 屋頂 5 座不鏽鋼水塔 → 4" 橫幹管 2½" 主閘閥 → 1F~3F 北側管道間 2" 立管',
+            '關此閥影響範圍': '單閥總控 1F 東側廁所全區（女廁、男廁、洗手台、拖布盆及無障礙廁所）；教室陽台洗手台另有支管，不致受影響',
+            '漏水緊急處置': '開啟女廁西向檢修門於管道間北牆側關閉此 1½" 閘閥止水後派員檢查角閥'
           }
         },
         {
-          id: 'mep-water-valve-a1f-m',
-          subLayerId: 'plumbing',
-          maintGroup: 'water',
-          floor: 1,
-          title: '東側 A 梯 1F 男廁給水閥（1½"）',
-          category: '給排水系統',
-          rx: 77.6, y: 2.85, rz: 2.40,
-          year: '99',
-          blueprintCode: 'W-2',
-          blueprintPath: '',
-          specs: {
-            '閥件與位置': '1F 東側 A 梯男廁 1½" 閘閥（依 W-2 / W-5，99 年原設計，經 115 年廁所整修，實際閥位需現場核對）',
-            '上游水源': 'RF 屋頂水塔 → 4" 橫幹管 2½" 主閘閥 → A 梯立管',
-            '關此閥影響範圍': '僅停 1F 東側男廁；教室陽台洗手台另有支管與閥，關廁所閥不會停教室洗手台',
-            '漏水緊急處置': '關閉本閥止水後派員確認角閥與檢修門狀態'
-          }
-        },
-        {
-          id: 'mep-water-valve-a2f-f',
+          id: 'mep-water-valve-a2f',
           subLayerId: 'plumbing',
           maintGroup: 'water',
           floor: 2,
-          title: '東側 A 梯 2F 女廁給水閥（1½"）',
+          title: '東側 A 梯 2F 廁所給水總閥（1½"・北側管道間靠北牆）',
           category: '給排水系統',
-          rx: 77.6, y: 6.65, rz: 1.20,
-          year: '99',
-          blueprintCode: 'W-5',
+          rx: 75.05, y: ELEV.F2 + 1.55, rz: 0.42,
+          year: '115',
+          blueprintCode: 'CASE-D-CHG1',
           blueprintPath: '',
           specs: {
-            '閥件與位置': '2F 東側 A 梯女廁 1½" 閘閥（依 W-2 / W-5，99 年原設計，經 115 年廁所整修，實際閥位需現場核對）',
-            '上游水源': 'RF 屋頂水塔 → 4" 橫幹管 2½" 主閘閥 → A 梯立管',
-            '關此閥影響範圍': '僅停 2F 東側女廁；教室陽台洗手台另有支管與閥，關廁所閥不會停教室洗手台',
-            '漏水緊急處置': '關閉本閥止水並巡視 1F 廁所吊頂有無滲漏'
+            '閥件與位置': '2F 東側 A 梯性別友善廁所北側洗手台後方管道間內靠北牆處 1½" 砲金銅閘閥 GV×1（依 115 年廁所整修第一次變更設計 A-03 / B-13 / W-01~W-03，取代原 99 年設計，需現場核對）',
+            '上游水源': 'RF 屋頂 5 座不鏽鋼水塔 → 4" 橫幹管 2½" 主閘閥 → 1F~3F 北側管道間 2" 立管',
+            '關此閥影響範圍': '單閥總控 2F 東側性別友善廁所全區（坐式、小便斗、蹲式、雙側洗手台及無障礙廁所）；教室陽台洗手台另有支管，不致受影響',
+            '漏水緊急處置': '開啟北側洗手台後方管道間西向檢修門於北牆側關閉此 1½" 閘閥，並巡視 1F 廁所吊頂有無滲漏'
           }
         },
         {
-          id: 'mep-water-valve-a2f-m',
-          subLayerId: 'plumbing',
-          maintGroup: 'water',
-          floor: 2,
-          title: '東側 A 梯 2F 男廁給水閥（1½"）',
-          category: '給排水系統',
-          rx: 77.6, y: 6.65, rz: 2.40,
-          year: '99',
-          blueprintCode: 'W-5',
-          blueprintPath: '',
-          specs: {
-            '閥件與位置': '2F 東側 A 梯男廁 1½" 閘閥（依 W-2 / W-5，99 年原設計，經 115 年廁所整修，實際閥位需現場核對）',
-            '上游水源': 'RF 屋頂水塔 → 4" 橫幹管 2½" 主閘閥 → A 梯立管',
-            '關此閥影響範圍': '僅停 2F 東側男廁；教室陽台洗手台另有支管與閥，關廁所閥不會停教室洗手台',
-            '漏水緊急處置': '關閉本閥止水並巡視 1F 廁所吊頂有無滲漏'
-          }
-        },
-        {
-          id: 'mep-water-valve-a3f-f',
+          id: 'mep-water-valve-a3f',
           subLayerId: 'plumbing',
           maintGroup: 'water',
           floor: 3,
-          title: '東側 A 梯 3F 女廁給水閥（2"）',
+          title: '東側 A 梯 3F 廁所給水總閥（1½"・女廁北側管道間靠北牆）',
           category: '給排水系統',
-          rx: 77.6, y: 10.45, rz: 1.20,
-          year: '99',
-          blueprintCode: 'W-5',
+          rx: 75.05, y: ELEV.F3 + 1.55, rz: 0.42,
+          year: '115',
+          blueprintCode: 'CASE-D-CHG1',
           blueprintPath: '',
           specs: {
-            '閥件與位置': '3F 東側 A 梯女廁 2" 閘閥（依 W-2 / W-5，99 年原設計，經 115 年廁所整修，實際閥位需現場核對）',
-            '上游水源': 'RF 屋頂水塔 → 4" 橫幹管 2½" 主閘閥 → A 梯立管',
-            '關此閥影響範圍': '僅停 3F 東側女廁；教室陽台洗手台另有支管與閥，關廁所閥不會停教室洗手台',
-            '漏水緊急處置': '關閉本閥止水並巡視 2F 廁所吊頂有無滲漏'
-          }
-        },
-        {
-          id: 'mep-water-valve-a3f-m',
-          subLayerId: 'plumbing',
-          maintGroup: 'water',
-          floor: 3,
-          title: '東側 A 梯 3F 男廁給水閥（2"）',
-          category: '給排水系統',
-          rx: 77.6, y: 10.45, rz: 2.40,
-          year: '99',
-          blueprintCode: 'W-5',
-          blueprintPath: '',
-          specs: {
-            '閥件與位置': '3F 東側 A 梯男廁 2" 閘閥（依 W-2 / W-5，99 年原設計，經 115 年廁所整修，實際閥位需現場核對）',
-            '上游水源': 'RF 屋頂水塔 → 4" 橫幹管 2½" 主閘閥 → A 梯立管',
-            '關此閥影響範圍': '僅停 3F 東側男廁；教室陽台洗手台另有支管與閥，關廁所閥不會停教室洗手台',
-            '漏水緊急處置': '關閉本閥止水並巡視 2F 廁所吊頂有無滲漏'
+            '閥件與位置': '3F 東側 A 梯女廁北側管道間內靠北牆處 1½" 砲金銅閘閥 GV×1（依 115 年廁所整修第一次變更設計 A-03 / B-02 / W-01~W-03，取代原 99 年設計，需現場核對）',
+            '上游水源': 'RF 屋頂 5 座不鏽鋼水塔 → 4" 橫幹管 2½" 主閘閥 → 1F~3F 北側管道間 2" 立管',
+            '關此閥影響範圍': '單閥總控 3F 東側廁所全區（女廁、男廁、洗手台、拖布盆及無障礙廁所）；教室陽台洗手台另有支管，不致受影響',
+            '漏水緊急處置': '開啟女廁西向檢修門於管道間北牆側關閉此 1½" 閘閥，並巡視 2F 廁所吊頂有無滲漏'
           }
         },
 

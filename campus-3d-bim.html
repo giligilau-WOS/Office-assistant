@@ -1572,7 +1572,8 @@
         ckYellow: makeMat(0xf2d238, { roughness: 0.85, xrayable: true }),
         ckCream: makeMat(0xe9e2cd, { roughness: 0.85, xrayable: true }),
         containerPurple: makeMat(0x8d7fb8, { roughness: 0.7 }),
-        courtPurple: makeMat(0x636c99, { roughness: 0.80 }), // 室外紫藍色壓克力籃球場（依 Google 衛星圖校色）
+        courtPurple: makeMat(0x636c99, { roughness: 0.78 }), // 室外與風雨籃球場共用紫藍色壓克力鋪面
+        courtKey: makeMat(0x88996e, { roughness: 0.84 }),    // 籃球場橄欖綠禁區（兩座球場共用一致配色）
         ckGray: makeMat(0xbec4cb, { roughness: 0.82, xrayable: true }),
         ckYellowGreen: makeMat(0xf2cc3a, { roughness: 0.82, xrayable: true }), // 2-7 食育教室外廊黃色牆（依現況照片）
         ckTerracotta: makeMat(0xea8682, { roughness: 0.82, xrayable: true }),  // 珊瑚粉紅量體（依現況照片）
@@ -2240,8 +2241,12 @@
           addBasinAndMirror(76.96, 5.47, -1, 0.78, 1, 0.74);
           addBox(parent, 0.44, 0.36, 0.44, gx(77.62), yBase + 0.18, gz(5.24), MAT.porcelain, false); // 新設拖布盆
 
-          // North Pipe Shaft + 132cm Trough Sink & Black-Framed Mirror (X=74.6~75.9, Z=0.15~1.7 per D-06 & D-07)
-          addBox(parent, 1.32, 3.55, 1.05, gx(75.26), yBase + 1.78, gz(0.68), MAT.wallInt);
+          // North Pipe Shaft (2F 靠北側中空管道間＋西向微開檢修門，內含給水總閥與立管，依 CASE-D B-13 / W-02) + 132cm Trough Sink & Black-Framed Mirror
+          addBox(parent, 1.30, 3.55, 0.12, gx(75.26), yBase + 1.78, gz(1.14), MAT.wallInt); // 管道間南牆
+          addBox(parent, 0.12, 3.55, 0.96, gx(75.85), yBase + 1.78, gz(0.66), MAT.wallInt); // 管道間東牆
+          addBox(parent, 0.12, 3.55, 0.18, gx(74.66), yBase + 1.78, gz(0.28), MAT.wallInt); // 西牆北段
+          addBox(parent, 0.12, 3.55, 0.15, gx(74.66), yBase + 1.78, gz(1.025), MAT.wallInt); // 西牆南段
+          addInteriorDoorZ(parent, 74.66, yBase, 3.55, 0.66, 0.58, 1.95, MAT.ckWhite, -0.55, MAT.wallInt); // 西向檢修門
           addBox(parent, 1.32, 1.00, 0.16, gx(75.26), yBase + 0.50, gz(1.28), MAT.restLavMosaic);
           addBasinAndMirror(75.26, 1.36, 1, 1.32, 2, 0.80);
 
@@ -2270,6 +2275,11 @@
             addBox(parent, 1.05, 2.10, 0.05, gx(72.58), yBase + 1.05, gz(cz + 0.59), MAT.restCubicleWood);
             addBox(parent, 0.04, 2.05, 0.96, gx(73.10), yBase + 1.05, gz(cz), MAT.restCubicleWood);
           }
+          // Female north Pipe Shaft (1F/3F 女廁坐式間北側中空管道間靠北牆＋西向微開檢修門，內含給水總閥與立管，依 CASE-D B-02 / B-04 / W-02)
+          addBox(parent, 1.24, 3.55, 0.14, gx(75.23), yBase + 1.78, gz(1.16), MAT.wallInt); // 管道間南牆
+          addBox(parent, 0.12, 3.55, 0.18, gx(74.64), yBase + 1.78, gz(0.28), MAT.wallInt); // 西牆北段
+          addBox(parent, 0.12, 3.55, 0.15, gx(74.64), yBase + 1.78, gz(1.025), MAT.wallInt); // 西牆南段
+          addInteriorDoorZ(parent, 74.64, yBase, 3.55, 0.66, 0.58, 1.95, MAT.restCubicleWood, -0.55, MAT.wallInt); // 西向檢修門
           // Female sit stall (X=74.6~75.7, Z=1.2~3.2)
           addBox(parent, 1.10, 2.10, 0.05, gx(75.15), yBase + 1.05, gz(1.25), MAT.restCubicleWood);
           addBox(parent, 0.04, 2.05, 1.85, gx(74.62), yBase + 1.05, gz(2.22), MAT.restCubicleWood);
@@ -4472,7 +4482,7 @@
       let satOverlayMat = null;
       const sitePavingMaterials = [
         MAT.trackRed, MAT.lawnInfield, MAT.sitePlazaPave, MAT.concreteApron,
-        MAT.asphalt, MAT.courtPurple, MAT.courtBlue
+        MAT.asphalt, MAT.courtBlue
       ];
       function syncSatelliteBlend() {
         const show = Boolean(state.showSat);
@@ -5103,24 +5113,18 @@
           });
         };
 
-        // 1) 戶外紫藍籃球場（與衛星底圖柔和融合）
+        // 1) 戶外紫藍籃球場（與相鄰風雨球場共用不透明壓克力鋪面與禁區配色）
         addBox(campusSiteGroup, CO.w, 0.06, CO.d, gx(CO.cx), 0.03, gz(CO.cz), MAT.courtPurple, false, true);
-        {
-          const openKeyMat = makeMat(0x88996e, { roughness: 0.9, transparent: true, opacity: 0.55 });
-          sitePavingMaterials.push(openKeyMat);
-          addBasketballMarkings(CO.x0, CO.x1, CO.z0, CO.z1, CO.playCx, CO.cz, 5.7, 0.068, openKeyMat, 0.088, 0.12);
-        }
+        addBasketballMarkings(CO.x0, CO.x1, CO.z0, CO.z1, CO.playCx, CO.cz, 5.7, 0.068, MAT.courtKey, 0.088, 0.12);
 
-        // 2) 風雨球場（完全不透明之實地紫藍色籃球場鋪面＋水泥周邊收邊，避免衛星屋頂影像透射至球場地面！）
+        // 2) 風雨球場（完全不透明之實地紫藍色籃球場鋪面＋水泥周邊收邊，與戶外籃球場同色、避免衛星屋頂影像透射至球場地面）
         {
           const ccBorderMat = makeMat(0xb9b6ae, { roughness: 0.88 });
-          const ccPurpleMat = makeMat(0x636c99, { roughness: 0.78 });
-          const ccKeyMat = makeMat(0x88996e, { roughness: 0.84 });
           // 水泥外框地坪完全覆蓋風雨球場棚頂投影範圍
           addBox(campusSiteGroup, CC.w, 0.07, CC.d, gx(CC.cx), 0.035, gz(CC.cz), ccBorderMat, false, true);
-          // 紫藍色壓克力籃球場地坪（與西鄰戶外籃球場同色系、同規格）
-          addBox(campusSiteGroup, 24.8, 0.03, 17.0, gx(CC.cx), 0.075, gz(CC.cz), ccPurpleMat, false, true);
-          addBasketballMarkings(CC.cx - 11.25, CC.cx + 11.25, CC.cz - 7.6, CC.cz + 7.6, CC.cx, CC.cz, 5.5, 0.095, ccKeyMat, 0.112);
+          // 紫藍色壓克力籃球場地坪（與西鄰戶外籃球場共用 MAT.courtPurple / MAT.courtKey）
+          addBox(campusSiteGroup, 24.8, 0.03, 17.0, gx(CC.cx), 0.075, gz(CC.cz), MAT.courtPurple, false, true);
+          addBasketballMarkings(CC.cx - 11.25, CC.cx + 11.25, CC.cz - 7.6, CC.cz + 7.6, CC.cx, CC.cz, 5.5, 0.095, MAT.courtKey, 0.112);
         }
         // 風雨球場鋼構立柱、白色屋頂與 6 排太陽能光電板
         [CC.cx - CC.w / 2 + 1.0, CC.cx, CC.cx + CC.w / 2 - 1.0].forEach((cx) => {
@@ -6727,8 +6731,8 @@
 
         // 球場
         const CO = SITE.courtOpen, CC = SITE.courtCovered;
-        drawRawRect(CO.cx - CO.w / 2, CO.cx + CO.w / 2, CO.cz - CO.d / 2, CO.cz + CO.d / 2, '#5b5a9e', '#fb7185');
-        drawRawRect(CC.cx - CC.w / 2, CC.cx + CC.w / 2, CC.cz - CC.d / 2, CC.cz + CC.d / 2, '#3b4a5c', '#fb7185');
+        drawRawRect(CO.cx - CO.w / 2, CO.cx + CO.w / 2, CO.cz - CO.d / 2, CO.cz + CO.d / 2, '#636c99', '#fb7185');
+        drawRawRect(CC.cx - CC.w / 2, CC.cx + CC.w / 2, CC.cz - CC.d / 2, CC.cz + CC.d / 2, '#636c99', '#fb7185');
 
         // 廣場與水池
         const EP = SITE.entryPlaza;
@@ -8928,6 +8932,8 @@
           getPavingStats: () => {
             const trackOp = MAT.trackRed.opacity;
             const courtOp = MAT.courtBlue.opacity;
+            const courtPurpleOp = MAT.courtPurple.opacity;
+            const courtKeyOp = MAT.courtKey.opacity;
             const allOps = sitePavingMaterials.map((m) => Number(m.opacity.toFixed(3)));
             let liveMeshCount = 0;
             const pavingSet = new Set(sitePavingMaterials);
@@ -8935,7 +8941,16 @@
               if (!o.isMesh || !o.material) return;
               if (pavingSet.has(o.material)) liveMeshCount++;
             });
-            return { trackOp: Number(trackOp.toFixed(3)), courtOp: Number(courtOp.toFixed(3)), allOps, liveMeshCount };
+            return {
+              trackOp: Number(trackOp.toFixed(3)),
+              courtOp: Number(courtOp.toFixed(3)),
+              courtPurpleOp: Number(courtPurpleOp.toFixed(3)),
+              courtKeyOp: Number(courtKeyOp.toFixed(3)),
+              courtPurpleHex: MAT.courtPurple.color.getHexString(),
+              courtKeyHex: MAT.courtKey.color.getHexString(),
+              allOps,
+              liveMeshCount
+            };
           },
           inspectMepTrackClearance: () => {
             const mepEntry = bimHostState.layers.find((l) => l.def.id === 'mep-bim');
@@ -9079,6 +9094,44 @@
               });
             });
             return { found: true, breezewayHits, hvac1FBoxes, hvacLowFloatingBoxes, sampleHits };
+          },
+          inspectRestroomWaterValves: () => {
+            const mepEntry = bimHostState.layers.find((l) => l.def.id === 'mep-bim');
+            const mg = getMepMaintGroups(mepEntry);
+            if (!mg || !mg.water) return { found: false };
+            mg.water.updateMatrixWorld(true);
+            const vP = new THREE.Vector3();
+            let oldEastHits = 0;
+            let oldWestHits = 0;
+            const eastNorthFloors = new Set();
+            const westUtilFloors = new Set();
+            mg.water.traverse((o) => {
+              if (!o.isMesh && !o.isLine && !o.isLineSegments) return;
+              if (o.userData && o.userData.bimMarkerId) return;
+              const pos = o.geometry && o.geometry.attributes && o.geometry.attributes.position;
+              if (!pos) return;
+              for (let i = 0; i < pos.count; i++) {
+                vP.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld);
+                const rx = vP.x - OFFSET_X, y = vP.y, rz = vP.z - OFFSET_Z;
+                if (y > 1.0 && y < 12.2) {
+                  if (rx > 76.3 && rz > 0.9) oldEastHits++;
+                  if (rx > 4.1 && rx < 5.2 && rz > 1.4 && rz < 3.4) oldWestHits++;
+                  [ELEV.F1, ELEV.F2, ELEV.F3].forEach((flY, idx) => {
+                    if (y >= flY + 1.1 && y <= flY + 1.9) {
+                      if (rx >= 74.65 && rx <= 75.45 && rz >= 0.20 && rz <= 0.72) eastNorthFloors.add(idx + 1);
+                      if (rx >= 2.45 && rx <= 3.85 && rz >= 4.00 && rz <= 5.20) westUtilFloors.add(idx + 1);
+                    }
+                  });
+                }
+              }
+            });
+            return {
+              found: true,
+              oldEastHits,
+              oldWestHits,
+              eastNorthFloors: Array.from(eastNorthFloors).sort(),
+              westUtilFloors: Array.from(westUtilFloors).sort()
+            };
           },
           getAllMarkers: () => bimHostState.markers.map((m) => ({
             id: m.id, title: m.title, category: m.category, year: m.year,
